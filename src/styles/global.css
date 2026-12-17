@@ -43,9 +43,9 @@ body {
   color: var(--ink);
 }
 
-img {
-  display: block;
-  max-width: 100%;
+img { 
+  display: flex;
+   width: 100%;
 }
 a {
   color: inherit;
@@ -126,8 +126,7 @@ html.lenis body {
   padding: 0.04em 0.1em 0.16em 0;
   margin-bottom: -0.16em;
 }
-.line__inner {
-  display: block;
+.line__inner { 
   will-change: transform;
 }
 .is-em {
@@ -509,14 +508,15 @@ html.has-cursor input {
 }
 
 .mobile-menu {
-  position: fixed;
-  inset: 84px 0 0;
+  position: fixed; 
+  width: calc(100% - 10px);
+  top: 84px;
   background: var(--paper);
   color: var(--ink);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 28px;
+  gap: 8px;
   padding: 0 32px;
   opacity: 0;
   visibility: hidden;
@@ -526,7 +526,7 @@ html.has-cursor input {
 }
 .mobile-menu a {
   font-family: var(--font-head);
-  font-size: 40px;
+  font-size: 18px;
   font-weight: 500;
   letter-spacing: -0.03em;
   text-transform: none;
@@ -713,11 +713,11 @@ html.has-cursor input {
   border-radius:  20px 20px 0 0;
   display: grid;
   place-items: center;
+  height: 250px;
 }
 .card__inner {
   width: 100%;
-  height: 100%;
-  display: grid;
+  height: 250px; 
   place-items: center; 
   will-change: transform;
 }
@@ -727,8 +727,7 @@ html.has-cursor input {
 .card__inner > img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  margin: -16% 0 -6%;
+  object-fit: cover; 
 }
 .art {
   display: block;
@@ -756,6 +755,11 @@ html.has-cursor input {
 .card__title {
   font-size: 22px;
   margin-top: 12px;
+  display: -webkit-box; 
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical; 
+  overflow: hidden; 
+  text-overflow: ellipsis;
 }
 .card__latin {
   font-size: 13px;
@@ -766,8 +770,7 @@ html.has-cursor input {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  margin-top: 18px;
+  gap: 12px; 
 }
 .card__price {
   display: flex;
@@ -836,14 +839,12 @@ html.has-cursor input {
   color: #55615a;
 }
 .planters__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 28px;
+  display: grid; 
+  gap: 10px;
 }
-.tile:nth-child(even) {
-  margin-top: 56px;
-}
+ 
 .tile {
+    display: flex;
   background: var(--surface);
   border-radius: 28px;
   padding: 10px;
@@ -851,6 +852,8 @@ html.has-cursor input {
   transition:
     translate 0.6s var(--ease),
     box-shadow 0.6s var(--ease);
+        display: grid;
+    grid-template-columns: 120px 1fr;
 }
 .tile:hover {
   translate: 0 -8px;
@@ -890,6 +893,7 @@ html.has-cursor input {
   align-items: flex-end;
   gap: 12px;
   padding: 18px 12px 10px;
+  width: 100%;
 }
 .tile__text h3 {
   font-size: 22px;
@@ -1543,19 +1547,13 @@ html.has-cursor input {
   .nav-btns {
     display: none;
   }
-  .planters__grid {
-    gap: 14px;
-  }
-  .tile:nth-child(even) {
-    margin-top: 32px;
-  }
+   
+   
   .tile {
     border-radius: 22px;
     padding: 8px;
   }
-  .tile__info {
-    flex-direction: column;
-    align-items: flex-start;
+  .tile__info { 
     padding: 14px 8px 8px;
   }
   .tile__text h3 {
