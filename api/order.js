@@ -9,7 +9,7 @@ const CATALOG = {
 const KIND = { plant: 'Растение', planter: 'Кашпо', care: 'Уход' };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const money = (n) => `${n.toFixed(2).replace('.', ',')} €`;
+const money = (n) => `${n.toFixed(2).replace('.', ',')} ₽`;
 
 // Убирает управляющие символы и режет длину
 const clean = (v, max, multiline = false) =>
@@ -102,7 +102,7 @@ export default async function handler(req, res) {
     '<b>Состав заказа:</b>',
     ...rows.map(
       (r, i) =>
-        `${i + 1}. ${esc(r.name)} (${KIND[r.kind]}) — ${r.qty} × ${r.price} € = ${money(r.qty * r.price)}`
+        `${i + 1}. ${esc(r.name)} (${KIND[r.kind]}) — ${r.qty} × ${r.price} ₽ = ${money(r.qty * r.price)}`
     ),
     '',
     `Товары: ${money(t.subtotal)}`,

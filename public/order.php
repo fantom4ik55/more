@@ -20,7 +20,7 @@ function esc($s) {
     return htmlspecialchars((string)$s, ENT_NOQUOTES, 'UTF-8');
 }
 function money($n) {
-    return number_format($n, 2, ',', '') . ' €';
+    return number_format($n, 2, ',', '') . ' ₽';
 }
 
 function tg_send($base, $token, $chatId, $text) {
@@ -185,7 +185,7 @@ $lines[] = '';
 $lines[] = '<b>Состав заказа:</b>';
 foreach ($rows as $i => $r) {
     $lines[] = ($i + 1) . '. ' . esc($r['name']) . ' (' . $KIND[$r['kind']] . ') — '
-        . $r['qty'] . ' × ' . $r['price'] . ' € = ' . money($r['qty'] * $r['price']);
+        . $r['qty'] . ' × ' . $r['price'] . ' ₽ = ' . money($r['qty'] * $r['price']);
 }
 $lines[] = '';
 $lines[] = 'Товары: ' . money($subtotal);

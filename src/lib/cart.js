@@ -3,7 +3,7 @@ import { gsap } from './gsap.js';
 const KIND = { plant: 'Растение', planter: 'Кашпо', care: 'Уход' };
 export const kindLabel = (k) => KIND[k] || '';
 
-export const fmtMoney = (v) => `${v.toFixed(2).replace('.', ',')}\u00A0€`;
+export const fmtMoney = (v) => `${v.toFixed(2).replace('.', ',')}\u00A0₽`;
 
 export const plural = (n, [a, b, c]) => {
   const m10 = n % 10;

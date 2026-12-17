@@ -209,8 +209,8 @@ function CartContent({ promo, setPromo, onCheckout }) {
                 </div>
 
                 <div className="citem__price">
-                  <strong>{it.price * it.qty} €</strong>
-                  {it.qty > 1 && <span>{it.price} € за шт.</span>}
+                  <strong>{it.price * it.qty} ₽</strong>
+                  {it.qty > 1 && <span>{it.price} ₽ за шт.</span>}
                 </div>
 
                 <button className="citem__remove" onClick={(e) => onRemove(it.key, e)} aria-label="Удалить">
@@ -549,9 +549,9 @@ function Checkout({ promo, onBack, onDone }) {
                   </div>
                   <div>
                     <h4>{it.name}</h4>
-                    <p>{it.qty} × {it.price} €</p>
+                    <p>{it.qty} × {it.price} ₽</p>
                   </div>
-                  <strong>{it.qty * it.price} €</strong>
+                  <strong>{it.qty * it.price} ₽</strong>
                 </li>
               ))}
             </ul>
