@@ -1,0 +1,75 @@
+export const heroSlides = [
+  {
+    id: 1,
+    eyebrow: 'Коллекция 2026',
+    title: 'Живая архитектура',
+    em: 'вашего дома',
+    text: 'Растения редких сортов, отобранные вручную. Здоровые, акклиматизированные, с гарантией приживаемости.',
+    button: 'Смотреть коллекцию',
+    href: '#plants',
+    variant: 0,
+    color: '#8DB89C',
+    bg: 'radial-gradient(ellipse at 72% 40%, #3F6350 0%, #15221B 72%)',
+    image: '',
+  },
+  {
+    id: 2,
+    eyebrow: 'Крупные формы',
+    title: 'Характер',
+    em: 'для больших комнат',
+    text: 'Фикусы, монстеры и пальмы высотой от 120 см. Доставка и посадка в кашпо включены.',
+    button: 'Выбрать растение',
+    href: '#plants',
+    variant: 1,
+    color: '#B9C47E',
+    bg: 'radial-gradient(ellipse at 72% 40%, #5C4A2F 0%, #1B140B 72%)',
+    image: '',
+  },
+  {
+    id: 3,
+    eyebrow: 'Уход',
+    title: 'Правильный рост',
+    em: 'начинается с ухода',
+    text: 'Профессиональные удобрения и подкормки для всех типов комнатных растений.',
+    button: 'Средства для ухода',
+    href: '#fertilizers',
+    variant: 3,
+    color: '#86C3B5',
+    bg: 'radial-gradient(ellipse at 72% 40%, #2F5A57 0%, #101D1D 72%)',
+    image: '',
+  },
+];
+
+export const products = [
+  { id: 1, 
+    name: 'Монстера деликатесная', 
+    latin: 'Monstera deliciosa', 
+    category: 'Крупные', 
+    price: 38, 
+    oldPrice: 45, 
+    badge: 'Бестселлер', 
+    variant: 1, 
+    tone: '#E6ECE2', 
+    color: '#4F7A5E', 
+    image: '/img/img1.jpg' },
+  { id: 2, name: 'Фикус лирата', latin: 'Ficus lyrata', category: 'Крупные', price: 42, oldPrice: null, badge: '', variant: 0, tone: '#F2E7DA', color: '#5E8A62', image: '' },
+  { id: 3, name: 'Замиокулькас', latin: 'Zamioculcas zamiifolia', category: 'Неприхотливые', price: 29, oldPrice: null, badge: 'Новинка', variant: 2, tone: '#E4EBE6', color: '#3E6B54', image: '' },
+  { id: 4, name: 'Сансевиерия', latin: 'Sansevieria trifasciata', category: 'Неприхотливые', price: 18, oldPrice: 22, badge: '−18%', variant: 3, tone: '#EFE9DB', color: '#6F9A5A', image: '' },
+  { id: 5, name: 'Калатея орбифолия', latin: 'Calathea orbifolia', category: 'Для влажности', price: 24, oldPrice: null, badge: '', variant: 0, tone: '#F1E4DC', color: '#4C8271', image: '' },
+  { id: 6, name: 'Алоказия Полли', latin: 'Alocasia amazonica', category: 'Редкие', price: 35, oldPrice: 40, badge: '−12%', variant: 1, tone: '#E5EBE0', color: '#35604A', image: '' },
+  { id: 7, name: 'Хойя Керри', latin: 'Hoya kerrii', category: 'Ампельные', price: 16, oldPrice: null, badge: '', variant: 2, tone: '#EEE8DD', color: '#7AA374', image: '' },
+];
+
+export const planters = [
+  { id: 1, name: 'Сэнд', material: 'Матовая керамика', size: '15 см', price: 14, tone: '#EEE7DA', color: '#D9CFB8', variant: 0, image: '' },
+  { id: 2, name: 'Терра', material: 'Обожжённая глина', size: '18 см', price: 11, tone: '#F2E3D8', color: '#C9825F', variant: 1, image: '' },
+  { id: 3, name: 'Лофт', material: 'Архитектурный бетон', size: '20 см', price: 19, tone: '#E6E9E4', color: '#9AA39A', variant: 2, image: '' },
+  { id: 4, name: 'Нуар', material: 'Чёрная керамика', size: '16 см', price: 17, tone: '#E9E4DD', color: '#26302B', variant: 3, image: '' },
+];
+
+export const fertilizers = [
+  { id: 1, name: 'Универсальное питание', note: 'Для всех комнатных растений', volume: '500 мл', price: 8, tone: '#E6ECE2', color: '#2E4638' },
+  { id: 2, name: 'Для декоративной листвы', note: 'Насыщенный цвет и блеск листьев', volume: '500 мл', price: 9, tone: '#F2E7DA', color: '#5E8A62' },
+  { id: 3, name: 'Для цветущих растений', note: 'Обильное и долгое цветение', volume: '250 мл', price: 7, tone: '#F1E4DC', color: '#C9825F' },
+  { id: 4, name: 'Палочки пролонгированные', note: 'Питание до двух месяцев', volume: '30 шт.', price: 6, tone: '#EFE9DB', color: '#7C6A4A' },
+];

@@ -1,0 +1,26 @@
+const ENDPOINT = import.meta.env.DEV ? '/api/order' : '/order.php';
+
+export async function sendOrder(payload) {
+  let res;
+  try {
+    res = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw new Error('Нет соединения с сервером. Проверьте интернет и попробуйте ещё раз.');
+  }
+
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    /* ответ не JSON */
+  }
+
+  if (!res.ok || !data?.ok) {
+    throw new Error(data?.error || 'Не удалось отправить заказ. Попробуйте ещё раз.');
+  }
+  return data;
+}

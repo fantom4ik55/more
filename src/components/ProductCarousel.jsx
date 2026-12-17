@@ -1,0 +1,86 @@
+import { useRef, useState } from 'react';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import 'swiper/css';
+import { gsap, useGSAP } from '../lib/gsap.js';
+import { titleReveal, scrollFades } from '../lib/animations.js';
+import ProductCard from './ProductCard.jsx';
+import Title from './Title.jsx';
+import { ArrowIcon } from './Icons.jsx';
+import { products } from '../data/products.js';
+
+export default function ProductCarousel() {
+  const root = useRef(null);
+  const [swiper, setSwiper] = useState(null);
+
+  useGSAP(
+    () => {
+      titleReveal(root.current);
+      scrollFades(root.current);
+
+      const trigger = {
+        trigger: root.current.querySelector('.product-swiper'),
+        start: 'top 85%',
+        once: true,
+      };
+
+      // Карточки: подъём + открытие «шторкой»
+      gsap.from(root.current.querySelectorAll('.card'), {
+        y: 90,
+        opacity: 0,
+        duration: 1.3,
+        ease: 'expo.out',
+        stagger: 0.1,
+        scrollTrigger: trigger,
+      });
+      gsap.fromTo(
+        root.current.querySelectorAll('.card__media'),
+        { clipPath: 'inset(100% 0% 0% 0%)' },
+        {
+          clipPath: 'inset(0% 0% 0% 0%)',
+          duration: 1.5,
+          ease: 'expo.inOut',
+          stagger: 0.1,
+          scrollTrigger: trigger,
+        }
+      );
+    },
+    { scope: root }
+  );
+
+  return (
+    <section className="section" id="plants" ref={root}>
+      <div className="container">
+        <div className="section__head">
+          <div>
+            <span className="eyebrow js-fade">Избранное</span>
+            <Title lines={['Растения, которые', { em: 'меняют пространство' }]} />
+          </div>
+          <div className="nav-btns js-fade">
+            <button onClick={() => swiper?.slidePrev()} aria-label="Назад" data-magnetic><ArrowIcon dir="left" /></button>
+            <button onClick={() => swiper?.slideNext()} aria-label="Вперёд" data-magnetic><ArrowIcon /></button>
+          </div>
+        </div>
+
+        <Swiper
+          className="product-swiper"
+          data-cursor="Тяни"
+          onSwiper={setSwiper}
+          grabCursor
+          spaceBetween={24}
+          slidesPerView={1.25}
+          breakpoints={{
+            560: { slidesPerView: 2.1 },
+            900: { slidesPerView: 3.1 },
+            1200: { slidesPerView: 4 },
+          }}
+        >
+          {products.map((p) => (
+            <SwiperSlide key={p.id}>
+              <ProductCard item={p} />
+            </SwiperSlide>
+          ))}
+        </Swiper>
+      </div>
+    </section>
+  );
+}

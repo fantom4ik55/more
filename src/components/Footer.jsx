@@ -1,0 +1,87 @@
+import { useRef } from 'react';
+import { gsap, useGSAP } from '../lib/gsap.js';
+import { titleReveal } from '../lib/animations.js';
+import HashLink from './HashLink.jsx';
+import Title from './Title.jsx';
+import { ArrowIcon } from './Icons.jsx';
+
+export default function Footer() {
+  const root = useRef(null);
+
+  useGSAP(
+    () => {
+      titleReveal(root.current);
+
+      gsap.from(root.current.querySelectorAll('.footer__grid > div'), {
+        y: 40,
+        opacity: 0,
+        duration: 1.1,
+        stagger: 0.12,
+        ease: 'expo.out',
+        scrollTrigger: { trigger: root.current.querySelector('.footer__grid'), start: 'top 90%', once: true },
+      });
+
+      // Гигантское слово собирается из букв вместе со скроллом
+      gsap.from(root.current.querySelectorAll('.footer__letter'), {
+        yPercent: 105,
+        ease: 'power2.out',
+        stagger: 0.05,
+        scrollTrigger: {
+          trigger: root.current.querySelector('.footer__brand'),
+          start: 'top 105%',
+          end: 'top 55%',
+          scrub: 1,
+        },
+      });
+    },
+    { scope: root }
+  );
+
+  return (
+    <footer className="footer" id="footer" ref={root}>
+      <div className="container">
+        <div className="footer__top">
+          <Title as="h2" className="footer__title" lines={['Присоединяйтесь', { em: 'к саду' }]} />
+          <form className="subscribe" onSubmit={(e) => e.preventDefault()}>
+            <input type="email" placeholder="Ваш e-mail" aria-label="E-mail" />
+            <button type="submit" aria-label="Подписаться" data-magnetic><ArrowIcon /></button>
+          </form>
+        </div>
+
+        <div className="footer__grid">
+          <div>
+            <h4>Каталог</h4>
+            <HashLink to="#plants">Растения</HashLink>
+            <HashLink to="#planters">Кашпо</HashLink>
+            <HashLink to="#fertilizers">Удобрения</HashLink>
+          </div>
+          <div>
+            <h4>Покупателям</h4>
+            <a href="#">Доставка и оплата</a>
+            <a href="#">Гарантия</a>
+            <a href="#">Уход за растениями</a>
+          </div>
+          <div>
+            <h4>Контакты</h4>
+            <a href="tel:+37100000000">+371 000 00 000</a>
+            <a href="mailto:hello@greenery.lv">hello@greenery.lv</a>
+            <span>Рига, ул. Примерная 1</span>
+          </div>
+        </div>
+
+        <div className="footer__brand" aria-hidden="true">
+          {'Greenery'.split('').map((c, i) => (
+            <span className="footer__mask" key={i}>
+              <span className="footer__letter">{c}</span>
+            </span>
+          ))}
+        </div>
+
+        <div className="footer__bottom">
+          <span>© 2026 Greenery</span>
+          <span>Все права защищены</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
