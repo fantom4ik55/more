@@ -66,7 +66,7 @@ export const api = {
 
   tgStatus: () => request('/admin/telegram.php'),
   tgSetup: () => post('/admin/telegram.php?action=setup'),
-
+  tgPoll: () => post('/admin/telegram.php?action=poll'),
   bcList: () => request('/admin/broadcast.php'),
   bcTest: (m) => post('/admin/broadcast.php?action=test', m),
   bcCreate: (m) => post('/admin/broadcast.php?action=create', m),

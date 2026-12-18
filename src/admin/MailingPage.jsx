@@ -1,95 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, ApiError } from './api.js';
 import ImageField from './ImageField.jsx';
+import BotCard from './BotCard.jsx';
 
 const EMPTY = { text: '', photo: '', button_text: '', button_url: '' };
 const STATUS = { sending: 'Идёт отправка', done: 'Отправлена', cancelled: 'Отменена', failed: 'Ошибка' };
 const TONE = { sending: 'warn', done: 'ok', cancelled: '', failed: 'err' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/* ───────── Состояние бота ───────── */
-function BotCard({ onExpire }) {
-  const [st, setSt] = useState(null);
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  const fail = (e) => {
-    if (e instanceof ApiError && e.status === 401) onExpire();
-    else setError(e.message);
-  };
-
-  const load = async () => {
-    try {
-      setSt(await api.tgStatus());
-      setError('');
-    } catch (e) {
-      fail(e);
-    }
-  };
-
-  useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const setup = async () => {
-    setBusy(true);
-    try {
-      setSt(await api.tgSetup());
-      setError('');
-    } catch (e) {
-      fail(e);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const wh = st?.webhook;
-  const connected = Boolean(wh?.url) && wh.url === st.expected;
-
-  return (
-    <div className="adm-card">
-      <h2>Telegram-бот</h2>
-
-      {!st && !error && <p className="adm-hint">Проверяем…</p>}
-      {error && <div className="adm-alert" role="alert">{error}</div>}
-
-      {st && (
-        <>
-          <div className="adm-badges">
-            {!st.configured && <span className="adm-badge err">Токен не задан в config.php</span>}
-            {st.configured && st.bot && <span className="adm-badge ok">Бот @{st.bot.username}</span>}
-            {st.configured && !st.bot && <span className="adm-badge err">Telegram: {st.error || 'нет связи'}</span>}
-            {st.bot && (connected
-              ? <span className="adm-badge ok">Подписка работает</span>
-              : <span className="adm-badge warn">Подписка не подключена</span>)}
-            <span className="adm-badge">Подписчиков: {st.subscribers.active}</span>
-          </div>
-
-          {st.bot && !st.secret_ok && (
-            <div className="adm-alert">В config.php нужен webhook_secret: 16–64 символа, латиница, цифры, _ и -</div>
-          )}
-          {wh?.url && !connected && (
-            <p className="adm-hint">Сейчас бот подключён к другому адресу: {wh.url}</p>
-          )}
-          {wh?.last_error && (
-            <p className="adm-hint">Последняя ошибка Telegram ({wh.last_error_date}): {wh.last_error}. Она может относиться к прошлым попыткам.</p>
-          )}
-          {wh?.pending > 0 && <p className="adm-hint">Ждут обработки сообщений: {wh.pending}</p>}
-
-          <div className="adm-actionsrow">
-            {st.bot && (
-              <button className="adm-btn" disabled={busy} onClick={setup}>
-                {busy ? 'Подключаем…' : connected ? 'Переподключить' : 'Подключить подписку'}
-              </button>
-            )}
-            <button className="adm-btn adm-btn--ghost" disabled={busy} onClick={load}>Обновить</button>
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
+ 
 
 /* ───────── Страница ───────── */
 export default function MailingPage({ onExpire }) {

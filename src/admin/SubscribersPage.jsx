@@ -13,7 +13,10 @@ export default function SubscribersPage({ onExpire }) {
 
   useEffect(() => {
     api
-      .subs()
+          api
+      .tgPoll()
+      .catch(() => null)
+      .then(() => api.subs())
       .then((d) => {
         setData(d);
         setError('');
