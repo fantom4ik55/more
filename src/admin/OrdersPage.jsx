@@ -10,7 +10,7 @@ const STATUS = {
 };
 const TONE = { new: 'warn', confirmed: '', shipped: '', done: 'ok', cancelled: 'err' };
 const KIND = { plant: 'Растение', planter: 'Кашпо', care: 'Уход' };
-const money = (n) => `${Number(n).toFixed(2).replace('.', ',')} €`;
+const money = (n) => `${Number(n).toFixed(2).replace('.', ',')} ₽`;
 
 export default function OrdersPage({ onExpire }) {
   const [items, setItems] = useState(null);

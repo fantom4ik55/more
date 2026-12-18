@@ -21,7 +21,7 @@ export const HREF_OPTIONS = [
   ['/cart', 'В корзину'],
 ];
 
-const money = (n) => `${Number(n).toFixed(2).replace('.', ',')} €`;
+const money = (n) => `${Number(n).toFixed(2).replace('.', ',')} ₽`;
 
 function BannerPreview({ f, compact = false }) {
   const style = f.image
@@ -128,7 +128,7 @@ export const SECTIONS = {
       { key: 'name', label: 'Название', type: 'text', max: 160, required: true },
       { key: 'material', label: 'Материал', type: 'text', max: 120, half: true },
       { key: 'size', label: 'Размер', type: 'text', max: 40, half: true, hint: 'Например: 18 см' },
-      { key: 'price', label: 'Цена, €', type: 'money', required: true, half: true },
+      { key: 'price', label: 'Цена, ₽', type: 'money', required: true, half: true },
       { key: 'image', label: 'Фото', type: 'image', hint: 'JPG, PNG или WebP. Лучше квадратное фото.' },
       { key: 'variant', label: 'Форма иллюстрации', type: 'shape', art: 'planter', artColor: 'color', hint: 'Используется, пока нет фото' },
       { key: 'tone', label: 'Цвет фона карточки', type: 'color', half: true },
@@ -171,7 +171,7 @@ export const SECTIONS = {
       { key: 'name', label: 'Название', type: 'text', max: 160, required: true },
       { key: 'note', label: 'Краткое описание', type: 'text', max: 255 },
       { key: 'volume', label: 'Объём', type: 'text', max: 40, half: true, hint: 'Например: 500 мл' },
-      { key: 'price', label: 'Цена, €', type: 'money', required: true, half: true },
+      { key: 'price', label: 'Цена, ₽', type: 'money', required: true, half: true },
       { key: 'tone', label: 'Цвет фона карточки', type: 'color', half: true },
       { key: 'color', label: 'Цвет флакона', type: 'color', half: true },
       ...tail,
