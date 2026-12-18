@@ -13,7 +13,7 @@
   --shadow:
     0 1px 2px rgba(34, 48, 42, 0.04), 0 12px 32px rgba(34, 48, 42, 0.07);
   --shadow-lg:
-    0 2px 4px rgba(34, 48, 42, 0.05), 0 28px 54px rgba(34, 48, 42, 0.15);
+    0 2px 4px rgba(34, 48, 42, 0.05), 0 10px 10px rgba(34, 48, 42, 0.15);
   --container: 1320px;
   --font-head: "Manrope", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
@@ -238,6 +238,9 @@ html.lenis body {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
+  position: absolute;
+  top: 5px;
+  right: 0;
 }
 .round-add {
   flex: none;
@@ -735,13 +738,12 @@ html.has-cursor input {
 .card__badge {
   position: absolute;
   top: 16px;
-  left: 50%;
-  translate: -50% 0;
+  right: 6px;
   z-index: 2;
   white-space: nowrap;
   background: var(--surface);
   color: var(--ink);
-  padding: 6px 14px;
+  padding: 3px 10px;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
@@ -750,6 +752,7 @@ html.has-cursor input {
 }
 .card__body {
   padding: 20px 12px 10px;
+  position: relative;
 }
 .card__title {
   font-size: 22px;
@@ -1724,9 +1727,8 @@ html.has-cursor input {
 }
 
 @media (max-width: 640px) {
-    .card__media{
-
-    }
+  .card__media {
+  }
   .container {
     width: min(100% - 32px, var(--container));
   }
@@ -1795,7 +1797,7 @@ html.has-cursor input {
     gap: 12px 16px;
     align-items: start;
   }
-  .citem__thumb { 
+  .citem__thumb {
     border-radius: 16px;
   }
   .citem__info {
@@ -1808,13 +1810,13 @@ html.has-cursor input {
     grid-area: qty;
     justify-self: start;
     grid-column: 1;
-        grid-row: 2;
+    grid-row: 2;
   }
   .citem__price {
     grid-area: price;
     align-self: center;
     min-width: 0;
-            grid-column: span 2;
+    grid-column: span 2;
   }
   .citem__remove {
     grid-area: remove;
