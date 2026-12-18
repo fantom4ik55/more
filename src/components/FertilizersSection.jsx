@@ -2,12 +2,13 @@ import { useRef } from 'react';
 import { gsap, useGSAP } from '../lib/gsap.js';
 import { titleReveal, scrollFades } from '../lib/animations.js';
 import useAddToCart from '../hooks/useAddToCart.js';
-import { fertilizers } from '../data/products.js';
+import { useCatalog } from '../context/CatalogContext.jsx';
 import { Bottle } from './Art.jsx';
 import Title from './Title.jsx';
 import { ArrowIcon, PlusIcon } from './Icons.jsx';
 
 export default function FertilizersSection() {
+    const { fertilizers } = useCatalog();
   const root = useRef(null);
   const addToCart = useAddToCart();
 

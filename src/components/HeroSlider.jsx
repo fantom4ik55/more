@@ -3,14 +3,15 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, EffectFade } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/effect-fade';
-import { gsap, useGSAP } from '../lib/gsap.js';
-import { heroSlides } from '../data/products.js';
+import { gsap, useGSAP } from '../lib/gsap.js'; 
+import { useCatalog } from '../context/CatalogContext.jsx';
 import { Plant } from './Art.jsx';
 import { ArrowIcon } from './Icons.jsx';
 
 const pad = (n) => String(n).padStart(2, '0');
 
 export default function HeroSlider({ ready }) {
+    const { banners: heroSlides } = useCatalog();
   const root = useRef(null);
   const bar = useRef(null);
   const num = useRef(null);

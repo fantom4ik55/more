@@ -2,8 +2,8 @@ import { useRef } from 'react';
 import { gsap, useGSAP } from '../lib/gsap.js';
 import { titleReveal, scrollFades } from '../lib/animations.js';
 import useTilt from '../hooks/useTilt.js';
-import useAddToCart from '../hooks/useAddToCart.js';
-import { planters } from '../data/products.js';
+import useAddToCart from '../hooks/useAddToCart.js'; 
+import { useCatalog } from '../context/CatalogContext.jsx';
 import { Planter } from './Art.jsx';
 import Title from './Title.jsx';
 import { ArrowIcon, PlusIcon } from './Icons.jsx';
@@ -43,7 +43,7 @@ function Tile({ p }) {
 
 export default function PlantersSection() {
   const root = useRef(null);
-
+    const { planters } = useCatalog();
   useGSAP(
     () => {
       titleReveal(root.current);

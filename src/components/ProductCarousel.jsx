@@ -5,10 +5,11 @@ import { gsap, useGSAP } from '../lib/gsap.js';
 import { titleReveal, scrollFades } from '../lib/animations.js';
 import ProductCard from './ProductCard.jsx';
 import Title from './Title.jsx';
-import { ArrowIcon } from './Icons.jsx';
-import { products } from '../data/products.js';
+import { ArrowIcon } from './Icons.jsx'; 
+import { useCatalog } from '../context/CatalogContext.jsx';
 
 export default function ProductCarousel() {
+    const { products } = useCatalog();
   const root = useRef(null);
   const [swiper, setSwiper] = useState(null);
 
