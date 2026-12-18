@@ -1,7 +1,9 @@
 <?php
 // Общие функции для работы с Telegram Bot API.
 require_once __DIR__ . '/_lib.php';
-
+error_log('HTTPS: ' . var_export($_SERVER['HTTPS'] ?? null, true));
+error_log('XFP: ' . var_export($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? null, true));
+error_log('HOST: ' . var_export($_SERVER['HTTP_HOST'] ?? null, true));
 function tg_cfg(): array {
     $t = cfg()['telegram'] ?? [];
     return [
