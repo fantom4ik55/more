@@ -242,6 +242,10 @@ html.lenis body {
   top: 5px;
   right: 0;
 }
+.fcard .chip {
+  right: 20px;
+  top: 20px;
+}
 .round-add {
   flex: none;
   width: 48px;
