@@ -3,7 +3,7 @@ import { api, ApiError } from './api.js';
 import { Plant } from '../components/Art.jsx';
 import ProductForm from './ProductForm.jsx';
 
-const money = (n) => `${Number(n).toFixed(2).replace('.', ',')} €`;
+const money = (n) => `${Number(n).toFixed(2).replace('.', ',')} ₽`;
 
 export default function ProductsPage({ onExpire }) {
   const [items, setItems] = useState(null);

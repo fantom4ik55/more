@@ -23,7 +23,7 @@ function esc($s) {
     return htmlspecialchars((string)$s, ENT_NOQUOTES, 'UTF-8');
 }
 function money($n) {
-    return number_format($n, 2, ',', '') . ' €';
+    return number_format($n, 2, ',', '') . ' ₽';
 }
 
 function tg_send($base, $token, $chatId, $text) {

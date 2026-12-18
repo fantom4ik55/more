@@ -144,10 +144,10 @@ export default function ProductForm({ item, categories, onClose, onSaved, onExpi
           </div>
 
           <div className="adm-row">
-            <Field label="Цена, €" error={errors.price}>
+            <Field label="Цена, ₽" error={errors.price}>
               <input className="adm-input" inputMode="decimal" value={f.price} onChange={set('price')} placeholder="38" />
             </Field>
-            <Field label="Старая цена, €" error={errors.old_price} hint="Если есть скидка">
+            <Field label="Старая цена, ₽" error={errors.old_price} hint="Если есть скидка">
               <input className="adm-input" inputMode="decimal" value={f.old_price} onChange={set('old_price')} />
             </Field>
           </div>
