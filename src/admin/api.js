@@ -43,22 +43,39 @@ async function request(path, { method = 'GET', body, form } = {}) {
   return data;
 }
 
+const post = (path, body = {}) => request(path, { method: 'POST', body });
+
 export const api = {
   me: () => request('/auth.php?action=me'),
-  login: (login, password) => request('/auth.php?action=login', { method: 'POST', body: { login, password } }),
-  logout: () => request('/auth.php?action=logout', { method: 'POST', body: {} }),
+  login: (login, password) => post('/auth.php?action=login', { login, password }),
+  logout: () => post('/auth.php?action=logout'),
 
   list: (type) => request(`/admin/items.php?type=${type}`),
-  create: (type, item) => request(`/admin/items.php?type=${type}`, { method: 'POST', body: item }),
-  update: (type, id, patch) => request(`/admin/items.php?type=${type}&id=${id}`, { method: 'POST', body: patch }),
-  remove: (type, id) => request(`/admin/items.php?type=${type}&id=${id}&action=delete`, { method: 'POST', body: {} }),
+  create: (type, item) => post(`/admin/items.php?type=${type}`, item),
+  update: (type, id, patch) => post(`/admin/items.php?type=${type}&id=${id}`, patch),
+  remove: (type, id) => post(`/admin/items.php?type=${type}&id=${id}&action=delete`),
 
   getSettings: () => request('/admin/settings.php'),
-  saveSettings: (values) => request('/admin/settings.php', { method: 'POST', body: values }),
+  saveSettings: (values) => post('/admin/settings.php', values),
 
   upload: (file, size) => {
     const form = new FormData();
     form.append('file', file);
     return request(`/admin/upload.php${size ? `?size=${size}` : ''}`, { method: 'POST', form });
   },
+
+  tgStatus: () => request('/admin/telegram.php'),
+  tgSetup: () => post('/admin/telegram.php?action=setup'),
+
+  bcList: () => request('/admin/broadcast.php'),
+  bcTest: (m) => post('/admin/broadcast.php?action=test', m),
+  bcCreate: (m) => post('/admin/broadcast.php?action=create', m),
+  bcSend: (id) => post(`/admin/broadcast.php?action=send&id=${id}`),
+  bcCancel: (id) => post(`/admin/broadcast.php?action=cancel&id=${id}`),
+
+  subs: () => request('/admin/subscribers.php'),
+  subDelete: (id) => post(`/admin/subscribers.php?action=delete&id=${id}`),
+
+  orders: () => request('/admin/orders.php'),
+  orderStatus: (id, status) => post(`/admin/orders.php?action=status&id=${id}`, { status }),
 };

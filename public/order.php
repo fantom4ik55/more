@@ -100,14 +100,16 @@ if (!empty($body['website'])) {
     out(200, ['ok' => true, 'number' => '000000', 'total' => 0, 'count' => 0]);
 }
 
-// Настройки уведомлений: config.php рядом с index.html
-$cfgFile = __DIR__ . '/config.php';
-$cfg = is_file($cfgFile) ? require $cfgFile : [];
-$token = $cfg['telegram_token'] ?? '';
-$chatId = $cfg['telegram_chat_id'] ?? '';
-$tgBase = $cfg['telegram_api'] ?? 'https://api.telegram.org';
-$mailTo = $cfg['email_to'] ?? '';
-$mailFrom = $cfg['email_from'] ?? '';
+// Настройки уведомлений: сначала api/config.php, потом старый config.php 
+$tg = cfg()['telegram'] ?? [];
+$oldFile = __DIR__ . '/config.php';
+$old = is_file($oldFile) ? (require $oldFile) : [];
+$token = $tg['token'] ?? ($old['telegram_token'] ?? '');
+$chatId = $tg['chat_id'] ?? ($old['telegram_chat_id'] ?? '');
+$tgBase = $tg['api'] ?? ($old['telegram_api'] ?? 'https://api.telegram.org');
+$mail = cfg()['mail'] ?? [];
+$mailTo = $mail['to'] ?? ($old['email_to'] ?? '');
+$mailFrom = $mail['from'] ?? ($old['email_from'] ?? '');
 
 $pdo = db_or_null();
 if (!$pdo) fail(503, 'Каталог временно недоступен. Попробуйте позже.');

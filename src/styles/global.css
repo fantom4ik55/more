@@ -1832,3 +1832,15 @@ html.has-cursor input {
     gap: 28px;
   }
 }
+/* Подписка в Telegram */
+.subscribe-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  max-width: 380px;
+}
+.subscribe-cta p {
+  font-size: 15px;
+  color: rgba(247, 243, 236, 0.7);
+}

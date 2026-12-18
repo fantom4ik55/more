@@ -11,6 +11,7 @@ const telHref = (p) => `tel:${String(p).replace(/[^\d+]/g, '')}`;
 export default function Footer() {
   const root = useRef(null);
   const { settings } = useCatalog();
+  const bot = String(settings.tg_bot || '').replace(/^@/, '');
 
   useGSAP(
     () => {
@@ -46,10 +47,21 @@ export default function Footer() {
       <div className="container">
         <div className="footer__top">
           <Title as="h2" className="footer__title" lines={['Присоединяйтесь', { em: 'к саду' }]} />
-          <form className="subscribe" onSubmit={(e) => e.preventDefault()}>
-            <input type="email" placeholder="Ваш e-mail" aria-label="E-mail" />
-            <button type="submit" aria-label="Подписаться" data-magnetic><ArrowIcon /></button>
-          </form>
+
+          {bot && (
+            <div className="subscribe-cta">
+              <p>Новинки и скидки приходят в Telegram. Без спама, отписаться можно в любой момент.</p>
+              <a
+                className="btn btn--accent"
+                href={`https://t.me/${bot}?start=site`}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-magnetic
+              >
+                Подписаться в Telegram <ArrowIcon />
+              </a>
+            </div>
+          )}
         </div>
 
         <div className="footer__grid">

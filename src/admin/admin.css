@@ -835,3 +835,170 @@ select.adm-input {
     order: 3;
   }
 }
+/* ───────── Этап 4 ───────── */
+.adm-card {
+  background: var(--surface);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+.adm-card h2 {
+  font-size: 22px;
+  margin-bottom: 16px;
+}
+.adm-tablewrap--flat {
+  box-shadow: none;
+  border: 1px solid var(--line);
+}
+
+.adm-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.adm-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--sand);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.adm-badge.ok {
+  background: var(--sage);
+  color: var(--deep);
+}
+.adm-badge.warn {
+  background: #f6e3c6;
+  color: #7a4b0e;
+}
+.adm-badge.err {
+  background: rgba(182, 64, 42, 0.12);
+  color: #93301e;
+}
+
+.adm-actionsrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.adm-compose {
+  display: grid;
+  gap: 18px;
+  max-width: 640px;
+}
+.adm-count {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: right;
+}
+.adm-clip {
+  max-width: 320px;
+}
+
+.adm-run {
+  margin-top: 24px;
+  max-width: 640px;
+}
+.adm-run p {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.adm-progress {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--sand);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.adm-progress i {
+  display: block;
+  height: 100%;
+  background: var(--moss);
+  transition: width 0.3s;
+}
+
+.adm-orders {
+  display: grid;
+  gap: 12px;
+}
+.adm-ord {
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.adm-ord summary {
+  display: grid;
+  grid-template-columns: 110px 1fr auto auto auto;
+  gap: 16px;
+  align-items: center;
+  padding: 16px 20px;
+  cursor: pointer;
+  list-style: none;
+}
+.adm-ord summary::-webkit-details-marker {
+  display: none;
+}
+.adm-ord[open] summary {
+  border-bottom: 1px solid var(--line);
+}
+.adm-ord__num {
+  font-weight: 700;
+}
+.adm-ord__sum {
+  font-weight: 600;
+}
+.adm-ord__date {
+  font-size: 13px;
+  color: var(--muted);
+}
+.adm-ord__body {
+  padding: 20px;
+  display: grid;
+  gap: 20px;
+}
+.adm-ord__right {
+  text-align: right;
+}
+.adm-ord__status {
+  max-width: 280px;
+}
+.adm-table--mini {
+  min-width: 0;
+}
+.adm-table--mini td {
+  padding: 8px 0;
+}
+.adm-dl {
+  display: grid;
+  gap: 6px;
+}
+.adm-dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+}
+.adm-dl dt {
+  color: var(--muted);
+}
+.adm-dl dd {
+  text-align: right;
+}
+
+@media (max-width: 760px) {
+  .adm-ord summary {
+    grid-template-columns: 1fr auto;
+  }
+  .adm-ord__who {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}

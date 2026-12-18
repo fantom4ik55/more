@@ -9,6 +9,7 @@ const FALLBACK = {
   banners: fallback.heroSlides,
   settings: {
     phone: '+371 000 00 000',
+    tg_bot: 'fantom4ik55bot',
     email: 'hello@greenery.lv',
     address: 'Рига, ул. Примерная 1',
     hours: '',

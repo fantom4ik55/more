@@ -4,17 +4,21 @@ import Login from './Login.jsx';
 import ProductsPage from './ProductsPage.jsx';
 import SectionPage from './SectionPage.jsx';
 import SettingsPage from './SettingsPage.jsx';
+import MailingPage from './MailingPage.jsx';
+import SubscribersPage from './SubscribersPage.jsx';
+import OrdersPage from './OrdersPage.jsx';
 import { SECTIONS } from './sections.jsx';
 import './admin.css';
 
 const TABS = [
-  { id: 'products', label: 'Товары', ready: true },
-  { id: 'banners', label: 'Баннеры', ready: true },
-  { id: 'planters', label: 'Кашпо', ready: true },
-  { id: 'fertilizers', label: 'Удобрения', ready: true },
-  { id: 'settings', label: 'Контакты', ready: true },
-  { id: 'mailing', label: 'Рассылка' },
+  { id: 'products', label: 'Товары' },
+  { id: 'banners', label: 'Баннеры' },
+  { id: 'planters', label: 'Кашпо' },
+  { id: 'fertilizers', label: 'Удобрения' },
   { id: 'orders', label: 'Заказы' },
+  { id: 'mailing', label: 'Рассылка' },
+  { id: 'subscribers', label: 'Подписчики' },
+  { id: 'settings', label: 'Контакты' },
 ];
 
 export default function AdminApp() {
@@ -100,8 +104,6 @@ export default function AdminApp() {
             <button
               key={t.id}
               className={`adm-tab ${tab === t.id ? 'is-on' : ''}`}
-              disabled={!t.ready}
-              title={t.ready ? '' : 'Появится на следующих этапах'}
               onClick={() => setTab(t.id)}
             >
               {t.label}
@@ -113,6 +115,9 @@ export default function AdminApp() {
       <main className="adm-main">
         {tab === 'products' && <ProductsPage onExpire={expire} />}
         {SECTIONS[tab] && <SectionPage key={tab} type={tab} onExpire={expire} />}
+        {tab === 'orders' && <OrdersPage onExpire={expire} />}
+        {tab === 'mailing' && <MailingPage onExpire={expire} />}
+        {tab === 'subscribers' && <SubscribersPage onExpire={expire} />}
         {tab === 'settings' && <SettingsPage onExpire={expire} />}
       </main>
     </div>

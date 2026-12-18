@@ -86,7 +86,7 @@ try {
         'planters' => $planters,
         'fertilizers' => $fertilizers,
         'banners' => $banners,
-        'settings' => (object)$settings,
+        'settings' => (object)($settings + ['tg_bot' => ltrim((string)(cfg()['telegram']['bot_username'] ?? ''), '@')]),
     ]);
 } catch (Throwable $e) {
     error_log('catalog: ' . $e->getMessage());

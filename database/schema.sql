@@ -13,5 +13,5 @@ CREATE TABLE IF NOT EXISTS settings (
 INSERT IGNORE INTO settings (k, v) VALUES
 ('phone', '+371 000 00 000'),
 ('email', 'hello@greenery.lv'),
-('address', 'Рига, ул. Примерная 1'),
+('address', 'Россия, ул. Примерная 1'),
 ('hours', '');
