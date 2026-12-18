@@ -9,7 +9,7 @@ export default function ProductCard({ item }) {
   const media = useRef(null);
   const addToCart = useAddToCart();
   useTilt(media);
-
+  const chip = category ? <span className="chip">{category}</span> : null;
   return (
     <article className="card" data-cursor="Смотреть">
       <div className="card__media" ref={media} style={{ background: tone }}>
@@ -20,7 +20,7 @@ export default function ProductCard({ item }) {
       </div>
 
       <div className="card__body">
-        <span className="chip">{category}</span>
+        {chip}
         <h3 className="card__title">{name}</h3>
         <p className="card__latin">{latin}</p>
 
