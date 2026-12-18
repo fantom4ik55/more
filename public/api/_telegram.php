@@ -68,8 +68,14 @@ function tg_send_text(string $chatId, string $text): array {
 
 // Адрес сайта по HTTPS или null (нужен для webhook и ссылок на фото)
 function site_origin(): ?string {
-    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    // Сначала проверяем стандартный HTTPS
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+    
+    // Затем проверяем заголовок, передаваемый обратным прокси
+    if (!$https && isset($_SERVER['HTTP_X_FORWARDED_PROTO'])) {
+        $https = ($_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+    }
+    
     $host = (string)($_SERVER['HTTP_HOST'] ?? '');
     if (!$https || !preg_match('/^[a-z0-9.-]+(:\d+)?$/i', $host)) return null;
     return 'https://' . $host;
