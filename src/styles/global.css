@@ -695,8 +695,8 @@ html.has-cursor input {
 
 /* Карусель: запас под тени и подъём карточек */
 .product-swiper {
-  padding: 24px 24px 56px;
-  margin: -24px -24px -56px;
+  /* padding: 24px 24px 56px;
+  margin: -24px -24px -56px; */
 }
 
 /* Карточка растения */
