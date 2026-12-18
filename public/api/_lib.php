@@ -18,12 +18,12 @@ function json_out(int $code, array $data): void {
     exit;
 }
 
-function db(): PDO {
-    static $pdo = null;
-    if ($pdo) return $pdo;
+function db_or_null(): ?PDO {
+    static $pdo = false;
+    if ($pdo !== false) return $pdo;
 
     $c = cfg()['db'] ?? null;
-    if (!$c) json_out(500, ['ok' => false, 'error' => 'База данных не настроена']);
+    if (!$c) return $pdo = null;
 
     try {
         $pdo = new PDO(
@@ -38,7 +38,219 @@ function db(): PDO {
         );
     } catch (Throwable $e) {
         error_log('DB connect: ' . $e->getMessage());
-        json_out(500, ['ok' => false, 'error' => 'Нет связи с базой данных']);
+        $pdo = null;
     }
     return $pdo;
+}
+
+function db(): PDO {
+    if (!(cfg()['db'] ?? null)) json_out(500, ['ok' => false, 'error' => 'База данных не настроена']);
+    $pdo = db_or_null();
+    if (!$pdo) json_out(500, ['ok' => false, 'error' => 'Нет связи с базой данных']);
+    return $pdo;
+}
+
+function read_json(): array {
+    $b = json_decode((string)file_get_contents('php://input'), true);
+    return is_array($b) ? $b : [];
+}
+
+function client_ip(): string {
+    return substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+}
+
+// ── Сессия администратора ──
+
+function start_session(): void {
+    if (session_status() === PHP_SESSION_ACTIVE) return;
+
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.gc_maxlifetime', '28800');
+    session_name('greenery_admin');
+    session_set_cookie_params([
+        'lifetime' => 28800,
+        'path' => '/',
+        'secure' => $https,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_start();
+}
+
+function require_admin(bool $csrf = true): void {
+    start_session();
+    if (empty($_SESSION['admin'])) json_out(401, ['ok' => false, 'error' => 'Нужен вход']);
+
+    if ($csrf && !in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
+        $t = (string)($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+        if (!hash_equals((string)($_SESSION['csrf'] ?? ''), $t)) {
+            json_out(403, ['ok' => false, 'error' => 'Сессия устарела. Обновите страницу.']);
+        }
+    }
+}
+
+// ── Описание разделов админки: какие поля можно менять и как их проверять ──
+
+function schema(): array {
+    $common = [
+        'image' => ['path'],
+        'is_active' => ['bool'],
+        'sort_order' => ['int', ['min' => -100000, 'max' => 100000]],
+    ];
+
+    return [
+        'products' => ['table' => 'products', 'fields' => [
+            'name' => ['str', ['max' => 160, 'required' => true]],
+            'latin' => ['str', ['max' => 160]],
+            'category' => ['str', ['max' => 80]],
+            'price' => ['money', ['required' => true]],
+            'old_price' => ['money_null'],
+            'badge' => ['str', ['max' => 40]],
+            'variant' => ['int', ['min' => 0, 'max' => 3]],
+            'tone' => ['color'],
+            'color' => ['color'],
+            'description' => ['text', ['max' => 2000]],
+        ] + $common],
+
+        'planters' => ['table' => 'planters', 'fields' => [
+            'name' => ['str', ['max' => 160, 'required' => true]],
+            'material' => ['str', ['max' => 120]],
+            'size' => ['str', ['max' => 40]],
+            'price' => ['money', ['required' => true]],
+            'tone' => ['color'],
+            'color' => ['color'],
+            'variant' => ['int', ['min' => 0, 'max' => 3]],
+        ] + $common],
+
+        'fertilizers' => ['table' => 'fertilizers', 'fields' => [
+            'name' => ['str', ['max' => 160, 'required' => true]],
+            'note' => ['str', ['max' => 255]],
+            'volume' => ['str', ['max' => 40]],
+            'price' => ['money', ['required' => true]],
+            'tone' => ['color'],
+            'color' => ['color'],
+            'is_active' => ['bool'],
+            'sort_order' => ['int', ['min' => -100000, 'max' => 100000]],
+        ]],
+
+        'banners' => ['table' => 'banners', 'fields' => [
+            'eyebrow' => ['str', ['max' => 80]],
+            'title' => ['str', ['max' => 160, 'required' => true]],
+            'em' => ['str', ['max' => 160]],
+            'body' => ['text', ['max' => 600]],
+            'button' => ['str', ['max' => 60]],
+            'href' => ['href'],
+            'variant' => ['int', ['min' => 0, 'max' => 3]],
+            'color' => ['color'],
+            'bg' => ['css'],
+        ] + $common],
+    ];
+}
+
+// Проверяет данные формы. Возвращает [чистые_данные, ошибки_по_полям]
+function validate_fields(array $spec, array $in, bool $partial): array {
+    $out = [];
+    $err = [];
+
+    foreach ($spec as $name => $def) {
+        $type = $def[0];
+        $o = $def[1] ?? [];
+        $required = !empty($o['required']);
+
+        if (!array_key_exists($name, $in)) {
+            if (!$partial && $required) $err[$name] = 'Обязательное поле';
+            continue;
+        }
+
+        $v = $in[$name];
+
+        switch ($type) {
+            case 'str':
+            case 'text':
+            case 'css':
+            case 'href':
+                $s = is_scalar($v) ? (string)$v : '';
+                if (!mb_check_encoding($s, 'UTF-8')) { $err[$name] = 'Некорректные символы'; break; }
+                $s = $type === 'text'
+                    ? preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]+/', '', $s)
+                    : preg_replace('/[\x00-\x1F]+/', ' ', $s);
+                $s = trim((string)$s);
+                $max = $o['max'] ?? 255;
+                if ($required && $s === '') { $err[$name] = 'Обязательное поле'; break; }
+                if (mb_strlen($s) > $max) { $err[$name] = "Не длиннее {$max} символов"; break; }
+                if ($type === 'css' && !preg_match('/^[#a-zA-Z0-9 ,.%()\-]*$/', $s)) {
+                    $err[$name] = 'Недопустимые символы'; break;
+                }
+                if ($type === 'href' && $s !== '' && !preg_match('/^(#[A-Za-z0-9_-]+|\/[A-Za-z0-9_\/-]*)$/', $s)) {
+                    $err[$name] = 'Ссылка вида #plants или /cart'; break;
+                }
+                $out[$name] = $s;
+                break;
+
+            case 'money':
+            case 'money_null':
+                if ($type === 'money_null' && ($v === null || $v === '')) { $out[$name] = null; break; }
+                $n = is_string($v) ? str_replace(',', '.', trim($v)) : $v;
+                if (!is_numeric($n) || $n < 0 || $n > 100000) { $err[$name] = 'Укажите сумму от 0 до 100000'; break; }
+                $out[$name] = round((float)$n, 2);
+                break;
+
+            case 'int':
+                if (!is_numeric($v) || (float)$v != floor((float)$v)) { $err[$name] = 'Нужно целое число'; break; }
+                $n = (int)$v;
+                $min = $o['min'] ?? -1000000;
+                $max = $o['max'] ?? 1000000;
+                if ($n < $min || $n > $max) { $err[$name] = "От {$min} до {$max}"; break; }
+                $out[$name] = $n;
+                break;
+
+            case 'bool':
+                $out[$name] = filter_var($v, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ? 1 : 0;
+                break;
+
+            case 'color':
+                if (!is_string($v) || !preg_match('/^#[0-9A-Fa-f]{6}$/', $v)) { $err[$name] = 'Цвет вида #4F7A5E'; break; }
+                $out[$name] = strtoupper($v);
+                break;
+
+            case 'path':
+                $s = is_string($v) ? trim($v) : '';
+                if ($s !== '' && !preg_match('/^\/uploads\/[A-Za-z0-9._-]+$/', $s)) { $err[$name] = 'Некорректный путь к картинке'; break; }
+                $out[$name] = $s;
+                break;
+        }
+    }
+
+    return [$out, $err];
+}
+
+// Приводит строку из базы к типам для JSON
+function cast_item(array $row, array $spec): array {
+    $r = ['id' => (int)$row['id']];
+
+    foreach ($spec as $name => $def) {
+        $v = $row[$name] ?? null;
+        switch ($def[0]) {
+            case 'int':
+                $r[$name] = (int)$v;
+                break;
+            case 'bool':
+                $r[$name] = (bool)(int)$v;
+                break;
+            case 'money':
+                $r[$name] = (float)$v;
+                break;
+            case 'money_null':
+                $r[$name] = $v === null ? null : (float)$v;
+                break;
+            default:
+                $r[$name] = (string)($v ?? '');
+        }
+    }
+
+    $r['created_at'] = (string)($row['created_at'] ?? '');
+    return $r;
 }

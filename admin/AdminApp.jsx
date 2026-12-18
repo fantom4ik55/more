@@ -1,0 +1,114 @@
+import { useEffect, useState } from 'react';
+import { api, setCsrf } from './api.js';
+import Login from './Login.jsx';
+import ProductsPage from './ProductsPage.jsx';
+import './admin.css';
+
+const TABS = [
+  { id: 'products', label: 'Товары', ready: true },
+  { id: 'banners', label: 'Баннеры' },
+  { id: 'planters', label: 'Кашпо' },
+  { id: 'fertilizers', label: 'Удобрения' },
+  { id: 'mailing', label: 'Рассылка' },
+  { id: 'orders', label: 'Заказы' },
+];
+
+export default function AdminApp() {
+  const [state, setState] = useState({ status: 'loading', message: '' });
+  const [tab, setTab] = useState('products');
+
+  // Админку не должны индексировать поисковики
+  useEffect(() => {
+    const prev = document.title;
+    document.title = 'Админка · Greenery';
+    const meta = document.createElement('meta');
+    meta.name = 'robots';
+    meta.content = 'noindex,nofollow';
+    document.head.appendChild(meta);
+    return () => {
+      document.title = prev;
+      meta.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    api
+      .me()
+      .then((d) => {
+        if (d.admin) {
+          setCsrf(d.csrf);
+          setState({ status: 'admin' });
+        } else {
+          setState({ status: 'guest' });
+        }
+      })
+      .catch((e) => setState({ status: 'error', message: e.message }));
+  }, []);
+
+  const expire = () => {
+    setCsrf('');
+    setState({ status: 'guest' });
+  };
+
+  const logout = async () => {
+    try {
+      await api.logout();
+    } catch {
+      /* всё равно выходим */
+    }
+    expire();
+  };
+
+  if (state.status === 'loading') return <div className="adm adm-center">Загрузка…</div>;
+
+  if (state.status === 'error') {
+    return (
+      <div className="adm adm-center">
+        <p>{state.message}</p>
+        <button className="adm-btn" onClick={() => window.location.reload()}>Повторить</button>
+      </div>
+    );
+  }
+
+  if (state.status === 'guest') {
+    return (
+      <Login
+        onLogin={(csrf) => {
+          setCsrf(csrf);
+          setState({ status: 'admin' });
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="adm">
+      <header className="adm-bar">
+        <div className="adm-bar__in">
+          <div className="adm-logo">Greenery<span>админка</span></div>
+          <div className="adm-bar__right">
+            <a className="adm-link" href="/" target="_blank" rel="noreferrer">Открыть сайт</a>
+            <button className="adm-btn adm-btn--ghost" onClick={logout}>Выйти</button>
+          </div>
+        </div>
+        <nav className="adm-nav">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              className={`adm-tab ${tab === t.id ? 'is-on' : ''}`}
+              disabled={!t.ready}
+              title={t.ready ? '' : 'Появится на следующих этапах'}
+              onClick={() => setTab(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </nav>
+      </header>
+
+      <main className="adm-main">
+        {tab === 'products' && <ProductsPage onExpire={expire} />}
+      </main>
+    </div>
+  );
+}

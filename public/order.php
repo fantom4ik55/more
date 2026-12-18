@@ -1,7 +1,10 @@
 <?php
-// Приём заказов: Telegram, а если он недоступен, письмо на почту магазина.
+// Приём заказов: цены берутся из базы, заказ сохраняется в базу,
+// уведомление уходит в Telegram, а если он недоступен, письмом на почту.
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
+
+require __DIR__ . '/api/_lib.php';
 
 function out($code, $data) {
     http_response_code($code);
@@ -20,7 +23,7 @@ function esc($s) {
     return htmlspecialchars((string)$s, ENT_NOQUOTES, 'UTF-8');
 }
 function money($n) {
-    return number_format($n, 2, ',', '') . ' ₽';
+    return number_format($n, 2, ',', '') . ' €';
 }
 
 function tg_send($base, $token, $chatId, $text) {
@@ -97,7 +100,7 @@ if (!empty($body['website'])) {
     out(200, ['ok' => true, 'number' => '000000', 'total' => 0, 'count' => 0]);
 }
 
-// Настройки лежат на сервере в config.php (в репозиторий не попадают)
+// Настройки уведомлений: config.php рядом с index.html
 $cfgFile = __DIR__ . '/config.php';
 $cfg = is_file($cfgFile) ? require $cfgFile : [];
 $token = $cfg['telegram_token'] ?? '';
@@ -106,13 +109,20 @@ $tgBase = $cfg['telegram_api'] ?? 'https://api.telegram.org';
 $mailTo = $cfg['email_to'] ?? '';
 $mailFrom = $cfg['email_from'] ?? '';
 
-if (($token === '' || $chatId === '') && $mailTo === '') {
-    fail(500, 'Сервер заказов ещё не настроен.');
-}
+$pdo = db_or_null();
+if (!$pdo) fail(503, 'Каталог временно недоступен. Попробуйте позже.');
 
-$catalogFile = __DIR__ . '/catalog.json';
-$catalog = is_file($catalogFile) ? json_decode(file_get_contents($catalogFile), true) : null;
-if (!is_array($catalog)) fail(500, 'Каталог недоступен.');
+// Правила доставки и промокоды (из catalog.json, который создаётся при сборке)
+$settings = ['freeFrom' => 60, 'delivery' => 5, 'promos' => ['GREEN10' => 0.1]];
+$cf = __DIR__ . '/catalog.json';
+if (is_file($cf)) {
+    $j = json_decode(file_get_contents($cf), true);
+    if (is_array($j)) {
+        foreach (['freeFrom', 'delivery', 'promos'] as $k) {
+            if (isset($j[$k])) $settings[$k] = $j[$k];
+        }
+    }
+}
 
 // ── Проверка данных ──
 $name = clean($body['name'] ?? '', 80);
@@ -136,64 +146,100 @@ if (!is_array($items) || count($items) < 1 || count($items) > 30) {
     fail(400, 'Корзина пуста или слишком большая');
 }
 
-// ── Состав заказа считаем по каталогу, цены клиента игнорируем ──
+// ── Состав заказа: названия и цены берём из базы, цены клиента игнорируем ──
+$TABLES = ['plant' => 'products', 'planter' => 'planters', 'care' => 'fertilizers'];
 $KIND = ['plant' => 'Растение', 'planter' => 'Кашпо', 'care' => 'Уход'];
+
+$lines = [];
+$wanted = [];
+foreach ($items as $it) {
+    if (!is_array($it)) fail(400, 'Один из товаров недоступен');
+    $key = (string)($it['key'] ?? '');
+    if (!preg_match('/^(plant|planter|care)-(\d{1,9})$/', $key, $m)) fail(400, 'Один из товаров недоступен');
+    $qty = (int)floor((float)($it['qty'] ?? 0));
+    if ($qty < 1 || $qty > 99) fail(400, 'Один из товаров недоступен');
+
+    $lines[] = [$m[1], (int)$m[2], $qty];
+    $wanted[$m[1]][(int)$m[2]] = true;
+}
+
+$prices = [];
+try {
+    foreach ($wanted as $kind => $idSet) {
+        $ids = array_keys($idSet);
+        $marks = implode(',', array_fill(0, count($ids), '?'));
+        $st = $pdo->prepare("SELECT id, name, price FROM {$TABLES[$kind]} WHERE is_active = 1 AND id IN ({$marks})");
+        $st->execute($ids);
+        foreach ($st as $r) {
+            $prices[$kind][(int)$r['id']] = ['name' => $r['name'], 'price' => (float)$r['price']];
+        }
+    }
+} catch (Throwable $e) {
+    error_log('order prices: ' . $e->getMessage());
+    fail(503, 'Каталог временно недоступен. Попробуйте позже.');
+}
+
 $rows = [];
 $subtotal = 0;
 $count = 0;
-
-foreach ($items as $it) {
-    $key = (string)($it['key'] ?? '');
-    $dash = strpos($key, '-');
-    if ($dash === false) fail(400, 'Один из товаров недоступен');
-
-    $kind = substr($key, 0, $dash);
-    $id = substr($key, $dash + 1);
-    $p = $catalog['items'][$kind][$id] ?? null;
-    $qty = (int)floor((float)($it['qty'] ?? 0));
-
-    if (!$p || $qty < 1 || $qty > 99) fail(400, 'Один из товаров недоступен');
-
-    $rows[] = ['kind' => $kind, 'name' => $p['name'], 'price' => $p['price'], 'qty' => $qty];
+foreach ($lines as [$kind, $pid, $qty]) {
+    $p = $prices[$kind][$pid] ?? null;
+    if (!$p) fail(400, 'Один из товаров больше недоступен. Обновите корзину.');
+    $rows[] = ['kind' => $kind, 'id' => $pid, 'name' => $p['name'], 'price' => $p['price'], 'qty' => $qty];
     $subtotal += $p['price'] * $qty;
     $count += $qty;
 }
 
 $promo = strtoupper((string)($body['promo'] ?? ''));
-$rate = ($promo !== '' && isset($catalog['promos'][$promo])) ? $catalog['promos'][$promo] : 0;
-$promoCode = $rate ? $promo : null;
+$rate = ($promo !== '' && isset($settings['promos'][$promo])) ? (float)$settings['promos'][$promo] : 0;
+$promoCode = $rate ? $promo : '';
 
 $discount = round($subtotal * $rate, 2);
 $after = round($subtotal - $discount, 2);
-$shipping = ($delivery === 'pickup' || $after >= $catalog['freeFrom']) ? 0 : $catalog['delivery'];
+$shipping = ($delivery === 'pickup' || $after >= $settings['freeFrom']) ? 0 : (float)$settings['delivery'];
 $total = round($after + $shipping, 2);
 $number = (string)random_int(100000, 999999);
 
-// ── Текст заказа ──
-$lines = [
+// ── Сохраняем заказ в базу ──
+$saved = false;
+try {
+    $pdo->prepare(
+        'INSERT INTO orders (number, name, phone, email, delivery, address, comment, promo, subtotal, discount, delivery_price, total, items)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    )->execute([
+        $number, $name, $phone, $email, $delivery, $address, $comment, $promoCode,
+        $subtotal, $discount, $shipping, $total,
+        json_encode($rows, JSON_UNESCAPED_UNICODE),
+    ]);
+    $saved = true;
+} catch (Throwable $e) {
+    error_log('order save: ' . $e->getMessage());
+}
+
+// ── Текст уведомления ──
+$text = [
     "🌿 <b>Новый заказ №{$number}</b>",
     '',
     '<b>Имя:</b> ' . esc($name),
     '<b>Телефон:</b> ' . esc($phone),
 ];
-if ($email !== '') $lines[] = '<b>E-mail:</b> ' . esc($email);
-$lines[] = '<b>Доставка:</b> ' . ($delivery === 'courier' ? 'Курьер' : 'Самовывоз');
-if ($delivery === 'courier') $lines[] = '<b>Адрес:</b> ' . esc($address);
-$lines[] = '<b>Оплата:</b> при получении';
-if ($comment !== '') $lines[] = '<b>Комментарий:</b> ' . esc($comment);
-$lines[] = '';
-$lines[] = '<b>Состав заказа:</b>';
+if ($email !== '') $text[] = '<b>E-mail:</b> ' . esc($email);
+$text[] = '<b>Доставка:</b> ' . ($delivery === 'courier' ? 'Курьер' : 'Самовывоз');
+if ($delivery === 'courier') $text[] = '<b>Адрес:</b> ' . esc($address);
+$text[] = '<b>Оплата:</b> при получении';
+if ($comment !== '') $text[] = '<b>Комментарий:</b> ' . esc($comment);
+$text[] = '';
+$text[] = '<b>Состав заказа:</b>';
 foreach ($rows as $i => $r) {
-    $lines[] = ($i + 1) . '. ' . esc($r['name']) . ' (' . $KIND[$r['kind']] . ') — '
-        . $r['qty'] . ' × ' . $r['price'] . ' ₽ = ' . money($r['qty'] * $r['price']);
+    $text[] = ($i + 1) . '. ' . esc($r['name']) . ' (' . $KIND[$r['kind']] . ') — '
+        . $r['qty'] . ' × ' . money($r['price']) . ' = ' . money($r['qty'] * $r['price']);
 }
-$lines[] = '';
-$lines[] = 'Товары: ' . money($subtotal);
-if ($discount > 0) $lines[] = "Скидка {$promoCode}: −" . money($discount);
-$lines[] = 'Доставка: ' . ($shipping > 0 ? money($shipping) : 'бесплатно');
-$lines[] = '<b>Итого к оплате: ' . money($total) . '</b>';
-
-$text = implode("\n", $lines);
+$text[] = '';
+$text[] = 'Товары: ' . money($subtotal);
+if ($discount > 0) $text[] = "Скидка {$promoCode}: −" . money($discount);
+$text[] = 'Доставка: ' . ($shipping > 0 ? money($shipping) : 'бесплатно');
+$text[] = '<b>Итого к оплате: ' . money($total) . '</b>';
+$text = implode("\n", $text);
 
 // ── Отправка: Telegram, при неудаче письмо ──
 $sent = false;
@@ -205,7 +251,8 @@ if (!$sent && $mailTo !== '') {
     $sent = mail_send($mailTo, $mailFrom, "Новый заказ №{$number}", $plain);
 }
 
-if (!$sent) {
+// Заказ не потерян, если он сохранён в базе или ушёл уведомлением
+if (!$saved && !$sent) {
     fail(502, 'Не удалось передать заказ магазину. Попробуйте ещё раз или позвоните нам.');
 }
 
