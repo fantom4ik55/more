@@ -10,8 +10,8 @@ CREATE TABLE IF NOT EXISTS settings (
   v TEXT NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT IGNORE INTO settings (k, v) VALUES
-('phone', '+371 000 00 000'),
-('email', 'hello@greenery.lv'),
-('address', 'Россия, ул. Примерная 1'),
-('hours', '');
+-- INSERT IGNORE INTO settings (k, v) VALUES
+-- ('phone', '+371 000 00 000'),
+-- ('email', 'hello@greenery.lv'),
+-- ('address', 'Россия, ул. Примерная 1'),
+-- ('hours', '');
