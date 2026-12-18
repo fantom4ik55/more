@@ -6,7 +6,7 @@ import './admin.css';
 
 const TABS = [
   { id: 'products', label: 'Товары', ready: true },
-  { id: 'banners', label: 'Баннеры' },
+  { id: 'banners', label: 'Баннеры', ready: true },
   { id: 'planters', label: 'Кашпо' },
   { id: 'fertilizers', label: 'Удобрения' },
   { id: 'mailing', label: 'Рассылка' },
