@@ -2,13 +2,17 @@ import { useEffect, useState } from 'react';
 import { api, setCsrf } from './api.js';
 import Login from './Login.jsx';
 import ProductsPage from './ProductsPage.jsx';
+import SectionPage from './SectionPage.jsx';
+import SettingsPage from './SettingsPage.jsx';
+import { SECTIONS } from './sections.jsx';
 import './admin.css';
 
 const TABS = [
   { id: 'products', label: 'Товары', ready: true },
   { id: 'banners', label: 'Баннеры', ready: true },
-  { id: 'planters', label: 'Кашпо' },
-  { id: 'fertilizers', label: 'Удобрения' },
+  { id: 'planters', label: 'Кашпо', ready: true },
+  { id: 'fertilizers', label: 'Удобрения', ready: true },
+  { id: 'settings', label: 'Контакты', ready: true },
   { id: 'mailing', label: 'Рассылка' },
   { id: 'orders', label: 'Заказы' },
 ];
@@ -108,6 +112,8 @@ export default function AdminApp() {
 
       <main className="adm-main">
         {tab === 'products' && <ProductsPage onExpire={expire} />}
+        {SECTIONS[tab] && <SectionPage key={tab} type={tab} onExpire={expire} />}
+        {tab === 'settings' && <SettingsPage onExpire={expire} />}
       </main>
     </div>
   );

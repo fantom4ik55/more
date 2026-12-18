@@ -53,9 +53,12 @@ export const api = {
   update: (type, id, patch) => request(`/admin/items.php?type=${type}&id=${id}`, { method: 'POST', body: patch }),
   remove: (type, id) => request(`/admin/items.php?type=${type}&id=${id}&action=delete`, { method: 'POST', body: {} }),
 
-  upload: (file) => {
+  getSettings: () => request('/admin/settings.php'),
+  saveSettings: (values) => request('/admin/settings.php', { method: 'POST', body: values }),
+
+  upload: (file, size) => {
     const form = new FormData();
     form.append('file', file);
-    return request('/admin/upload.php', { method: 'POST', form });
+    return request(`/admin/upload.php${size ? `?size=${size}` : ''}`, { method: 'POST', form });
   },
 };

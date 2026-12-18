@@ -70,12 +70,23 @@ try {
         ];
     }, rows($pdo, 'SELECT * FROM banners WHERE is_active = 1 ORDER BY sort_order, id'));
 
+    // Контакты: если таблицы настроек ещё нет, сайт просто покажет встроенные значения
+    $settings = [];
+    try {
+        foreach (rows($pdo, 'SELECT k, v FROM settings') as $r) {
+            $settings[$r['k']] = (string)$r['v'];
+        }
+    } catch (Throwable $e) {
+        error_log('catalog settings: ' . $e->getMessage());
+    }
+
     json_out(200, [
         'ok' => true,
         'products' => $products,
         'planters' => $planters,
         'fertilizers' => $fertilizers,
         'banners' => $banners,
+        'settings' => (object)$settings,
     ]);
 } catch (Throwable $e) {
     error_log('catalog: ' . $e->getMessage());

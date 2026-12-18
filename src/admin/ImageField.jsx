@@ -1,7 +1,14 @@
 import { useRef, useState } from 'react';
 import { api } from './api.js';
 
-export default function ImageField({ value, onChange, label = 'Фото' }) {
+export default function ImageField({
+  value,
+  onChange,
+  label = 'Фото',
+  size,
+  hint = 'JPG, PNG или WebP. Лучше вертикальное фото 4:5.',
+  wide = false,
+}) {
   const input = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -23,7 +30,7 @@ export default function ImageField({ value, onChange, label = 'Фото' }) {
     setBusy(true);
     setError('');
     try {
-      const d = await api.upload(file);
+      const d = await api.upload(file, size);
       onChange(d.path);
     } catch (err) {
       setError(err.message);
@@ -36,7 +43,7 @@ export default function ImageField({ value, onChange, label = 'Фото' }) {
     <div className="adm-field">
       <label>{label}</label>
       <div className="adm-image">
-        <div className="adm-image__box">
+        <div className={`adm-image__box ${wide ? 'is-wide' : ''}`}>
           {value ? <img src={value} alt="" /> : <span>Нет фото</span>}
         </div>
         <div className="adm-image__actions">
@@ -47,7 +54,7 @@ export default function ImageField({ value, onChange, label = 'Фото' }) {
           {value && !busy && (
             <button type="button" className="adm-btn adm-btn--ghost" onClick={() => onChange('')}>Убрать</button>
           )}
-          <p className="adm-hint">JPG, PNG или WebP. Лучше вертикальное фото 4:5.</p>
+          <p className="adm-hint">{hint}</p>
         </div>
       </div>
       {error && <span className="adm-field__err">{error}</span>}

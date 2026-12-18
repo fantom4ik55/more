@@ -1,12 +1,16 @@
 import { useRef } from 'react';
 import { gsap, useGSAP } from '../lib/gsap.js';
 import { titleReveal } from '../lib/animations.js';
+import { useCatalog } from '../context/CatalogContext.jsx';
 import HashLink from './HashLink.jsx';
 import Title from './Title.jsx';
 import { ArrowIcon } from './Icons.jsx';
 
+const telHref = (p) => `tel:${String(p).replace(/[^\d+]/g, '')}`;
+
 export default function Footer() {
   const root = useRef(null);
+  const { settings } = useCatalog();
 
   useGSAP(
     () => {
@@ -63,9 +67,10 @@ export default function Footer() {
           </div>
           <div>
             <h4>Контакты</h4>
-            <a href="tel:+37100000000">+371 000 00 000</a>
-            <a href="mailto:hello@greenery.lv">hello@greenery.lv</a>
-            <span>Рига, ул. Примерная 1</span>
+            {settings.phone && <a href={telHref(settings.phone)}>{settings.phone}</a>}
+            {settings.email && <a href={`mailto:${settings.email}`}>{settings.email}</a>}
+            {settings.address && <span>{settings.address}</span>}
+            {settings.hours && <span>{settings.hours}</span>}
           </div>
         </div>
 

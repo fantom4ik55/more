@@ -52,7 +52,7 @@ if (function_exists('imagecreatefromstring')) {
 
         $w = imagesx($img);
         $h = imagesy($img);
-        $max = 1600;
+        $max = (($_GET['size'] ?? '') === 'hero') ? 2400 : 1600;
         if ($w > $max || $h > $max) {
             $k = $max / max($w, $h);
             $s = imagescale($img, (int)round($w * $k), (int)round($h * $k));

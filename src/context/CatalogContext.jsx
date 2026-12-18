@@ -7,6 +7,12 @@ const FALLBACK = {
   planters: fallback.planters,
   fertilizers: fallback.fertilizers,
   banners: fallback.heroSlides,
+  settings: {
+    phone: '+371 000 00 000',
+    email: 'hello@greenery.lv',
+    address: 'Рига, ул. Примерная 1',
+    hours: '',
+  },
 };
 
 const Ctx = createContext(null);
@@ -20,12 +26,13 @@ export function CatalogProvider({ children }) {
     fetchCatalog()
       .then((d) => {
         if (!alive) return;
-        // Слайдер не может быть пустым: если баннеров нет, берём встроенные
         setState({
           loaded: true,
           source: 'api',
           ...d,
+          // Слайдер не может быть пустым: если баннеров нет, берём встроенные
           banners: d.banners.length ? d.banners : FALLBACK.banners,
+          settings: { ...FALLBACK.settings, ...d.settings },
         });
       })
       .catch((err) => {
