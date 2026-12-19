@@ -926,7 +926,11 @@ html.has-cursor input {
   display: grid;
   grid-template-columns: 5fr 7fr;
   gap: 90px;
-  align-items: center;
+  align-items: start;
+}
+.fert__intro {
+  position: sticky;
+  top: 140px;
 }
 .fert__intro p {
   margin: 26px 0 38px;
