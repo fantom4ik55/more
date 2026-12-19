@@ -59,7 +59,7 @@ export default function FertilizersSection() {
     },
     { scope: root }
   );
-
+   
   return (
     <section className="section section--dark" id="fertilizers" ref={root}>
       <div className="container fert">
@@ -76,32 +76,37 @@ export default function FertilizersSection() {
         </div>
 
         <div className="fert__grid">
-          {fertilizers.map((f) => (
-            <article className="fcard" key={f.id} data-fid={f.id}>
-              <div className="fcard__media" style={{ background: f.tone }}>
-                <Bottle color={f.color} />
-              </div>
+          {fertilizers.map((f) => {
+                const chip = f.volume ? <span className="chip">{f.volume}</span> : null;
+                const title = f.name ? f.name : 'Нет заголовка';
+                const notes = f.note ? f.name : 'Нет описания'; 
+                return (
+                  <article className="fcard" key={f.id} data-fid={f.id}>
+                    <div className="fcard__media" style={{ background: f.tone }}>
+                      <Bottle color={f.color} />
+                    </div>
 
-              <div className="fcard__body">
-                <span className="chip">{f.volume}</span>
-                <h3>{f.name}</h3>
-                <p>{f.note}</p>
+                    <div className="fcard__body">
+                      {chip}
+                      <h3>{title}</h3>
+                      <p>{notes}</p>
 
-                <div className="fcard__foot">
-                  <strong className="fcard__price">
-                    <span data-count={f.price}>{f.price}</span> ₽
-                  </strong>
-                  <button
-                    className="round-add"
-                    onClick={(e) => addToCart('care', f, e)}
-                    aria-label={`Добавить в корзину: ${f.name}`}
-                  >
-                    <PlusIcon />
-                  </button>
-                </div>
-              </div>
-            </article>
-          ))}
+                      <div className="fcard__foot">
+                        <strong className="fcard__price">
+                          <span data-count={f.price}>{f.price}</span> ₽
+                        </strong>
+                        <button
+                          className="round-add"
+                          onClick={(e) => addToCart('care', f, e)}
+                          aria-label={`Добавить в корзину: ${f.name}`}
+                        >
+                          <PlusIcon />
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
         </div>
       </div>
     </section>

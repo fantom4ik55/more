@@ -14,7 +14,8 @@ function Tile({ p }) {
   const media = useRef(null);
   const addToCart = useAddToCart();
   useTilt(media, { rotate: 7, shift: 10 });
-
+  const title = p.name ? p.name : 'Нет заголовка';
+  const sizes = p.size ? <>· {p.size}</> : '';
   return (
     <article className="tile" data-cursor="Смотреть" data-plid={p.id}>
       <div className="tile__media" ref={media} style={{ background: p.tone }}>
@@ -27,8 +28,8 @@ function Tile({ p }) {
 
       <div className="tile__info">
         <div className="tile__text">
-          <h3>{p.name}</h3>
-          <p>{p.material} · {p.size}</p>
+          <h3>{title}</h3>
+          <p>{p.material} {sizes}</p>
           <strong className="tile__price">{p.price} ₽</strong>
         </div>
         <button
