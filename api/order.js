@@ -1,5 +1,5 @@
 import { products, planters, fertilizers } from '../src/data/products.js';
-import { calcTotals, PROMOS } from '../src/lib/pricing.js';
+import { calcTotals, PROMOS } from '../src/lib/pricing.js'; 
 
 const CATALOG = {
   plant: new Map(products.map((p) => [String(p.id), p])),
