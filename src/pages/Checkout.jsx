@@ -330,7 +330,10 @@ export default function Checkout({ promo, onBack, onDone }) {
                   }}
                   aria-invalid={!!errors.consent}
                 />
-                <span>Я согласен на обработку персональных данных для выполнения заказа</span>
+                <span>
+                  Я согласен на обработку персональных данных для выполнения заказа и ознакомился с{' '}
+                  <a href="/privacy" target="_blank" rel="noopener noreferrer">политикой конфиденциальности</a>
+                </span>
               </label>
               {errors.consent && <span className="field__error">{errors.consent}</span>}
             </div>

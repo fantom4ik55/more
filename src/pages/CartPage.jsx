@@ -12,6 +12,8 @@ import Thumb from '../components/Thumb.jsx';
 import { Plant } from '../components/Art.jsx';
 import { ArrowIcon, PlusIcon, MinusIcon, CloseIcon, CheckIcon } from '../components/Icons.jsx';
 import Checkout from './Checkout.jsx';
+import usePageMeta from '../hooks/usePageMeta.js';
+import { BRAND } from '../lib/brand.js';
 
 /* ───────── Пустая корзина ───────── */
 function EmptyCart() {
@@ -297,6 +299,7 @@ function CartContent({ promo, setPromo, onCheckout }) {
 
 /* ───────── Страница ───────── */
 export default function CartPage() {
+  usePageMeta(`Корзина · ${BRAND}`);
   const { items, clear } = useCart();
   const [step, setStep] = useState('cart'); // 'cart' | 'checkout'
   const [promo, setPromo] = useState(null);

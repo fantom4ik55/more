@@ -248,8 +248,8 @@ html.lenis body {
   right: 20px;
   top: 20px;
 }
-.search .chip{
-      position: static;
+.search .chip {
+  position: static;
 }
 .round-add {
   flex: none;
@@ -716,7 +716,7 @@ html.has-cursor input {
     box-shadow 0.6s var(--ease);
 }
 .card:hover {
-  translate: 0 -8px; 
+  translate: 0 -8px;
 }
 .card__media {
   position: relative;
@@ -2088,8 +2088,8 @@ html.has-cursor input {
   border-radius: 3px;
 }
 .sres__meta {
-  display: flex; 
-  align-items:center;
+  display: flex;
+  align-items: center;
   gap: 20px;
 }
 .sres__meta b {
@@ -2188,4 +2188,68 @@ html.has-cursor input {
 }
 .field textarea[aria-invalid="true"] {
   border-color: #d4553b;
+}
+/* ───────── Этап 7: информационные страницы ───────── */
+.infopage {
+  padding: 160px 0 130px;
+  min-height: 80svh;
+}
+.info__title {
+  font-size: clamp(36px, 6vw, 84px);
+  letter-spacing: -0.045em;
+  margin: 14px 0 48px;
+}
+.info__body {
+  max-width: 760px;
+}
+.info__body h2 {
+  font-size: 28px;
+  margin: 48px 0 14px;
+}
+.info__body h2:first-child {
+  margin-top: 0;
+}
+.info__body p,
+.info__body li {
+  font-size: 17px;
+  color: #3c4a42;
+}
+.info__body p {
+  margin-bottom: 16px;
+}
+.info__body ul {
+  margin: 0 0 16px;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+}
+.info__body a,
+.consent a {
+  color: var(--moss);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.info__body a:hover,
+.consent a:hover {
+  color: var(--ink);
+}
+.footer__bottom a {
+  transition: color 0.2s;
+}
+.footer__bottom a:hover {
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  .infopage {
+    padding: 124px 0 90px;
+  }
+  .info__body p,
+  .info__body li {
+    font-size: 16px;
+  }
+  .info__body h2 {
+    font-size: 24px;
+    margin-top: 36px;
+  }
 }

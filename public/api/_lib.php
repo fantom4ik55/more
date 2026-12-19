@@ -316,3 +316,6 @@ function v_address(string $s): ?string {
     if (!preg_match('/\p{L}/u', $s) || !preg_match('/\d/', $s)) return 'Укажите улицу и номер дома';
     return null;
 }
+function page_slugs(): array {
+    return ['privacy', 'delivery', 'warranty', 'care'];
+}

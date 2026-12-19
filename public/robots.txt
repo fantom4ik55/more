@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /cart
+Disallow: /order.php
+
+Sitemap: https://xn----dtbajc2boeny5b.shop/sitemap.xml
