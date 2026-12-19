@@ -30,8 +30,8 @@ try {
         $v = trim((string)preg_replace('/[\x00-\x1F]+/', ' ', $v));
 
         if (mb_strlen($v) > $max) { $errors[$k] = "Не длиннее {$max} символов"; continue; }
-        if ($k === 'phone' && $v !== '' && !preg_match('/^[+\d\s()\-]+$/', $v)) {
-            $errors[$k] = 'Только цифры, пробелы, +, ( ) и -';
+        if ($k === 'phone' && $v !== '' && phone_normalize($v) === null) {
+            $errors[$k] = 'Проверьте номер. Нужен код страны, например +371 20 123 456';
             continue;
         }
         if ($k === 'email' && $v !== '' && !filter_var($v, FILTER_VALIDATE_EMAIL)) {

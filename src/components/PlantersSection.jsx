@@ -63,11 +63,11 @@ export default function PlantersSection() {
         const info = tile.querySelector('.tile__info');
         const once = { trigger: tile, start: 'top 88%', once: true };
 
-        gsap.fromTo(
-          media,
-          { clipPath: 'inset(100% 0% 0% 0%)' },
-          { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut', scrollTrigger: once }
-        );
+        // gsap.fromTo(
+        //   media,
+        //   { clipPath: 'inset(100% 0% 0% 0%)' },
+        //   { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut', scrollTrigger: once }
+        // );
         gsap.from(par, { scale: 1.35, duration: 1.8, ease: 'expo.out', scrollTrigger: once });
         gsap.from(info, { y: 24, opacity: 0, duration: 1, delay: 0.25, ease: 'expo.out', scrollTrigger: once });
 
@@ -83,15 +83,15 @@ export default function PlantersSection() {
         );
       });
 
-      // Чётные плитки едут быстрее нечётных
-      if (window.innerWidth > 640) {
-        const grid = root.current.querySelector('.planters__grid');
-        gsap.to(gsap.utils.toArray('.tile:nth-child(even)', root.current), {
-          y: -60,
-          ease: 'none',
-          scrollTrigger: { trigger: grid, start: 'top bottom', end: 'bottom top', scrub: true },
-        });
-      }
+      // // Чётные плитки едут быстрее нечётных
+      // if (window.innerWidth > 640) {
+      //   const grid = root.current.querySelector('.planters__grid');
+      //   gsap.to(gsap.utils.toArray('.tile:nth-child(even)', root.current), {
+      //     y: -60,
+      //     ease: 'none',
+      //     scrollTrigger: { trigger: grid, start: 'top bottom', end: 'bottom top', scrub: true },
+      //   });
+      // }
     },
     { scope: root }
   );

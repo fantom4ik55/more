@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, ApiError } from './api.js';
 import { Plant } from '../components/Art.jsx';
 import ImageField from './ImageField.jsx';
+import { cleanMoney, cleanInt, cleanHex } from './inputs.js';
 
 const EMPTY = {
   name: '',
@@ -50,7 +51,7 @@ function ColorField({ label, value, onChange }) {
     <Field label={label}>
       <div className="adm-color">
         <input type="color" value={valid ? value : '#000000'} onChange={(e) => onChange(e.target.value.toUpperCase())} />
-        <input className="adm-input" value={value} maxLength={7} onChange={(e) => onChange(e.target.value)} />
+        <input className="adm-input" value={value} maxLength={7} onChange={(e) => onChange(cleanHex(e.target.value))} />
       </div>
     </Field>
   );
@@ -69,6 +70,10 @@ export default function ProductForm({ item, categories, onClose, onSaved, onExpi
     if (errors[k]) setErrors((er) => ({ ...er, [k]: undefined }));
   };
   const setVal = (k) => (v) => setF((s) => ({ ...s, [k]: v }));
+  const setWith = (k, fn) => (e) => {
+    setF((s) => ({ ...s, [k]: fn(e.target.value) }));
+    if (errors[k]) setErrors((er) => ({ ...er, [k]: undefined }));
+  };
 
   // Закрытие по Esc и блокировка прокрутки страницы под окном
   useEffect(() => {
@@ -145,10 +150,10 @@ export default function ProductForm({ item, categories, onClose, onSaved, onExpi
 
           <div className="adm-row">
             <Field label="Цена, ₽" error={errors.price}>
-              <input className="adm-input" inputMode="decimal" value={f.price} onChange={set('price')} placeholder="38" />
+              <input className="adm-input" inputMode="decimal" value={f.price} onChange={setWith('price', cleanMoney)} placeholder="38" />
             </Field>
             <Field label="Старая цена, ₽" error={errors.old_price} hint="Если есть скидка">
-              <input className="adm-input" inputMode="decimal" value={f.old_price} onChange={set('old_price')} />
+              <input className="adm-input" inputMode="decimal" value={f.old_price} onChange={setWith('old_price', cleanMoney)} />
             </Field>
           </div>
 
@@ -185,7 +190,7 @@ export default function ProductForm({ item, categories, onClose, onSaved, onExpi
 
           <div className="adm-row">
             <Field label="Порядок" error={errors.sort_order} hint="Меньше число, выше в списке">
-              <input className="adm-input" inputMode="numeric" value={f.sort_order} onChange={set('sort_order')} placeholder="Авто" />
+              <input className="adm-input" inputMode="numeric" value={f.sort_order} onChange={setWith('sort_order', cleanInt)} placeholder="Авто" />
             </Field>
             <label className="adm-check">
               <input type="checkbox" checked={f.is_active} onChange={set('is_active')} />

@@ -3,6 +3,7 @@ import { api, ApiError } from './api.js';
 import { Plant, Planter } from '../components/Art.jsx';
 import ImageField from './ImageField.jsx';
 import { GRADIENT_PRESETS, makeBg, parseBg } from './sections.jsx';
+import { cleanMoney, cleanInt, cleanHex } from './inputs.js';
 
 const isHex = (v) => /^#[0-9a-f]{6}$/i.test(v);
 
@@ -31,6 +32,10 @@ export default function SectionForm({ cfg, type, item, onClose, onSaved, onExpir
     if (errors[k]) setErrors((er) => ({ ...er, [k]: undefined }));
   };
   const setVal = (k) => (v) => setF((s) => ({ ...s, [k]: v }));
+  const setWith = (k, fn) => (e) => {
+    setF((s) => ({ ...s, [k]: fn(e.target.value) }));
+    if (errors[k]) setErrors((er) => ({ ...er, [k]: undefined }));
+  };
 
   // Закрытие по Esc и блокировка прокрутки страницы под окном
   useEffect(() => {
@@ -111,7 +116,7 @@ export default function SectionForm({ cfg, type, item, onClose, onSaved, onExpir
         return (
           <div className="adm-field">
             <label>{d.label}</label>
-            <input className="adm-input" inputMode="decimal" value={f[d.key]} onChange={set(d.key)} placeholder="0" />
+            <input className="adm-input" inputMode="decimal" value={f[d.key]} onChange={setWith(d.key, cleanMoney)} placeholder="0" />
             {hint}{error}
           </div>
         );
@@ -120,7 +125,7 @@ export default function SectionForm({ cfg, type, item, onClose, onSaved, onExpir
         return (
           <div className="adm-field">
             <label>{d.label}</label>
-            <input className="adm-input" inputMode="numeric" value={f[d.key]} onChange={set(d.key)} placeholder={d.placeholder} />
+            <input className="adm-input" inputMode="numeric" value={f[d.key]} onChange={setWith(d.key, cleanInt)} placeholder={d.placeholder} />
             {hint}{error}
           </div>
         );
@@ -149,7 +154,7 @@ export default function SectionForm({ cfg, type, item, onClose, onSaved, onExpir
                 value={isHex(f[d.key]) ? f[d.key] : '#000000'}
                 onChange={(e) => setVal(d.key)(e.target.value.toUpperCase())}
               />
-              <input className="adm-input" value={f[d.key]} maxLength={7} onChange={set(d.key)} />
+              <input className="adm-input" value={f[d.key]} maxLength={7} onChange={setWith(d.key, cleanHex)} />
             </div>
             {hint}{error}
           </div>

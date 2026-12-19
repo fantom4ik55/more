@@ -254,3 +254,65 @@ function cast_item(array $row, array $spec): array {
     $r['created_at'] = (string)($row['created_at'] ?? '');
     return $r;
 }
+
+// ── Проверка полей форм (одни правила для сайта и админки) ──
+
+function phone_rules(): array {
+    // код страны => [минимум, максимум цифр после кода]
+    // Те же правила записаны в src/lib/phone.js (RULES): меняйте в обоих местах.
+    return [
+        '371' => [8, 8],
+        '370' => [8, 8],
+        '372' => [7, 8],
+        '380' => [9, 9],
+        '375' => [9, 9],
+        '48' => [9, 9],
+        '7' => [10, 10],
+    ];
+}
+
+// Возвращает номер вида «+37120123456» или null, если он неверный
+function phone_normalize(string $raw): ?string {
+    $raw = trim($raw);
+    if ($raw === '' || mb_strlen($raw) > 30 || !preg_match('/^[+\d\s()\-.]+$/', $raw)) return null;
+
+    $plus = $raw[0] === '+';
+    $d = (string)preg_replace('/\D+/', '', $raw);
+    if (!$plus && strncmp($d, '00', 2) === 0) {
+        $d = substr($d, 2);
+    } elseif (!$plus && strlen($d) === 11 && $d[0] === '8') {
+        $d = '7' . substr($d, 1);
+    }
+    if ($d === '' || strlen($d) > 15) return null;
+
+    $rules = phone_rules();
+    foreach ([3, 2, 1] as $n) {
+        $code = substr($d, 0, $n);
+        if (strlen($code) === $n && isset($rules[$code])) {
+            $len = strlen($d) - $n;
+            return ($len >= $rules[$code][0] && $len <= $rules[$code][1]) ? '+' . $d : null;
+        }
+    }
+    return strlen($d) >= 9 ? '+' . $d : null;
+}
+
+// Функции ниже возвращают текст ошибки или null, если всё в порядке
+function v_name(string $s): ?string {
+    if (mb_strlen($s) < 2) return 'Укажите имя';
+    if (mb_strlen($s) > 60 || !preg_match('/^[\p{L}\p{M}][\p{L}\p{M}\s.\'’-]*$/u', $s)) {
+        return 'Только буквы, пробел и дефис';
+    }
+    return null;
+}
+
+function v_email(string $s): ?string {
+    if ($s === '') return null;
+    if (mb_strlen($s) > 120 || !filter_var($s, FILTER_VALIDATE_EMAIL)) return 'Проверьте e-mail';
+    return null;
+}
+
+function v_address(string $s): ?string {
+    if (mb_strlen($s) < 5) return 'Укажите адрес доставки';
+    if (!preg_match('/\p{L}/u', $s) || !preg_match('/\d/', $s)) return 'Укажите улицу и номер дома';
+    return null;
+}

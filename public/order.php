@@ -125,23 +125,23 @@ if (is_file($cf)) {
         }
     }
 }
-
+ 
 // ── Проверка данных ──
-$name = clean($body['name'] ?? '', 80);
-$phone = clean($body['phone'] ?? '', 25);
-$email = clean($body['email'] ?? '', 120);
-$address = clean($body['address'] ?? '', 200);
+$name = (string)preg_replace('/\s+/u', ' ', clean($body['name'] ?? '', 60));
+$phone = phone_normalize(clean($body['phone'] ?? '', 30));
+$email = mb_strtolower(clean($body['email'] ?? '', 120));
+$address = (string)preg_replace('/\s+/u', ' ', clean($body['address'] ?? '', 200));
 $comment = clean($body['comment'] ?? '', 500, true);
 $delivery = (($body['delivery'] ?? '') === 'pickup') ? 'pickup' : 'courier';
-$digits = preg_replace('/\D/', '', $phone);
+if ($delivery === 'pickup') $address = '';
 
-if (mb_strlen($name) < 2) fail(400, 'Укажите имя');
-if (strlen($digits) < 7 || strlen($digits) > 15 || !preg_match('/^[+\d\s()\-]+$/', $phone)) {
-    fail(400, 'Проверьте номер телефона');
-}
-if ($email !== '' && !preg_match('/^\S+@\S+\.\S+$/', $email)) fail(400, 'Проверьте e-mail');
-if ($delivery === 'courier' && mb_strlen($address) < 5) fail(400, 'Укажите адрес доставки');
-if (($body['consent'] ?? false) !== true) fail(400, 'Нужно согласие на обработку данных');
+$errs = [];
+if ($e = v_name($name)) $errs['name'] = $e;
+if ($phone === null) $errs['phone'] = 'Проверьте номер. Нужен код страны, например +371 20 123 456';
+if ($e = v_email($email)) $errs['email'] = $e;
+if ($delivery === 'courier' && ($e = v_address($address))) $errs['address'] = $e;
+if (($body['consent'] ?? false) !== true) $errs['consent'] = 'Нужно согласие на обработку данных';
+if ($errs) out(422, ['ok' => false, 'error' => 'Проверьте поля формы', 'fields' => $errs]);
 
 $items = $body['items'] ?? null;
 if (!is_array($items) || count($items) < 1 || count($items) > 30) {

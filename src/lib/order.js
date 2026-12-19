@@ -20,7 +20,9 @@ export async function sendOrder(payload) {
   }
 
   if (!res.ok || !data?.ok) {
-    throw new Error(data?.error || 'Не удалось отправить заказ. Попробуйте ещё раз.');
+    const err = new Error(data?.error || 'Не удалось отправить заказ. Попробуйте ещё раз.');
+    err.fields = data?.fields || null;
+    throw err;
   }
   return data;
 }

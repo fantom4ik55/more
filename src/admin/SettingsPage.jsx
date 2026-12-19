@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { api, ApiError } from './api.js';
+import PhoneInput from '../components/PhoneInput.jsx';
+import { cleanEmail, validateEmail, validatePhone } from '../lib/validate.js';
 
 const FIELDS = [
-  { key: 'phone', label: 'Телефон', hint: 'Показывается в подвале сайта', max: 30, mode: 'tel' },
+  { key: 'phone', label: 'Телефон', hint: 'С кодом страны. Показывается в подвале сайта', max: 30 },
   { key: 'email', label: 'E-mail', hint: 'Адрес для связи с покупателями', max: 120, mode: 'email' },
   { key: 'address', label: 'Адрес магазина', max: 200 },
   { key: 'hours', label: 'Часы работы', hint: 'Например: Пн–Сб 10:00–19:00. Можно оставить пустым', max: 80 },
@@ -31,8 +33,8 @@ export default function SettingsPage({ onExpire }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const set = (k) => (e) => {
-    setValues((v) => ({ ...v, [k]: e.target.value }));
+  const setField = (k, v) => {
+    setValues((s) => ({ ...s, [k]: v }));
     setOk(false);
     if (errors[k]) setErrors((er) => ({ ...er, [k]: undefined }));
   };
@@ -42,7 +44,14 @@ export default function SettingsPage({ onExpire }) {
     if (saving) return;
 
     const local = {};
-    if (values.email.trim() && !/^\S+@\S+\.\S+$/.test(values.email.trim())) local.email = 'Проверьте e-mail';
+    const phone = (values.phone || '').trim();
+    if (phone) {
+      const m = validatePhone(phone);
+      if (m) local.phone = m;
+    }
+    const mail = validateEmail(values.email);
+    if (mail) local.email = mail;
+
     setErrors(local);
     setError('');
     if (Object.keys(local).length) return;
@@ -74,14 +83,27 @@ export default function SettingsPage({ onExpire }) {
           {FIELDS.map((d) => (
             <div className="adm-field" key={d.key}>
               <label htmlFor={`s-${d.key}`}>{d.label}</label>
-              <input
-                id={`s-${d.key}`}
-                className="adm-input"
-                inputMode={d.mode}
-                maxLength={d.max}
-                value={values[d.key] ?? ''}
-                onChange={set(d.key)}
-              />
+
+              {d.key === 'phone' ? (
+                <PhoneInput
+                  id="s-phone"
+                  className="adm-input"
+                  value={values.phone ?? ''}
+                  onChange={(v) => setField('phone', v)}
+                />
+              ) : (
+                <input
+                  id={`s-${d.key}`}
+                  className="adm-input"
+                  inputMode={d.mode}
+                  maxLength={d.max}
+                  value={values[d.key] ?? ''}
+                  onChange={(e) =>
+                    setField(d.key, d.key === 'email' ? cleanEmail(e.target.value) : e.target.value)
+                  }
+                />
+              )}
+
               {d.hint && !errors[d.key] && <span className="adm-hint">{d.hint}</span>}
               {errors[d.key] && <span className="adm-field__err">{errors[d.key]}</span>}
             </div>
