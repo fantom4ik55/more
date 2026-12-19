@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { api, ApiError } from './api.js'; 
-import Currency from '../components/Сurrency.jsx'; 
+import { api, ApiError } from './api.js';
+
 const STATUS = {
   new: 'Новый',
   confirmed: 'Подтверждён',
@@ -10,13 +10,13 @@ const STATUS = {
 };
 const TONE = { new: 'warn', confirmed: '', shipped: '', done: 'ok', cancelled: 'err' };
 const KIND = { plant: 'Растение', planter: 'Кашпо', care: 'Уход' };
-const money = (n) => `${Number(n).toFixed(2).replace('.', ',')} ${<Currency/>}`;
+const money = (n) => `${Number(n).toFixed(2).replace('.', ',')} ₽`;
 
 export default function OrdersPage({ onExpire }) {
   const [items, setItems] = useState(null);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState(null);
- 
+
   const fail = (e) => {
     if (e instanceof ApiError && e.status === 401) onExpire();
     else setError(e.message);
