@@ -6,10 +6,10 @@ import { getLenis, scrollToHash } from '../lib/scroll.js';
 import { requestFocus } from '../lib/focus.js';
 import { buildIndex, search, norm, KIND_LABEL, KIND_HASH } from '../lib/search.js';
 import Thumb from './Thumb.jsx';
-import { SearchIcon, CloseIcon, PlusIcon } from './Icons.jsx';
+import { SearchIcon, CloseIcon, PlusIcon } from './Icons.jsx'; 
 
 const price = (n) => `${Number.isInteger(n) ? n : Number(n).toFixed(2).replace('.', ',')} ₽`;
-
+ 
 // Выделяет начало слова, которое совпало с запросом
 function Hl({ text, tokens }) {
   return String(text)

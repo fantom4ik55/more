@@ -3,7 +3,6 @@ import useTilt from '../hooks/useTilt.js';
 import useAddToCart from '../hooks/useAddToCart.js';
 import { Plant } from './Art.jsx';
 import { PlusIcon } from './Icons.jsx'; 
-import Currency from './Сurrency.jsx';
 
 export default function ProductCard({ item }) {
   const { name, latin, category, price, oldPrice, badge, variant, tone, color, image } = item;
@@ -14,11 +13,10 @@ export default function ProductCard({ item }) {
   const title = name ?  name  : 'Нет заголовка';
   const prices = price ? (
     <>
-    
       <strong>
-        {price} <Currency/>
+        {price} ₽
       </strong>
-      {oldPrice ? <s>{oldPrice} <Currency/></s> : null}
+      {oldPrice ? <s>{oldPrice} ₽</s> : null}
    </>
   
 ) : (
