@@ -8,7 +8,7 @@ import { buildIndex, search, norm, KIND_LABEL, KIND_HASH } from '../lib/search.j
 import Thumb from './Thumb.jsx';
 import { SearchIcon, CloseIcon, PlusIcon } from './Icons.jsx';
 
-const price = (n) => `${Number.isInteger(n) ? n : Number(n).toFixed(2).replace('.', ',')} €`;
+const price = (n) => `${Number.isInteger(n) ? n : Number(n).toFixed(2).replace('.', ',')} ₽`;
 
 // Выделяет начало слова, которое совпало с запросом
 function Hl({ text, tokens }) {

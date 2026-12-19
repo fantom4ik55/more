@@ -89,7 +89,7 @@ export default function FertilizersSection() {
 
                 <div className="fcard__foot">
                   <strong className="fcard__price">
-                    <span data-count={f.price}>{f.price}</span> €
+                    <span data-count={f.price}>{f.price}</span> ₽
                   </strong>
                   <button
                     className="round-add"

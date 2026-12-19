@@ -29,7 +29,7 @@ function Tile({ p }) {
         <div className="tile__text">
           <h3>{p.name}</h3>
           <p>{p.material} · {p.size}</p>
-          <strong className="tile__price">{p.price} €</strong>
+          <strong className="tile__price">{p.price} ₽</strong>
         </div>
         <button
           className="round-add"
