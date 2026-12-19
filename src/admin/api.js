@@ -45,6 +45,29 @@ async function request(path, { method = 'GET', body, form } = {}) {
 
 const post = (path, body = {}) => request(path, { method: 'POST', body });
 
+// Скачивание файла (копия базы): возвращает Blob
+async function download(path) {
+  const headers = {};
+  if (csrf) headers['X-CSRF-Token'] = csrf;
+
+  let res;
+  try {
+    res = await fetch(`/api${path}`, { method: 'POST', headers, body: '{}', credentials: 'same-origin' });
+  } catch {
+    throw new ApiError('Нет соединения с сервером', 0);
+  }
+
+  if (!res.ok) {
+    let msg = '';
+    try {
+      msg = (await res.json()).error;
+    } catch {
+      /* ответ не JSON */
+    }
+    throw new ApiError(msg || `Ошибка сервера (${res.status})`, res.status);
+  }
+  return res.blob();
+}
 export const api = {
   me: () => request('/auth.php?action=me'),
   login: (login, password) => post('/auth.php?action=login', { login, password }),
@@ -81,4 +104,11 @@ export const api = {
     pages: () => request('/admin/pages.php'),
   pageSave: (slug, body) => post(`/admin/pages.php?action=save&slug=${slug}`, { body }),
   pageReset: (slug) => post(`/admin/pages.php?action=reset&slug=${slug}`),
+    changePassword: (current, next, repeat) => post('/admin/password.php?action=change', { current, new: next, repeat }),
+  logoutAll: () => post('/admin/password.php?action=logout_all'),
+  security: () => request('/admin/security.php'),
+  securityFix: () => post('/admin/security.php?action=harden'),
+  uploadsInfo: () => request('/admin/uploads.php'),
+  uploadsClean: () => post('/admin/uploads.php?action=clean'),
+  backup: () => download('/admin/backup.php'),
 };

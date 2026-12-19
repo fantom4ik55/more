@@ -82,7 +82,7 @@ function start_session(): void {
 
 function require_admin(bool $csrf = true): void {
     start_session();
-    if (empty($_SESSION['admin'])) json_out(401, ['ok' => false, 'error' => 'Нужен вход']);
+        if (!admin_session_valid()) json_out(401, ['ok' => false, 'error' => 'Нужен вход']);
 
     if ($csrf && !in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
         $t = (string)($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
@@ -318,4 +318,62 @@ function v_address(string $s): ?string {
 }
 function page_slugs(): array {
     return ['privacy', 'delivery', 'warranty', 'care'];
+}
+
+// ── Пароль администратора, сессии, папка картинок ──
+
+function admin_row(): ?array {
+    $pdo = db_or_null();
+    if (!$pdo) return null;
+    try {
+        $r = $pdo->query('SELECT pass_hash, epoch FROM admin_auth WHERE id = 1')->fetch();
+        return $r ?: null;
+    } catch (Throwable $e) {
+        return null; // таблицы admin_auth ещё нет
+    }
+}
+
+// «Эпоха» входа: когда она растёт, все старые сессии перестают действовать
+function admin_epoch(): int {
+    $r = admin_row();
+    return $r ? (int)$r['epoch'] : 0;
+}
+
+function admin_hash(): string {
+    $r = admin_row();
+    if ($r && (string)$r['pass_hash'] !== '') return (string)$r['pass_hash'];
+    return (string)(cfg()['admin']['hash'] ?? '');
+}
+
+function admin_session_valid(): bool {
+    return !empty($_SESSION['admin']) && (int)($_SESSION['epoch'] ?? 0) === admin_epoch();
+}
+
+function uploads_dir(): string {
+    return dirname(__DIR__) . '/uploads';
+}
+
+// Папка с картинками: пустой index.html (чтобы не показывался список файлов)
+// и запрет выполнения скриптов
+function uploads_guard(string $dir): void {
+    if (!is_dir($dir)) return;
+
+    if (!is_file($dir . '/index.html')) @file_put_contents($dir . '/index.html', '');
+
+    if (!is_file($dir . '/.htaccess')) {
+        $ht = <<<'HT'
+# Здесь лежат только картинки: скрипты не выполняем
+<FilesMatch "\.(php[0-9]?|phtml|phar|pl|py|cgi)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+HT;
+        @file_put_contents($dir . '/.htaccess', $ht);
+    }
 }
