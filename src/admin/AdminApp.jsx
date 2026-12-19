@@ -8,6 +8,7 @@ import MailingPage from './MailingPage.jsx';
 import SubscribersPage from './SubscribersPage.jsx';
 import OrdersPage from './OrdersPage.jsx';
 import PagesPage from './PagesPage.jsx';
+import ServicePage from './ServicePage.jsx';
 import { SECTIONS } from './sections.jsx';
 import './admin.css';
 
@@ -21,6 +22,7 @@ const TABS = [
   { id: 'subscribers', label: 'Подписчики' },
   { id: 'settings', label: 'Контакты' },
   { id: 'pages', label: 'Страницы' },
+  { id: 'service', label: 'Сервис' },
 ];
 
 export default function AdminApp() {
@@ -122,6 +124,7 @@ export default function AdminApp() {
         {tab === 'subscribers' && <SubscribersPage onExpire={expire} />}
         {tab === 'settings' && <SettingsPage onExpire={expire} />}
         {tab === 'pages' && <PagesPage onExpire={expire} />}
+        {tab === 'service' && <ServicePage onExpire={expire} />}
       </main>
     </div>
   );

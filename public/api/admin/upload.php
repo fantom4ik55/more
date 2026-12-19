@@ -32,7 +32,7 @@ $dir = dirname(__DIR__, 2) . '/uploads';
 if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
     json_out(500, ['ok' => false, 'error' => 'Не удалось создать папку uploads. Создайте её вручную на хостинге.']);
 }
-
+uploads_guard($dir);
 $name = bin2hex(random_bytes(8)) . '.' . $ext;
 $dest = $dir . '/' . $name;
 $saved = false;

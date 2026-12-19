@@ -1049,3 +1049,12 @@ select.adm-input {
   background: var(--sand);
   font-size: 12px;
 }
+/* ───────── Этап 7, часть 2 ───────── */
+.adm-chks { display: grid; gap: 12px; margin-bottom: 8px; }
+.adm-chk { display: grid; grid-template-columns: 130px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.adm-chk:first-child { border-top: 0; }
+.adm-chk .adm-badge { justify-self: start; }
+
+@media (max-width: 640px) {
+  .adm-chk { grid-template-columns: 1fr; gap: 8px; }
+}
