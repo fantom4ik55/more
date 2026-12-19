@@ -3,7 +3,7 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, EffectFade } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/effect-fade';
-import { gsap, useGSAP } from '../lib/gsap.js'; 
+import { gsap, useGSAP } from '../lib/gsap.js';
 import { useCatalog } from '../context/CatalogContext.jsx';
 import { Plant } from './Art.jsx';
 import { ArrowIcon } from './Icons.jsx';
@@ -11,7 +11,7 @@ import { ArrowIcon } from './Icons.jsx';
 const pad = (n) => String(n).padStart(2, '0');
 
 export default function HeroSlider({ ready }) {
-    const { banners: heroSlides } = useCatalog();
+  const { banners: heroSlides } = useCatalog();
   const root = useRef(null);
   const bar = useRef(null);
   const num = useRef(null);
@@ -28,34 +28,54 @@ export default function HeroSlider({ ready }) {
 
     gsap.killTweensOf(leaves);
 
-    gsap
-      .timeline({ defaults: { ease: 'expo.out' } })
-      .fromTo(q('.hero__eyebrow'), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 1 }, 0.25)
-      .fromTo(
-        q('.line__inner'),
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+
+    const eyebrow = q('.hero__eyebrow');
+    if (eyebrow.length) {
+      tl.fromTo(eyebrow, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 1 }, 0.25);
+    }
+
+    const lines = q('.line__inner');
+    if (lines.length) {
+      tl.fromTo(
+        lines,
         { yPercent: 115, rotate: 3, transformOrigin: '0% 100%' },
         { yPercent: 0, rotate: 0, transformOrigin: '0% 100%', duration: 1.5, stagger: 0.12 },
         0.3
-      )
-      .fromTo(q('.hero__fade'), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, stagger: 0.12 }, 0.8)
-      .fromTo(
-        q('.hero__art .art'),
+      );
+    }
+
+    const fades = q('.hero__fade');
+    if (fades.length) {
+      tl.fromTo(fades, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, stagger: 0.12 }, 0.8);
+    }
+
+    const art = q('.hero__art .art');
+    if (art.length) {
+      tl.fromTo(
+        art,
         { yPercent: 14, scale: 0.94, opacity: 0 },
         { yPercent: 0, scale: 1, opacity: 0.92, duration: 2.2, ease: 'power3.out' },
         0
-      )
-      .fromTo(q('.hero__img'), { scale: 1.18 }, { scale: 1, duration: 2.6, ease: 'power2.out' }, 0);
+      );
+    }
 
-    // Бесконечное лёгкое покачивание листьев
-    gsap.to(leaves, {
-      rotation: (i) => (i % 2 ? 1 : -1) * gsap.utils.random(1.5, 3.5),
-      svgOrigin: '0 0',
-      duration: () => gsap.utils.random(2.2, 3.6),
-      ease: 'sine.inOut',
-      yoyo: true,
-      repeat: -1,
-      stagger: { each: 0.15, from: 'random' },
-    });
+    const img = q('.hero__img');
+    if (img.length) {
+      tl.fromTo(img, { scale: 1.18 }, { scale: 1, duration: 2.6, ease: 'power2.out' }, 0);
+    }
+
+    if (leaves.length) {
+      gsap.to(leaves, {
+        rotation: (i) => (i % 2 ? 1 : -1) * gsap.utils.random(1.5, 3.5),
+        svgOrigin: '0 0',
+        duration: () => gsap.utils.random(2.2, 3.6),
+        ease: 'sine.inOut',
+        yoyo: true,
+        repeat: -1,
+        stagger: { each: 0.15, from: 'random' },
+      });
+    }
   });
 
   // Автопрокрутка стоит, пока идёт прелоадер

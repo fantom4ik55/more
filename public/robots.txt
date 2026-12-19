@@ -5,4 +5,4 @@ Disallow: /api/
 Disallow: /cart
 Disallow: /order.php
 
-Sitemap: https://xn----dtbajc2boeny5b.shop/sitemap.xml
+Sitemap: https://море-цветов.shop/sitemap.xml
