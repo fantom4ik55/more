@@ -1706,6 +1706,7 @@ html.has-cursor input {
     grid-template-columns: 1fr;
     gap: 56px;
   }
+  .fert__intro,
   .planters__intro {
     position: static;
   }
