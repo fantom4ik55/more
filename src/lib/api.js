@@ -20,3 +20,17 @@ export async function fetchCatalog() {
     settings: d.settings || {},
   };
 }
+
+export async function fetchPage(slug) {
+  try {
+    const res = await fetch(`${API}/page.php?slug=${encodeURIComponent(slug)}`, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!res.ok || !(res.headers.get('content-type') || '').includes('json')) return null;
+    const d = await res.json();
+    return d?.ok && typeof d.body === 'string' ? d.body : null;
+  } catch {
+    return null;
+  }
+}

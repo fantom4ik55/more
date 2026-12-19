@@ -12,6 +12,8 @@ import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import Home from './pages/Home.jsx';
 import CartPage from './pages/CartPage.jsx';
+import InfoPage from './pages/InfoPage.jsx';
+import { PAGE_SLUGS } from './data/pages.js';
 
 const reduce =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -81,6 +83,9 @@ export default function SiteApp() {
       <Routes>
         <Route path="/" element={loaded ? <Home ready={ready} /> : null} />
         <Route path="/cart" element={<CartPage />} />
+        {PAGE_SLUGS.map((s) => (
+          <Route key={s} path={`/${s}`} element={loaded ? <InfoPage key={s} slug={s} /> : null} />
+          ))}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 

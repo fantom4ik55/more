@@ -78,4 +78,7 @@ export const api = {
 
   orders: () => request('/admin/orders.php'),
   orderStatus: (id, status) => post(`/admin/orders.php?action=status&id=${id}`, { status }),
+    pages: () => request('/admin/pages.php'),
+  pageSave: (slug, body) => post(`/admin/pages.php?action=save&slug=${slug}`, { body }),
+  pageReset: (slug) => post(`/admin/pages.php?action=reset&slug=${slug}`),
 };

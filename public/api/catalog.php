@@ -73,8 +73,9 @@ try {
     // Контакты: если таблицы настроек ещё нет, сайт просто покажет встроенные значения
     $settings = [];
     try {
+        $publicKeys = ['company', 'reg_no', 'phone', 'email', 'address', 'hours'];
         foreach (rows($pdo, 'SELECT k, v FROM settings') as $r) {
-            $settings[$r['k']] = (string)$r['v'];
+            if (in_array($r['k'], $publicKeys, true)) $settings[$r['k']] = (string)$r['v'];
         }
     } catch (Throwable $e) {
         error_log('catalog settings: ' . $e->getMessage());
