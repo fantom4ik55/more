@@ -11,7 +11,7 @@ export default function ProductsPage({ onExpire }) {
   const [editing, setEditing] = useState(null); // null | 'new' | товар
   const [query, setQuery] = useState('');
   const [busyId, setBusyId] = useState(null);
-  const [moving, setMoving] = useState(false);
+  const [moving, setMoving] = useState(false); 
 
   const fail = (e) => {
     if (e instanceof ApiError && e.status === 401) onExpire();
