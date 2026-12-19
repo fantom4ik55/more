@@ -13,7 +13,7 @@ const links = [
   { to: '#footer', label: 'Контакты' },
 ];
 
-export default function Header({ ready }) {
+export default function Header({ ready, onSearch }) {
   const { count } = useCart();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -102,7 +102,7 @@ export default function Header({ ready }) {
         <a href="/" className="logo" onClick={onLogo}>Greenery</a>
 
         <div className="header__actions">
-          <button className="icon-btn" aria-label="Поиск" data-magnetic><SearchIcon /></button>
+          <button className="icon-btn" aria-label="Поиск" data-magnetic onClick={onSearch}><SearchIcon /></button>
           <Link
             to="/cart"
             className="icon-btn cart"

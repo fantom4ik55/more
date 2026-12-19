@@ -436,7 +436,7 @@ function Checkout({ promo, onBack, onDone }) {
                     id="phone"
                     type="tel"
                     autoComplete="tel"
-                    placeholder="+371 000 00 000"
+                    placeholder="+7999 999 99 99"
                     value={form.phone}
                     onChange={set('phone')}
                     aria-invalid={!!errors.phone}

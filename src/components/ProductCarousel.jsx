@@ -3,15 +3,25 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import 'swiper/css';
 import { gsap, useGSAP } from '../lib/gsap.js';
 import { titleReveal, scrollFades } from '../lib/animations.js';
+import { useCatalog } from '../context/CatalogContext.jsx';
+import useFocusTarget from '../hooks/useFocusTarget.js';
+import { pulse } from '../lib/focus.js';
 import ProductCard from './ProductCard.jsx';
 import Title from './Title.jsx';
-import { ArrowIcon } from './Icons.jsx'; 
-import { useCatalog } from '../context/CatalogContext.jsx';
+import { ArrowIcon } from './Icons.jsx';
 
 export default function ProductCarousel() {
-    const { products } = useCatalog();
+  const { products } = useCatalog();
   const root = useRef(null);
   const [swiper, setSwiper] = useState(null);
+
+  // Переход из поиска: листаем карусель до карточки и подсвечиваем её
+  useFocusTarget('plant', (t) => {
+    const i = products.findIndex((p) => p.id === t.id);
+    if (i === -1) return;
+    swiper?.slideTo(i, 400);
+    setTimeout(() => pulse(root.current?.querySelector(`[data-pid="${t.id}"]`)), 450);
+  });
 
   useGSAP(
     () => {

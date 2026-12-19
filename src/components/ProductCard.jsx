@@ -9,9 +9,9 @@ export default function ProductCard({ item }) {
   const media = useRef(null);
   const addToCart = useAddToCart();
   useTilt(media);
-  const chip = category ? <span className="chip">{category}</span> : null;
+
   return (
-    <article className="card" data-cursor="Смотреть">
+    <article className="card" data-cursor="Смотреть" data-pid={item.id}>
       <div className="card__media" ref={media} style={{ background: tone }}>
         {badge && <span className="card__badge">{badge}</span>}
         <div className="card__inner" data-tilt>
@@ -20,14 +20,14 @@ export default function ProductCard({ item }) {
       </div>
 
       <div className="card__body">
-        {chip}
+        <span className="chip">{category}</span>
         <h3 className="card__title">{name}</h3>
         <p className="card__latin">{latin}</p>
 
         <div className="card__foot">
           <div className="card__price">
-            <strong>{price} ₽</strong>
-            {oldPrice && <s>{oldPrice} ₽</s>}
+            <strong>{price} €</strong>
+            {oldPrice && <s>{oldPrice} €</s>}
           </div>
           <button
             className="round-add"

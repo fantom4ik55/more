@@ -3,7 +3,7 @@ import { api, ApiError } from './api.js';
 import { Plant } from '../components/Art.jsx';
 import ProductForm from './ProductForm.jsx';
 
-const money = (n) => `${Number(n).toFixed(2).replace('.', ',')} ₽`;
+const money = (n) => `${Number(n).toFixed(2).replace('.', ',')} €`;
 
 export default function ProductsPage({ onExpire }) {
   const [items, setItems] = useState(null);
@@ -11,6 +11,7 @@ export default function ProductsPage({ onExpire }) {
   const [editing, setEditing] = useState(null); // null | 'new' | товар
   const [query, setQuery] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const [moving, setMoving] = useState(false);
 
   const fail = (e) => {
     if (e instanceof ApiError && e.status === 401) onExpire();
@@ -32,6 +33,8 @@ export default function ProductsPage({ onExpire }) {
     () => [...new Set((items || []).map((p) => p.category).filter(Boolean))],
     [items]
   );
+
+  const filtering = query.trim() !== '';
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -72,6 +75,29 @@ export default function ProductsPage({ onExpire }) {
     }
   };
 
+  // Перестановка: меняем местами с соседом и нумеруем список заново
+  const move = async (index, dir) => {
+    const j = index + dir;
+    if (moving || filtering || j < 0 || j >= items.length) return;
+
+    const next = [...items];
+    [next[index], next[j]] = [next[j], next[index]];
+
+    const changed = next
+      .map((it, i) => ({ it, order: i + 1 }))
+      .filter(({ it, order }) => it.sort_order !== order);
+
+    setMoving(true);
+    try {
+      await Promise.all(changed.map(({ it, order }) => api.update('products', it.id, { sort_order: order })));
+      setItems(next.map((it, i) => ({ ...it, sort_order: i + 1 })));
+    } catch (e) {
+      fail(e);
+    } finally {
+      setMoving(false);
+    }
+  };
+
   return (
     <section>
       <div className="adm-head">
@@ -102,11 +128,12 @@ export default function ProductsPage({ onExpire }) {
                 <th>Категория</th>
                 <th>Цена</th>
                 <th>На сайте</th>
+                <th title={filtering ? 'Очистите поиск, чтобы менять порядок' : ''}>Порядок</th>
                 <th></th>
               </tr>
             </thead>
             <tbody>
-              {shown.map((p) => (
+              {shown.map((p, i) => (
                 <tr key={p.id} className={p.is_active ? '' : 'is-off'}>
                   <td>
                     <div className="adm-thumb" style={{ background: p.tone }}>
@@ -132,6 +159,12 @@ export default function ProductsPage({ onExpire }) {
                       <i />
                     </button>
                   </td>
+                  <td>
+                    <div className="adm-order">
+                      <button disabled={moving || filtering || i === 0} onClick={() => move(i, -1)} aria-label="Выше">↑</button>
+                      <button disabled={moving || filtering || i === shown.length - 1} onClick={() => move(i, 1)} aria-label="Ниже">↓</button>
+                    </div>
+                  </td>
                   <td className="adm-actions">
                     <button className="adm-btn adm-btn--ghost adm-btn--sm" onClick={() => setEditing(p)}>Изменить</button>
                     <button className="adm-btn adm-btn--danger adm-btn--sm" disabled={busyId === p.id} onClick={() => remove(p)}>
@@ -141,7 +174,7 @@ export default function ProductsPage({ onExpire }) {
                 </tr>
               ))}
               {shown.length === 0 && (
-                <tr><td colSpan={6} className="adm-empty">Ничего не найдено</td></tr>
+                <tr><td colSpan={7} className="adm-empty">Ничего не найдено</td></tr>
               )}
             </tbody>
           </table>

@@ -7,6 +7,7 @@ import Preloader from './components/Preloader.jsx';
 // import Cursor from './components/Cursor.jsx';
 import ScrollProgress from './components/ScrollProgress.jsx';
 import ScrollManager from './components/ScrollManager.jsx';
+import SearchOverlay from './components/SearchOverlay.jsx';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import Home from './pages/Home.jsx';
@@ -20,6 +21,7 @@ export default function SiteApp() {
   const { loaded } = useCatalog();
   const [loading, setLoading] = useState(!reduce);
   const [ready, setReady] = useState(reduce);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   // Плавный скролл
   useEffect(() => {
@@ -44,6 +46,28 @@ export default function SiteApp() {
     return () => clearTimeout(t);
   }, [ready, loaded]);
 
+  // Быстрые клавиши поиска: «/» и Ctrl+K (работают при любой раскладке)
+  useEffect(() => {
+    if (!ready) return;
+
+    const onKey = (e) => {
+      const el = e.target;
+      const tag = (el?.tagName || '').toLowerCase();
+      const typing = tag === 'input' || tag === 'textarea' || tag === 'select' || el?.isContentEditable;
+
+      const slash = e.code === 'Slash' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey;
+      const ctrlK = (e.ctrlKey || e.metaKey) && e.code === 'KeyK';
+
+      if (slash || ctrlK) {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [ready]);
+
   return (
     <>
       {loading && <Preloader onReveal={() => setReady(true)} onDone={() => setLoading(false)} />}
@@ -51,7 +75,8 @@ export default function SiteApp() {
       <ScrollProgress />
       <ScrollManager />
 
-      <Header ready={ready} />
+      <Header ready={ready} onSearch={() => setSearchOpen(true)} />
+      <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
 
       <Routes>
         <Route path="/" element={loaded ? <Home ready={ready} /> : null} />

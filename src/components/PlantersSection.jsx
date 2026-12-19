@@ -1,9 +1,11 @@
 import { useRef } from 'react';
 import { gsap, useGSAP } from '../lib/gsap.js';
 import { titleReveal, scrollFades } from '../lib/animations.js';
-import useTilt from '../hooks/useTilt.js';
-import useAddToCart from '../hooks/useAddToCart.js'; 
 import { useCatalog } from '../context/CatalogContext.jsx';
+import useTilt from '../hooks/useTilt.js';
+import useAddToCart from '../hooks/useAddToCart.js';
+import useFocusTarget from '../hooks/useFocusTarget.js';
+import { pulse } from '../lib/focus.js';
 import { Planter } from './Art.jsx';
 import Title from './Title.jsx';
 import { ArrowIcon, PlusIcon } from './Icons.jsx';
@@ -14,7 +16,7 @@ function Tile({ p }) {
   useTilt(media, { rotate: 7, shift: 10 });
 
   return (
-    <article className="tile" data-cursor="Смотреть">
+    <article className="tile" data-cursor="Смотреть" data-plid={p.id}>
       <div className="tile__media" ref={media} style={{ background: p.tone }}>
         <div className="tile__parallax">
           <div className={`tile__tilt ${p.image ? 'tile__tilt--img' : ''}`} data-tilt>
@@ -27,7 +29,7 @@ function Tile({ p }) {
         <div className="tile__text">
           <h3>{p.name}</h3>
           <p>{p.material} · {p.size}</p>
-          <strong className="tile__price">{p.price} ₽</strong>
+          <strong className="tile__price">{p.price} €</strong>
         </div>
         <button
           className="round-add"
@@ -42,8 +44,14 @@ function Tile({ p }) {
 }
 
 export default function PlantersSection() {
+  const { planters } = useCatalog();
   const root = useRef(null);
-    const { planters } = useCatalog();
+
+  // Переход из поиска: подсвечиваем кашпо
+  useFocusTarget('planter', (t) => {
+    pulse(root.current?.querySelector(`[data-plid="${t.id}"]`));
+  });
+
   useGSAP(
     () => {
       titleReveal(root.current);
@@ -55,7 +63,11 @@ export default function PlantersSection() {
         const info = tile.querySelector('.tile__info');
         const once = { trigger: tile, start: 'top 88%', once: true };
 
-        
+        gsap.fromTo(
+          media,
+          { clipPath: 'inset(100% 0% 0% 0%)' },
+          { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut', scrollTrigger: once }
+        );
         gsap.from(par, { scale: 1.35, duration: 1.8, ease: 'expo.out', scrollTrigger: once });
         gsap.from(info, { y: 24, opacity: 0, duration: 1, delay: 0.25, ease: 'expo.out', scrollTrigger: once });
 
@@ -72,7 +84,14 @@ export default function PlantersSection() {
       });
 
       // Чётные плитки едут быстрее нечётных
-    
+      if (window.innerWidth > 640) {
+        const grid = root.current.querySelector('.planters__grid');
+        gsap.to(gsap.utils.toArray('.tile:nth-child(even)', root.current), {
+          y: -60,
+          ease: 'none',
+          scrollTrigger: { trigger: grid, start: 'top bottom', end: 'bottom top', scrub: true },
+        });
+      }
     },
     { scope: root }
   );

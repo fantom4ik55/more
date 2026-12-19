@@ -1,16 +1,23 @@
 import { useRef } from 'react';
 import { gsap, useGSAP } from '../lib/gsap.js';
 import { titleReveal, scrollFades } from '../lib/animations.js';
-import useAddToCart from '../hooks/useAddToCart.js';
 import { useCatalog } from '../context/CatalogContext.jsx';
+import useAddToCart from '../hooks/useAddToCart.js';
+import useFocusTarget from '../hooks/useFocusTarget.js';
+import { pulse } from '../lib/focus.js';
 import { Bottle } from './Art.jsx';
 import Title from './Title.jsx';
 import { ArrowIcon, PlusIcon } from './Icons.jsx';
 
 export default function FertilizersSection() {
-    const { fertilizers } = useCatalog();
+  const { fertilizers } = useCatalog();
   const root = useRef(null);
   const addToCart = useAddToCart();
+
+  // Переход из поиска: подсвечиваем средство
+  useFocusTarget('care', (t) => {
+    pulse(root.current?.querySelector(`[data-fid="${t.id}"]`));
+  });
 
   useGSAP(
     () => {
@@ -70,7 +77,7 @@ export default function FertilizersSection() {
 
         <div className="fert__grid">
           {fertilizers.map((f) => (
-            <article className="fcard" key={f.id}>
+            <article className="fcard" key={f.id} data-fid={f.id}>
               <div className="fcard__media" style={{ background: f.tone }}>
                 <Bottle color={f.color} />
               </div>
@@ -82,7 +89,7 @@ export default function FertilizersSection() {
 
                 <div className="fcard__foot">
                   <strong className="fcard__price">
-                    <span data-count={f.price}>{f.price}</span> ₽
+                    <span data-count={f.price}>{f.price}</span> €
                   </strong>
                   <button
                     className="round-add"
