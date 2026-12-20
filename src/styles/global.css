@@ -2343,9 +2343,7 @@ html.has-cursor input {
   overflow: hidden;
   border-radius: 22px;
 }
-.gcard__media--arch {
-  border-radius: 200px 200px 20px 20px;
-}
+ 
 .gcard__art {
   position: absolute;
   inset: 0;
@@ -2369,6 +2367,7 @@ html.has-cursor input {
   transform: scale(1.05);
 }
 .gcard__body {
+  position: relative;
   display: flex;
   flex-direction: column;
   flex: 1;
