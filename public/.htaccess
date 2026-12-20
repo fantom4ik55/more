@@ -27,9 +27,15 @@
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 </IfModule>
 
-# ── Одностраничный сайт ──
 RewriteEngine On
 RewriteBase /
+
+# ── Карта сайта и страницы с метатегами для превью ссылок ──
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteRule ^(plant|planter|fertilizer)/([0-9]+)/?$ seo.php?seg=$1&id=$2 [L,QSA]
+RewriteRule ^catalog/?$ seo.php?page=catalog [L,QSA]
+
+# ── Одностраничный сайт ──
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]

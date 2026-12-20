@@ -4,7 +4,7 @@ import { Plant, Planter } from '../components/Art.jsx';
 import ImageField from './ImageField.jsx';
 import { GRADIENT_PRESETS, makeBg, parseBg } from './sections.jsx';
 import { cleanMoney, cleanInt, cleanHex } from './inputs.js';
-
+import GalleryField from './GalleryField.jsx';
 const isHex = (v) => /^#[0-9a-f]{6}$/i.test(v);
 
 function initialForm(cfg, item) {
@@ -13,6 +13,7 @@ function initialForm(cfg, item) {
     let v = item ? item[d.key] : cfg.defaults[d.key];
     if (d.type === 'money' || d.type === 'int') v = v == null || v === '' ? '' : String(v);
     else if (d.type === 'bool') v = Boolean(v);
+    else if (d.type === 'gallery') v = Array.isArray(v) ? v : [];
     else if (v == null) v = '';
     f[d.key] = v;
   });
@@ -245,7 +246,8 @@ export default function SectionForm({ cfg, type, item, onClose, onSaved, onExpir
           </div>
         );
       }
-
+      case 'gallery':
+        return <GalleryField label={d.label} value={f[d.key]} onChange={setVal(d.key)} />;
       default:
         return null;
     }

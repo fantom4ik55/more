@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useCatalog } from '../context/CatalogContext.jsx';
 import useAddToCart from '../hooks/useAddToCart.js';
-import { getLenis, scrollToHash } from '../lib/scroll.js';
-import { requestFocus } from '../lib/focus.js';
-import { buildIndex, search, norm, KIND_LABEL, KIND_HASH } from '../lib/search.js';
+import { getLenis } from '../lib/scroll.js'; 
+import { buildIndex, search, norm, KIND_LABEL } from '../lib/search.js';
+import { itemPath } from '../lib/items.js';
 import Thumb from './Thumb.jsx';
 import { SearchIcon, CloseIcon, PlusIcon } from './Icons.jsx'; 
 
@@ -31,8 +31,7 @@ function Hl({ text, tokens }) {
 }
 
 function SearchPanel({ onClose }) {
-  const { products, planters, fertilizers } = useCatalog();
-  const { pathname } = useLocation();
+  const { products, planters, fertilizers } = useCatalog(); 
   const navigate = useNavigate();
   const addToCart = useAddToCart();
 
@@ -77,14 +76,10 @@ function SearchPanel({ onClose }) {
     listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
   }, [active, items]);
 
-  const go = (it) => {
-    const hash = KIND_HASH[it.kind];
-    onClose();
-    requestFocus({ kind: it.kind, id: it.id });
-
-    if (pathname === '/') setTimeout(() => scrollToHash(hash, { duration: 1.3 }), 150);
-    else navigate('/', { state: { scrollTo: hash } });
-  };
+    const go = (it) => {
+      onClose();
+      navigate(itemPath(it.kind, it.id));
+    };
 
   const quickAdd = (e, it) => {
     e.stopPropagation();

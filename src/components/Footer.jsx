@@ -69,9 +69,10 @@ export default function Footer() {
         <div className="footer__grid">
           <div>
             <h4>Каталог</h4>
-            <HashLink to="#plants">Растения</HashLink>
-            <HashLink to="#planters">Кашпо</HashLink>
-            <HashLink to="#fertilizers">Удобрения</HashLink>
+            <Link to="/catalog">Вся коллекция</Link>
+            <Link to="/catalog?type=plant">Растения</Link>
+            <Link to="/catalog?type=planter">Кашпо</Link>
+            <Link to="/catalog?type=care">Удобрения</Link>
           </div>
           <div>
             <h4>Покупателям</h4>

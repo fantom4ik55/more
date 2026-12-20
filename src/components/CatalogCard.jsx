@@ -1,0 +1,47 @@
+import { Link } from 'react-router-dom';
+import useAddToCart from '../hooks/useAddToCart.js';
+import { fmtPrice, KIND_LABEL_ONE } from '../lib/items.js';
+import Thumb from './Thumb.jsx';
+import { PlusIcon } from './Icons.jsx';
+
+export default function CatalogCard({ item, index = 0 }) {
+  const addToCart = useAddToCart();
+  const hasImg = Boolean(item.thumb.image);
+
+  return (
+    <article className="gcard" style={{ '--i': Math.min(index, 11) }} data-cursor="Смотреть">
+      <Link
+        to={item.path}
+        className={`gcard__media ${item.kind === 'plant' ? 'gcard__media--arch' : ''}`}
+        style={{ background: item.tone }}
+        tabIndex={-1}
+        aria-hidden="true"
+      >
+        {item.badge && <span className="card__badge">{item.badge}</span>}
+        <span className={`gcard__art ${hasImg ? 'is-img' : ''}`}>
+          <Thumb item={item.thumb} />
+        </span>
+      </Link>
+
+      <div className="gcard__body">
+        <span className="chip">{item.kind === 'plant' ? item.group : KIND_LABEL_ONE[item.kind]}</span>
+        <h3><Link to={item.path}>{item.name}</Link></h3>
+        {item.sub && <p className="gcard__sub">{item.sub}</p>}
+
+        <div className="gcard__foot">
+          <div className="card__price">
+            <strong>{fmtPrice(item.price)}</strong>
+            {item.oldPrice && <s>{fmtPrice(item.oldPrice)}</s>}
+          </div>
+          <button
+            className="round-add"
+            onClick={(e) => addToCart(item.kind, item.raw, e)}
+            aria-label={`Добавить в корзину: ${item.name}`}
+          >
+            <PlusIcon />
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}

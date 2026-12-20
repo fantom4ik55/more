@@ -3,6 +3,7 @@ import { api, ApiError } from './api.js';
 import { Plant } from '../components/Art.jsx';
 import ImageField from './ImageField.jsx';
 import { cleanMoney, cleanInt, cleanHex } from './inputs.js';
+import GalleryField from './GalleryField.jsx';
 
 const EMPTY = {
   name: '',
@@ -16,6 +17,8 @@ const EMPTY = {
   color: '#4F7A5E',
   image: '',
   description: '',
+  specs: '',
+  gallery: [],
   is_active: true,
   sort_order: '',
 };
@@ -161,7 +164,8 @@ export default function ProductForm({ item, categories, onClose, onSaved, onExpi
             <input className="adm-input" value={f.badge} onChange={set('badge')} maxLength={40} />
           </Field>
 
-          <ImageField value={f.image} onChange={setVal('image')} />
+          <ImageField label="Главное фото" value={f.image} onChange={setVal('image')} />
+          <GalleryField label="Дополнительные фото" value={f.gallery} onChange={setVal('gallery')} />
 
           <Field label="Форма иллюстрации" hint="Используется, пока нет фото">
             <div className="adm-shapes">
@@ -184,8 +188,12 @@ export default function ProductForm({ item, categories, onClose, onSaved, onExpi
             <ColorField label="Цвет листьев" value={f.color} onChange={setVal('color')} />
           </div>
 
-          <Field label="Описание" error={errors.description} hint="Появится на странице товара">
-            <textarea className="adm-input" rows={4} value={f.description} onChange={set('description')} maxLength={2000} />
+          <Field label="Описание" error={errors.description} hint="Абзацы через пустую строку. Заголовок: «## Заголовок», список: «- пункт»">
+            <textarea className="adm-input" rows={6} value={f.description} onChange={set('description')} maxLength={2000} />
+          </Field>
+
+          <Field label="Характеристики" error={errors.specs} hint="По одной на строку: «Название: значение». Например: «Свет: яркий рассеянный»">
+            <textarea className="adm-input" rows={5} value={f.specs} onChange={set('specs')} maxLength={2000} />
           </Field>
 
           <div className="adm-row">

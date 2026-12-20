@@ -1,10 +1,9 @@
 import { useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { gsap, useGSAP } from '../lib/gsap.js';
 import { titleReveal, scrollFades } from '../lib/animations.js';
 import { useCatalog } from '../context/CatalogContext.jsx';
 import useAddToCart from '../hooks/useAddToCart.js';
-import useFocusTarget from '../hooks/useFocusTarget.js';
-import { pulse } from '../lib/focus.js';
 import { Bottle } from './Art.jsx';
 import Title from './Title.jsx';
 import { ArrowIcon, PlusIcon } from './Icons.jsx';
@@ -13,11 +12,6 @@ export default function FertilizersSection() {
   const { fertilizers } = useCatalog();
   const root = useRef(null);
   const addToCart = useAddToCart();
-
-  // Переход из поиска: подсвечиваем средство
-  useFocusTarget('care', (t) => {
-    pulse(root.current?.querySelector(`[data-fid="${t.id}"]`));
-  });
 
   useGSAP(
     () => {
@@ -59,7 +53,7 @@ export default function FertilizersSection() {
     },
     { scope: root }
   );
-   
+
   return (
     <section className="section section--dark" id="fertilizers" ref={root}>
       <div className="container fert">
@@ -70,43 +64,44 @@ export default function FertilizersSection() {
             Профессиональные составы без резкого запаха. Безопасны для
             домашних животных и просты в дозировке.
           </p>
-          <a href="#" className="btn btn--light js-fade" data-magnetic>
+          <Link to="/catalog?type=care" className="btn btn--light js-fade" data-magnetic>
             Все средства <ArrowIcon />
-          </a>
+          </Link>
         </div>
 
         <div className="fert__grid">
-          {fertilizers.map((f) => {
-                const chip = f.volume ? <span className="chip">{f.volume}</span> : null;
-                const title = f.name ? f.name : 'Нет заголовка';
-                const notes = f.note ? f.name : 'Нет описания'; 
-                return (
-                  <article className="fcard" key={f.id} data-fid={f.id}>
-                    <div className="fcard__media" style={{ background: f.tone }}>
-                      <Bottle color={f.color} />
-                    </div>
+          {fertilizers.map((f) => (
+            <article className="fcard" key={f.id}>
+              <Link
+                to={`/fertilizer/${f.id}`}
+                className="fcard__media"
+                style={{ background: f.tone }}
+                tabIndex={-1}
+                aria-hidden="true"
+              >
+                {f.image ? <img src={f.image} alt={f.name} /> : <Bottle color={f.color} />}
+              </Link>
 
-                    <div className="fcard__body">
-                      {chip}
-                      <h3>{title}</h3>
-                      <p>{notes}</p>
+              <div className="fcard__body">
+                <span className="chip">{f.volume}</span>
+                <h3><Link to={`/fertilizer/${f.id}`}>{f.name}</Link></h3>
+                <p>{f.note}</p>
 
-                      <div className="fcard__foot">
-                        <strong className="fcard__price">
-                          <span data-count={f.price}>{f.price}</span> ₽
-                        </strong>
-                        <button
-                          className="round-add"
-                          onClick={(e) => addToCart('care', f, e)}
-                          aria-label={`Добавить в корзину: ${f.name}`}
-                        >
-                          <PlusIcon />
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
+                <div className="fcard__foot">
+                  <strong className="fcard__price">
+                    <span data-count={f.price}>{f.price}</span> €
+                  </strong>
+                  <button
+                    className="round-add"
+                    onClick={(e) => addToCart('care', f, e)}
+                    aria-label={`Добавить в корзину: ${f.name}`}
+                  >
+                    <PlusIcon />
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>

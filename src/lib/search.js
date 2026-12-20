@@ -82,7 +82,7 @@ export function buildIndex({ products = [], planters = [], fertilizers = [] }) {
         p.name,
         [p.note, p.volume].filter(Boolean).join(' · '),
         [[p.name, 3], ['удобрение удобрения подкормка уход', 2], [p.note, 1.5], [p.volume, 1]],
-        { art: 'bottle', tone: p.tone, color: p.color, variant: 0, image: '' }
+        { art: 'bottle', tone: p.tone, color: p.color, variant: 0, image: p.image || '' }
       )
     )
   );

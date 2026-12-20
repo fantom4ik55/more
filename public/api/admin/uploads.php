@@ -11,10 +11,21 @@ $action = (string)($_GET['action'] ?? '');
 // Если что-то пойдёт не так, бросаем исключение, и ничего не удаляется
 function scan_uploads(PDO $pdo, string $dir): array {
     $refs = [];
-    $sources = ['products' => 'image', 'planters' => 'image', 'banners' => 'image', 'broadcasts' => 'photo'];
-    foreach ($sources as $table => $col) {
+
+    $imageCols = ['products' => 'image', 'planters' => 'image', 'fertilizers' => 'image', 'banners' => 'image', 'broadcasts' => 'photo'];
+    foreach ($imageCols as $table => $col) {
         foreach ($pdo->query("SELECT `{$col}` AS p FROM `{$table}` WHERE `{$col}` <> ''") as $r) {
             $refs[basename((string)$r['p'])] = true;
+        }
+    }
+
+    foreach (['products', 'planters', 'fertilizers'] as $table) {
+        foreach ($pdo->query("SELECT gallery AS g FROM `{$table}` WHERE gallery IS NOT NULL AND gallery <> ''") as $r) {
+            $arr = json_decode((string)$r['g'], true);
+            if (!is_array($arr)) continue;
+            foreach ($arr as $p) {
+                if (is_string($p)) $refs[basename($p)] = true;
+            }
         }
     }
 
@@ -30,7 +41,6 @@ function scan_uploads(PDO $pdo, string $dir): array {
     }
     return [$files, $refs];
 }
-
 try {
     [$files, $refs] = scan_uploads($pdo, $dir);
 

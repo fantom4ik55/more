@@ -101,6 +101,13 @@ function schema(): array {
         'sort_order' => ['int', ['min' => -100000, 'max' => 100000]],
     ];
 
+    // Для товаров, кашпо и удобрений: описание, характеристики и дополнительные фото
+    $extra = [
+        'description' => ['text', ['max' => 2000]],
+        'specs' => ['text', ['max' => 2000]],
+        'gallery' => ['gallery'],
+    ];
+
     return [
         'products' => ['table' => 'products', 'fields' => [
             'name' => ['str', ['max' => 160, 'required' => true]],
@@ -112,8 +119,7 @@ function schema(): array {
             'variant' => ['int', ['min' => 0, 'max' => 3]],
             'tone' => ['color'],
             'color' => ['color'],
-            'description' => ['text', ['max' => 2000]],
-        ] + $common],
+        ] + $extra + $common],
 
         'planters' => ['table' => 'planters', 'fields' => [
             'name' => ['str', ['max' => 160, 'required' => true]],
@@ -123,7 +129,7 @@ function schema(): array {
             'tone' => ['color'],
             'color' => ['color'],
             'variant' => ['int', ['min' => 0, 'max' => 3]],
-        ] + $common],
+        ] + $extra + $common],
 
         'fertilizers' => ['table' => 'fertilizers', 'fields' => [
             'name' => ['str', ['max' => 160, 'required' => true]],
@@ -132,9 +138,7 @@ function schema(): array {
             'price' => ['money', ['required' => true]],
             'tone' => ['color'],
             'color' => ['color'],
-            'is_active' => ['bool'],
-            'sort_order' => ['int', ['min' => -100000, 'max' => 100000]],
-        ]],
+        ] + $extra + $common],
 
         'banners' => ['table' => 'banners', 'fields' => [
             'eyebrow' => ['str', ['max' => 80]],
@@ -149,7 +153,6 @@ function schema(): array {
         ] + $common],
     ];
 }
-
 // Проверяет данные формы. Возвращает [чистые_данные, ошибки_по_полям]
 function validate_fields(array $spec, array $in, bool $partial): array {
     $out = [];
@@ -215,7 +218,19 @@ function validate_fields(array $spec, array $in, bool $partial): array {
                 if (!is_string($v) || !preg_match('/^#[0-9A-Fa-f]{6}$/', $v)) { $err[$name] = 'Цвет вида #4F7A5E'; break; }
                 $out[$name] = strtoupper($v);
                 break;
-
+                        case 'gallery':
+                if (!is_array($v)) { $err[$name] = 'Некорректный список фото'; break; }
+                $paths = [];
+                foreach ($v as $p) {
+                    if (!is_string($p) || !preg_match('/^\/uploads\/[A-Za-z0-9._-]+$/', $p)) {
+                        $err[$name] = 'Некорректный путь к картинке';
+                        break 2;
+                    }
+                    if (!in_array($p, $paths, true)) $paths[] = $p;
+                }
+                if (count($paths) > 8) { $err[$name] = 'Не больше 8 дополнительных фото'; break; }
+                $out[$name] = json_encode($paths, JSON_UNESCAPED_SLASHES);
+                break;    
             case 'path':
                 $s = is_string($v) ? trim($v) : '';
                 if ($s !== '' && !preg_match('/^\/uploads\/[A-Za-z0-9._-]+$/', $s)) { $err[$name] = 'Некорректный путь к картинке'; break; }
@@ -245,6 +260,10 @@ function cast_item(array $row, array $spec): array {
                 break;
             case 'money_null':
                 $r[$name] = $v === null ? null : (float)$v;
+                break;
+                        case 'gallery':
+                $j = json_decode((string)$v, true);
+                $r[$name] = is_array($j) ? array_values($j) : [];
                 break;
             default:
                 $r[$name] = (string)($v ?? '');

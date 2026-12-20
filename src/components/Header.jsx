@@ -7,6 +7,7 @@ import HashLink from './HashLink.jsx';
 import { SearchIcon, BagIcon } from './Icons.jsx';
 
 const links = [
+  { to: '/catalog', label: 'Каталог', page: true },
   { to: '#plants', label: 'Растения' },
   { to: '#planters', label: 'Кашпо' },
   { to: '#fertilizers', label: 'Уход' },
@@ -94,9 +95,13 @@ export default function Header({ ready, onSearch }) {
     <header ref={root} className={`header ${isSolid ? 'header--solid' : ''}`}>
       <div className="container header__inner">
         <nav className="header__nav">
-          {links.map((l) => (
-            <HashLink key={l.to} to={l.to}>{l.label}</HashLink>
-          ))}
+          {links.map((l) =>
+            l.page ? (
+              <Link key={l.to} to={l.to}>{l.label}</Link>
+            ) : (
+              <HashLink key={l.to} to={l.to}>{l.label}</HashLink>
+            )
+          )}
         </nav>
 
         <a href="/" className="logo" onClick={onLogo}>Greenery</a>
@@ -125,9 +130,13 @@ export default function Header({ ready, onSearch }) {
       </div>
 
       <div className={`mobile-menu ${open ? 'mobile-menu--open' : ''}`}>
-        {links.map((l) => (
-          <HashLink key={l.to} to={l.to} onClick={() => setOpen(false)}>{l.label}</HashLink>
-        ))}
+        {links.map((l) =>
+          l.page ? (
+            <Link key={l.to} to={l.to} onClick={() => setOpen(false)}>{l.label}</Link>
+          ) : (
+            <HashLink key={l.to} to={l.to} onClick={() => setOpen(false)}>{l.label}</HashLink>
+          )
+        )}
       </div>
     </header>
   );

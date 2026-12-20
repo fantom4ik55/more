@@ -1,0 +1,297 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Link, useParams } from 'react-router-dom';
+import { gsap, useGSAP } from '../lib/gsap.js';
+import { getLenis } from '../lib/scroll.js';
+import { useCatalog } from '../context/CatalogContext.jsx';
+import { useCart } from '../context/CartContext.jsx';
+import { toCartItem, flyToCart } from '../lib/cart.js';
+import { normalizeCatalog, fmtPrice, discount, KIND_LABEL_ONE, KIND_LABEL_PL } from '../lib/items.js';
+import { BRAND } from '../lib/brand.js';
+import usePageMeta from '../hooks/usePageMeta.js';
+import Thumb from '../components/Thumb.jsx';
+import RichText from '../components/RichText.jsx';
+import CatalogCard from '../components/CatalogCard.jsx';
+import { ArrowIcon, PlusIcon, MinusIcon, CloseIcon } from '../components/Icons.jsx';
+
+const plain = (text, n) => {
+  const s = String(text).replace(/^(##\s+|-\s+)/gm, '').replace(/\s+/g, ' ').trim();
+  return s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s;
+};
+
+/* ───────── Галерея ───────── */
+function Gallery({ item }) {
+  const imgs = item.images;
+  const many = imgs.length > 1;
+  const [i, setI] = useState(0);
+  const [zoom, setZoom] = useState(false);
+  const touch = useRef(null);
+
+  const go = (d) => setI((x) => (x + d + imgs.length) % imgs.length);
+
+  // В увеличенном режиме: клавиши ← → Esc и блокировка прокрутки страницы
+  useEffect(() => {
+    if (!zoom) return;
+    const lenis = getLenis();
+    lenis?.stop();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') setZoom(false);
+      else if (e.key === 'ArrowLeft' && many) go(-1);
+      else if (e.key === 'ArrowRight' && many) go(1);
+    };
+    window.addEventListener('keydown', onKey);
+
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+      lenis?.start();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zoom, many, imgs.length]);
+
+  const onTouchEnd = (e) => {
+    if (touch.current == null || !many) return;
+    const dx = e.changedTouches[0].clientX - touch.current;
+    touch.current = null;
+    if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+  };
+
+  return (
+    <div className="pgal">
+      <div
+        className="pgal__stage"
+        style={{ background: item.tone }}
+        onTouchStart={(e) => {
+          touch.current = e.touches[0].clientX;
+        }}
+        onTouchEnd={onTouchEnd}
+      >
+        {imgs.length > 0 ? (
+          <button className="pgal__zoom" onClick={() => setZoom(true)} aria-label="Увеличить фото">
+            <img src={imgs[i]} alt={`${item.name}, фото ${i + 1}`} />
+          </button>
+        ) : (
+          <div className="pgal__art"><Thumb item={item.thumb} /></div>
+        )}
+
+        {item.badge && <span className="card__badge">{item.badge}</span>}
+
+        {many && (
+          <>
+            <button className="pgal__nav pgal__nav--prev" onClick={() => go(-1)} aria-label="Предыдущее фото"><ArrowIcon dir="left" /></button>
+            <button className="pgal__nav pgal__nav--next" onClick={() => go(1)} aria-label="Следующее фото"><ArrowIcon /></button>
+            <span className="pgal__count">{i + 1} / {imgs.length}</span>
+          </>
+        )}
+      </div>
+
+      {many && (
+        <div className="pgal__thumbs">
+          {imgs.map((src, n) => (
+            <button key={src} className={n === i ? 'is-on' : ''} onClick={() => setI(n)} aria-label={`Фото ${n + 1}`}>
+              <img src={src} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
+
+      {zoom &&
+        createPortal(
+          <div
+            className="lbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Просмотр фото"
+            onClick={(e) => e.target === e.currentTarget && setZoom(false)}
+          >
+            <button className="lbox__close" onClick={() => setZoom(false)} aria-label="Закрыть"><CloseIcon /></button>
+            {many && <button className="lbox__nav lbox__nav--prev" onClick={() => go(-1)} aria-label="Предыдущее фото"><ArrowIcon dir="left" /></button>}
+            <img src={imgs[i]} alt={`${item.name}, фото ${i + 1}`} />
+            {many && <button className="lbox__nav lbox__nav--next" onClick={() => go(1)} aria-label="Следующее фото"><ArrowIcon /></button>}
+            {many && <span className="lbox__count">{i + 1} / {imgs.length}</span>}
+          </div>,
+          document.body
+        )}
+    </div>
+  );
+}
+
+/* ───────── Страница товара ───────── */
+function ProductView({ item, all }) {
+  const root = useRef(null);
+  const timer = useRef(null);
+  const { add } = useCart();
+  const [qty, setQty] = useState(1);
+  const [added, setAdded] = useState(false);
+  const [shared, setShared] = useState('');
+
+  const disc = discount(item);
+  const desc = item.description
+    ? plain(item.description, 170)
+    : `${item.name}. Цена ${fmtPrice(item.price)}. Доставка и оплата при получении.`;
+  usePageMeta(`${item.name} · ${BRAND}`, desc);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  useGSAP(
+    () => {
+      gsap.from('.pcrumbs, .pgal__stage, .pinfo > *', {
+        y: 24,
+        opacity: 0,
+        duration: 1,
+        ease: 'expo.out',
+        stagger: 0.06,
+        clearProps: 'all',
+      });
+    },
+    { scope: root }
+  );
+
+  const related = useMemo(() => {
+    const same = all.filter((i) => i.key !== item.key && i.kind === item.kind);
+    same.sort((a, b) => Number(b.group === item.group) - Number(a.group === item.group));
+    const rest = all.filter((i) => i.key !== item.key && i.kind !== item.kind);
+    return [...same, ...rest].slice(0, 4);
+  }, [all, item]);
+
+  const addAll = (e) => {
+    const ci = toCartItem(item.kind, item.raw);
+    for (let n = 0; n < qty; n += 1) add(ci);
+    flyToCart(e.currentTarget);
+    setAdded(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setAdded(false), 2400);
+  };
+
+  const share = async () => {
+    const url = window.location.href.split('#')[0];
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: item.name, url });
+        return;
+      }
+    } catch {
+      return; // человек закрыл окно «Поделиться»
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setShared('Ссылка скопирована');
+    } catch {
+      setShared('Не удалось скопировать');
+    }
+    setTimeout(() => setShared(''), 2200);
+  };
+
+  return (
+    <section className="pview" ref={root}>
+      <div className="container">
+        <nav className="pcrumbs" aria-label="Навигация">
+          <Link to="/">Главная</Link><span>/</span>
+          <Link to="/catalog">Каталог</Link><span>/</span>
+          <Link to={`/catalog?type=${item.kind}`}>{KIND_LABEL_PL[item.kind]}</Link><span>/</span>
+          <b>{item.name}</b>
+        </nav>
+
+        <div className="pview__top">
+          <Gallery item={item} />
+
+          <div className="pinfo">
+            <span className="chip">{item.kind === 'plant' ? item.group : KIND_LABEL_ONE[item.kind]}</span>
+            <h1>{item.name}</h1>
+            {item.sub && <p className="pinfo__sub">{item.sub}</p>}
+
+            <div className="pinfo__price">
+              <strong>{fmtPrice(item.price)}</strong>
+              {item.oldPrice && <s>{fmtPrice(item.oldPrice)}</s>}
+              {disc > 0 && <span className="pinfo__disc">−{disc}%</span>}
+            </div>
+
+            <div className="pinfo__buy">
+              <div className="qty">
+                <button onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="Меньше"><MinusIcon /></button>
+                <span>{qty}</span>
+                <button onClick={() => setQty((q) => Math.min(20, q + 1))} aria-label="Больше"><PlusIcon /></button>
+              </div>
+              <button className="btn btn--accent pinfo__add" onClick={addAll} data-magnetic>
+                {added ? 'Добавлено ✓' : `В корзину · ${fmtPrice(item.price * qty)}`}
+              </button>
+            </div>
+            {added && <Link className="pinfo__cart" to="/cart">Перейти в корзину →</Link>}
+
+            <ul className="pinfo__perks">
+              <li><b>Оплата при получении</b><span>Платите курьеру или в магазине после осмотра. <Link to="/delivery">Подробнее</Link></span></li>
+              <li><b>Курьер или самовывоз</b><span>Доставка бесплатная от определённой суммы заказа. <Link to="/delivery">Условия</Link></span></li>
+              <li><b>Гарантия</b><span>Если заказ пострадал в пути, заменим или вернём деньги. <Link to="/warranty">Подробнее</Link></span></li>
+            </ul>
+
+            <div className="pinfo__share">
+              <button onClick={share}>Поделиться</button>
+              {shared && <span>{shared}</span>}
+            </div>
+          </div>
+        </div>
+
+        {(item.description || item.specs.length > 0) && (
+          <div className="pview__more">
+            {item.description && (
+              <div className="pdesc">
+                <h2>Описание</h2>
+                <RichText text={item.description} />
+              </div>
+            )}
+
+            {item.specs.length > 0 && (
+              <div className="pspecs">
+                <h2>Характеристики</h2>
+                <dl>
+                  {item.specs.map(([k, v]) => (
+                    <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+                  ))}
+                </dl>
+              </div>
+            )}
+          </div>
+        )}
+
+        {related.length > 0 && (
+          <div className="prelated">
+            <div className="prelated__head">
+              <h2>Вам может понравиться</h2>
+              <Link className="link" to={`/catalog?type=${item.kind}`}>Все: {KIND_LABEL_PL[item.kind].toLowerCase()} →</Link>
+            </div>
+            <div className="cat__grid">
+              {related.map((r, n) => <CatalogCard key={r.key} item={r} index={n} />)}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default function ProductPage({ kind }) {
+  const { id } = useParams();
+  const { products, planters, fertilizers } = useCatalog();
+
+  const all = useMemo(() => normalizeCatalog({ products, planters, fertilizers }), [products, planters, fertilizers]);
+  const item = all.find((i) => i.kind === kind && String(i.id) === String(id));
+
+  usePageMeta(item ? null : `Товар не найден · ${BRAND}`);
+
+  if (!item) {
+    return (
+      <section className="pview">
+        <div className="container pnf">
+          <h1>Товар не найден</h1>
+          <p>Возможно, он закончился или был удалён. Посмотрите остальной каталог.</p>
+          <Link className="btn" to="/catalog">Перейти в каталог <ArrowIcon /></Link>
+        </div>
+      </section>
+    );
+  }
+
+  return <ProductView key={item.key} item={item} all={all} />;
+}

@@ -133,6 +133,9 @@ export const SECTIONS = {
       { key: 'variant', label: 'Форма иллюстрации', type: 'shape', art: 'planter', artColor: 'color', hint: 'Используется, пока нет фото' },
       { key: 'tone', label: 'Цвет фона карточки', type: 'color', half: true },
       { key: 'color', label: 'Цвет кашпо', type: 'color', half: true },
+      { key: 'description', label: 'Описание', type: 'textarea', max: 2000, rows: 6, hint: 'Абзацы через пустую строку. Заголовок: «## Заголовок», список: «- пункт»' },
+      { key: 'specs', label: 'Характеристики', type: 'textarea', max: 2000, rows: 5, hint: 'По одной на строку: «Название: значение»' },
+      { key: 'gallery', label: 'Дополнительные фото', type: 'gallery' },
       ...tail,
     ],
     rowTitle: (it) => it.name,
@@ -174,18 +177,22 @@ export const SECTIONS = {
       { key: 'price', label: 'Цена, ₽', type: 'money', required: true, half: true },
       { key: 'tone', label: 'Цвет фона карточки', type: 'color', half: true },
       { key: 'color', label: 'Цвет флакона', type: 'color', half: true },
+      { key: 'image', label: 'Главное фото', type: 'image', hint: 'Необязательно. Показывается вместо иллюстрации флакона.' },
+      { key: 'description', label: 'Описание', type: 'textarea', max: 2000, rows: 6, hint: 'Абзацы через пустую строку. Заголовок: «## Заголовок», список: «- пункт»' },
+      { key: 'specs', label: 'Характеристики', type: 'textarea', max: 2000, rows: 5, hint: 'По одной на строку: «Название: значение»' },
+      { key: 'gallery', label: 'Дополнительные фото', type: 'gallery' },
       ...tail,
     ],
     rowTitle: (it) => it.name,
     rowSub: (it) => [it.note, it.volume].filter(Boolean).join(' · '),
     thumb: (it) => (
       <div className="adm-thumb" style={{ background: it.tone }}>
-        <Bottle color={it.color} />
+        {it.image ? <img src={it.image} alt="" /> : <Bottle color={it.color} />}
       </div>
     ),
     preview: (f) => (
       <div className="adm-preview" style={{ background: f.tone }}>
-        <Bottle color={f.color} />
+        {f.image ? <img src={f.image} alt="" /> : <Bottle color={f.color} />}
       </div>
     ),
   },

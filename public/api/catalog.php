@@ -9,6 +9,12 @@ function rows(PDO $pdo, string $sql): array {
     return $pdo->query($sql)->fetchAll();
 }
 
+// Дополнительные фото хранятся как JSON-список путей
+function gal($v): array {
+    $j = json_decode((string)$v, true);
+    return is_array($j) ? array_values(array_filter($j, 'is_string')) : [];
+}
+
 try {
     $pdo = db();
 
@@ -25,6 +31,9 @@ try {
             'tone' => $r['tone'],
             'color' => $r['color'],
             'image' => $r['image'],
+            'description' => (string)($r['description'] ?? ''),
+            'specs' => (string)($r['specs'] ?? ''),
+            'gallery' => gal($r['gallery'] ?? null),
         ];
     }, rows($pdo, 'SELECT * FROM products WHERE is_active = 1 ORDER BY sort_order, id'));
 
@@ -39,6 +48,9 @@ try {
             'color' => $r['color'],
             'variant' => (int)$r['variant'],
             'image' => $r['image'],
+            'description' => (string)($r['description'] ?? ''),
+            'specs' => (string)($r['specs'] ?? ''),
+            'gallery' => gal($r['gallery'] ?? null),
         ];
     }, rows($pdo, 'SELECT * FROM planters WHERE is_active = 1 ORDER BY sort_order, id'));
 
@@ -51,6 +63,10 @@ try {
             'price' => (float)$r['price'],
             'tone' => $r['tone'],
             'color' => $r['color'],
+            'image' => (string)($r['image'] ?? ''),
+            'description' => (string)($r['description'] ?? ''),
+            'specs' => (string)($r['specs'] ?? ''),
+            'gallery' => gal($r['gallery'] ?? null),
         ];
     }, rows($pdo, 'SELECT * FROM fertilizers WHERE is_active = 1 ORDER BY sort_order, id'));
 
@@ -70,7 +86,7 @@ try {
         ];
     }, rows($pdo, 'SELECT * FROM banners WHERE is_active = 1 ORDER BY sort_order, id'));
 
-    // Контакты: если таблицы настроек ещё нет, сайт просто покажет встроенные значения
+    // Контакты: если таблицы настроек ещё нет, сайт покажет встроенные значения
     $settings = [];
     try {
         $publicKeys = ['company', 'reg_no', 'phone', 'email', 'address', 'hours'];
