@@ -1741,7 +1741,19 @@ html.has-cursor input {
 }
 
 @media (max-width: 640px) {
-  .card__media {
+  .round-add {
+    margin-top: auto;
+    width: 40px;
+    height: 40px;
+  }
+  .card__price strong{
+    font-size: 17px;
+  }
+  .card__price s{
+    font-size: 12px;
+  }
+  .chip {
+    padding: 3px 7px;
   }
   .container {
     width: min(100% - 32px, var(--container));
