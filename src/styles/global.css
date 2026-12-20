@@ -784,8 +784,9 @@ html.has-cursor input {
 }
 .card__price {
   display: flex;
-  gap: 10px;
+  gap: 3px;
   align-items: baseline;
+  flex-wrap: wrap;
 }
 .card__price strong {
   font-weight: 700;
@@ -2343,7 +2344,7 @@ html.has-cursor input {
   overflow: hidden;
   border-radius: 22px 22px 0 0;
 }
- 
+
 .gcard__art {
   position: absolute;
   inset: 0;
@@ -2723,7 +2724,7 @@ html.has-cursor input {
   flex-wrap: wrap;
   gap: 12px;
 }
-.pinfo__add { 
+.pinfo__add {
   justify-content: space-between;
 }
 .pinfo__cart {
@@ -2978,7 +2979,7 @@ html.has-cursor input {
     padding: 116px 0 90px;
   }
   .cat__grid {
-    grid-template-columns: repeat(auto-fill,minmax(150px,1fr));
+    grid-template-columns: 1fr 1fr;
     gap: 12px;
   }
   .gcard {
@@ -2991,7 +2992,7 @@ html.has-cursor input {
   .gcard__body h3 {
     font-size: 17px;
   }
-   
+
   .pinfo__price strong {
     font-size: 28px;
   }
