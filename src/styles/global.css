@@ -2978,7 +2978,7 @@ html.has-cursor input {
     padding: 116px 0 90px;
   }
   .cat__grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fill,minmax(150px,1fr));
     gap: 12px;
   }
   .gcard {
