@@ -787,6 +787,7 @@ html.has-cursor input {
   gap: 3px;
   align-items: baseline;
   flex-wrap: wrap;
+  position: relative;
 }
 .card__price strong {
   font-weight: 700;
@@ -796,6 +797,9 @@ html.has-cursor input {
 .card__price s {
   color: var(--muted);
   font-size: 14px;
+  position: absolute;
+  bottom: -10px;
+  left: 2px;
 }
 
 /* Marquee */
@@ -3220,6 +3224,10 @@ html.has-cursor input {
 }
 
 @media (max-width: 640px) {
+  .rsv {
+    padding: 5px 9px;
+    font-size: 11px;
+  }
   .rmodal {
     padding: 12px;
     place-items: end center;
