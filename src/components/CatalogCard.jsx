@@ -5,6 +5,7 @@ import { fmtPrice, KIND_LABEL_ONE } from '../lib/items.js';
 import Thumb from './Thumb.jsx';
 import { PlusIcon } from './Icons.jsx';
 import ReserveButton, { ReserveRibbon } from './ReserveButton.jsx';
+import FavButton from './FavButton.jsx';
 
 export default function CatalogCard({ item, index = 0 }) {
   const addToCart = useAddToCart();
@@ -14,6 +15,7 @@ export default function CatalogCard({ item, index = 0 }) {
 
   return (
     <article className={`gcard ${reserved ? 'is-reserved' : ''}`} style={{ '--i': Math.min(index, 11) }} data-cursor="Смотреть">
+      <FavButton k={item.key} name={item.name} />
       <Link
         to={item.path}
         className={`gcard__media ${item.kind === 'plant' ? 'gcard__media--arch' : ''}`}

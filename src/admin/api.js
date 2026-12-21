@@ -114,4 +114,8 @@ export const api = {
   reservations: () => request('/admin/reservations.php'),
   reservationRelease: (id) => post(`/admin/reservations.php?action=release&id=${id}`),
   reservationExtend: (id) => post(`/admin/reservations.php?action=extend&id=${id}`),
+  users: () => request('/admin/users.php'),
+  userAction: (id, action) => post(`/admin/users.php?action=${action}&id=${id}`),
+  comments: () => request('/admin/comments.php'),
+  commentAction: (id, action) => post(`/admin/comments.php?action=${action}&id=${id}`),
 };

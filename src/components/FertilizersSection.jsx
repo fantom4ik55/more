@@ -9,6 +9,7 @@ import Title from './Title.jsx';
 import { ArrowIcon, PlusIcon } from './Icons.jsx';
 import { useReservedKey } from '../context/ReserveContext.jsx';
 import ReserveButton, { ReserveRibbon } from './ReserveButton.jsx';
+import FavButton from './FavButton.jsx';
 
 function FertCard({ f, onAdd }) {
   const key = `care-${f.id}`;
@@ -17,6 +18,7 @@ function FertCard({ f, onAdd }) {
 
   return (
     <article className={`fcard ${reserved ? 'is-reserved' : ''}`}>
+      <FavButton k={key} name={f.name} />
       <Link to={to} className="fcard__media" style={{ background: f.tone }} tabIndex={-1} aria-hidden="true">
         {f.image ? <img src={f.image} alt={f.name} /> : <Bottle color={f.color} />}
         <ReserveRibbon k={key} on={f.reservable} />

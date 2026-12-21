@@ -20,6 +20,8 @@ import Money from '../components/Money.jsx';
 import Thumb from '../components/Thumb.jsx';
 import PhoneInput from '../components/PhoneInput.jsx';
 import { ArrowIcon, CheckIcon } from '../components/Icons.jsx';
+import { useAccount } from '../context/AccountContext.jsx';
+import { formatPhone } from '../lib/phone.js';
 
 const CHECK = {
   name: (f) => validateName(f.name),
@@ -46,11 +48,11 @@ function Field({ id, label, error, hint, full, extra, children }) {
 export default function Checkout({ promo, onBack, onDone }) {
   const root = useRef(null);
   const { items, count, subtotal } = useCart();
-
+  const { user } = useAccount();
   const [form, setForm] = useState({
-    name: '',
-    phone: '',
-    email: '',
+    name: user?.name || '',
+    phone: user?.phone ? formatPhone(user.phone) : '',
+    email: user?.email || '',
     delivery: 'courier',
     address: '',
     comment: '',

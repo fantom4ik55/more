@@ -8,6 +8,8 @@ import MailingPage from './MailingPage.jsx';
 import SubscribersPage from './SubscribersPage.jsx';
 import OrdersPage from './OrdersPage.jsx';
 import ReservationsPage from './ReservationsPage.jsx';
+import UsersPage from './UsersPage.jsx';
+import CommentsPage from './CommentsPage.jsx';
 import PagesPage from './PagesPage.jsx';
 import ServicePage from './ServicePage.jsx';
 import { SECTIONS } from './sections.jsx';
@@ -20,6 +22,8 @@ const TABS = [
   { id: 'fertilizers', label: 'Удобрения' },
   { id: 'orders', label: 'Заказы' },
   { id: 'reservations', label: 'Брони' },
+  { id: 'users', label: 'Пользователи' },
+  { id: 'comments', label: 'Отзывы' },
   { id: 'mailing', label: 'Рассылка' },
   { id: 'subscribers', label: 'Подписчики' },
   { id: 'settings', label: 'Контакты' },
@@ -123,6 +127,8 @@ export default function AdminApp() {
         {SECTIONS[tab] && <SectionPage key={tab} type={tab} onExpire={expire} />}
         {tab === 'orders' && <OrdersPage onExpire={expire} />}
         {tab === 'reservations' && <ReservationsPage onExpire={expire} />}
+        {tab === 'users' && <UsersPage onExpire={expire} />}
+        {tab === 'comments' && <CommentsPage onExpire={expire} />}
         {tab === 'mailing' && <MailingPage onExpire={expire} />}
         {tab === 'subscribers' && <SubscribersPage onExpire={expire} />}
         {tab === 'settings' && <SettingsPage onExpire={expire} />}

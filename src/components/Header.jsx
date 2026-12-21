@@ -4,7 +4,7 @@ import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap.js';
 import { getLenis, scrollToTop } from '../lib/scroll.js';
 import { useCart } from '../context/CartContext.jsx';
 import HashLink from './HashLink.jsx';
-import { SearchIcon, BagIcon } from './Icons.jsx';
+import { SearchIcon, BagIcon, UserIcon } from './Icons.jsx';
 
 const links = [
   { to: '/catalog', label: 'Каталог', page: true },
@@ -108,6 +108,9 @@ export default function Header({ ready, onSearch }) {
 
         <div className="header__actions">
           <button className="icon-btn" aria-label="Поиск" data-magnetic onClick={onSearch}><SearchIcon /></button>
+          <Link to="/account" className="icon-btn" aria-label="Личный кабинет" data-magnetic onClick={() => setOpen(false)}>
+            <UserIcon />
+          </Link>
           <Link
             to="/cart"
             className="icon-btn cart"

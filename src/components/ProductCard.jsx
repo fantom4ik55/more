@@ -6,6 +6,7 @@ import { useReservedKey } from '../context/ReserveContext.jsx';
 import { Plant } from './Art.jsx';
 import { PlusIcon } from './Icons.jsx';
 import ReserveButton, { ReserveRibbon } from './ReserveButton.jsx';
+import FavButton from './FavButton.jsx';
 
 export default function ProductCard({ item }) {
   const { name, latin, category, price, oldPrice, badge, variant, tone, color, image } = item;
@@ -18,6 +19,7 @@ export default function ProductCard({ item }) {
   const chips = category ? <span className="chip">{category}</span> : null;
   return (
     <article className={`card ${reserved ? 'is-reserved' : ''}`} data-cursor="Смотреть" data-pid={item.id}>
+      <FavButton k={key} name={name} />
       <Link to={to} className="card__media" ref={media} style={{ background: tone }} tabIndex={-1} aria-hidden="true">
         {badge && <span className="card__badge">{badge}</span>}
         <div className="card__inner" data-tilt>

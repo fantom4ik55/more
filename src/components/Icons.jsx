@@ -59,3 +59,16 @@ export const LockIcon = () => (
     <path d="M8 11V8a4 4 0 018 0v3" />
   </svg>
 );
+
+export const HeartIcon = ({ filled = false }) => (
+  <svg {...base} width="18" height="18" fill={filled ? 'currentColor' : 'none'}>
+    <path d="M12 20s-7-4.4-9-9.2C1.5 7 4 4 7 4c2 0 3.5 1.2 5 3 1.5-1.8 3-3 5-3 3 0 5.5 3 4 6.8-2 4.8-9 9.2-9 9.2z" />
+  </svg>
+);
+
+export const UserIcon = () => (
+  <svg {...base}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 20c1.2-3.6 4.2-5.5 8-5.5s6.8 1.9 8 5.5" />
+  </svg>
+);

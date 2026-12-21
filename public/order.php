@@ -4,7 +4,7 @@
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
-require __DIR__ . '/api/_lib.php';
+require_once __DIR__ . '/api/_account.php';
 
 function out($code, $data) {
     http_response_code($code);
@@ -205,13 +205,15 @@ $number = (string)random_int(100000, 999999);
 // ── Сохраняем заказ в базу ──
 $saved = false;
 try {
+        $acct = current_user();
     $pdo->prepare(
-        'INSERT INTO orders (number, name, phone, email, delivery, address, comment, promo, subtotal, discount, delivery_price, total, items)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        'INSERT INTO orders (number, name, phone, email, delivery, address, comment, promo, subtotal, discount, delivery_price, total, items, user_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     )->execute([
         $number, $name, $phone, $email, $delivery, $address, $comment, $promoCode,
         $subtotal, $discount, $shipping, $total,
         json_encode($rows, JSON_UNESCAPED_UNICODE),
+        $acct ? (int)$acct['id'] : null,
     ]);
     $saved = true;
 } catch (Throwable $e) {

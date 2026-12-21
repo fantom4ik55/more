@@ -14,6 +14,9 @@ import RichText from '../components/RichText.jsx';
 import CatalogCard from '../components/CatalogCard.jsx';
 import { ArrowIcon, PlusIcon, MinusIcon, CloseIcon } from '../components/Icons.jsx';
 import ReserveButton, { ReserveRibbon } from '../components/ReserveButton.jsx';
+import FavButton from '../components/FavButton.jsx';
+import Comments from '../components/Comments.jsx';
+
 const plain = (text, n) => {
   const s = String(text).replace(/^(##\s+|-\s+)/gm, '').replace(/\s+/g, ' ').trim();
   return s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s;
@@ -79,7 +82,7 @@ function Gallery({ item }) {
 
         {item.badge && <span className="card__badge">{item.badge}</span>}
         <ReserveRibbon k={item.key} on={Boolean(item.raw.reservable)} />
-
+        <FavButton k={item.key} name={item.name} className="fav--stage" />
         {many && (
           <>
             <button className="pgal__nav pgal__nav--prev" onClick={() => go(-1)} aria-label="Предыдущее фото"><ArrowIcon dir="left" /></button>
@@ -268,7 +271,7 @@ function ProductView({ item, all }) {
             )}
           </div>
         )}
-
+        <Comments kind={item.kind} id={item.id} />
         {related.length > 0 && (
           <div className="prelated">
             <div className="prelated__head">

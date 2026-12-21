@@ -3,6 +3,8 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ScrollTrigger } from './lib/gsap.js';
 import { initScroll, getLenis } from './lib/scroll.js';
 import { useCatalog } from './context/CatalogContext.jsx';
+import { AccountProvider } from './context/AccountContext.jsx';
+import { FavProvider } from './context/FavContext.jsx';
 import { ReserveProvider } from './context/ReserveContext.jsx';
 import Preloader from './components/Preloader.jsx';
 // import Cursor from './components/Cursor.jsx';
@@ -17,6 +19,8 @@ import CartPage from './pages/CartPage.jsx';
 import InfoPage from './pages/InfoPage.jsx';
 import CatalogPage from './pages/CatalogPage.jsx';
 import ProductPage from './pages/ProductPage.jsx';
+import LoginPage from './pages/LoginPage.jsx';
+import AccountPage from './pages/AccountPage.jsx';
 import { PAGE_SLUGS } from './data/pages.js';
 
 const reduce =
@@ -75,30 +79,36 @@ export default function SiteApp() {
   }, [ready]);
 
   return (
-    <ReserveProvider>
-      {loading && <Preloader onReveal={() => setReady(true)} onDone={() => setLoading(false)} />}
-      {/* <Cursor /> */}
-      <ScrollProgress />
-      <ScrollManager />
+    <AccountProvider>
+      <FavProvider>
+        <ReserveProvider>
+          {loading && <Preloader onReveal={() => setReady(true)} onDone={() => setLoading(false)} />}
+          {/* <Cursor /> */}
+          <ScrollProgress />
+          <ScrollManager />
 
-      <Header ready={ready} onSearch={() => setSearchOpen(true)} />
-      <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
-      <ReserveModal />
+          <Header ready={ready} onSearch={() => setSearchOpen(true)} />
+          <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
+          <ReserveModal />
 
-      <Routes>
-        <Route path="/" element={loaded ? <Home ready={ready} /> : null} />
-        <Route path="/cart" element={<CartPage />} />
-        <Route path="/catalog" element={loaded ? <CatalogPage /> : null} />
-        <Route path="/plant/:id" element={loaded ? <ProductPage kind="plant" /> : null} />
-        <Route path="/planter/:id" element={loaded ? <ProductPage kind="planter" /> : null} />
-        <Route path="/fertilizer/:id" element={loaded ? <ProductPage kind="care" /> : null} />
-        {PAGE_SLUGS.map((s) => (
-          <Route key={s} path={`/${s}`} element={loaded ? <InfoPage key={s} slug={s} /> : null} />
-        ))}
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+          <Routes>
+            <Route path="/" element={loaded ? <Home ready={ready} /> : null} />
+            <Route path="/cart" element={<CartPage />} />
+            <Route path="/catalog" element={loaded ? <CatalogPage /> : null} />
+            <Route path="/plant/:id" element={loaded ? <ProductPage kind="plant" /> : null} />
+            <Route path="/planter/:id" element={loaded ? <ProductPage kind="planter" /> : null} />
+            <Route path="/fertilizer/:id" element={loaded ? <ProductPage kind="care" /> : null} />
+            <Route path="/account/login" element={<LoginPage />} />
+            <Route path="/account" element={loaded ? <AccountPage /> : null} />
+            {PAGE_SLUGS.map((s) => (
+              <Route key={s} path={`/${s}`} element={loaded ? <InfoPage key={s} slug={s} /> : null} />
+            ))}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
 
-      <Footer key={pathname} />
-    </ReserveProvider>
+          <Footer key={pathname} />
+        </ReserveProvider>
+      </FavProvider>
+    </AccountProvider>
   );
 }

@@ -10,6 +10,7 @@ import Title from './Title.jsx';
 import { ArrowIcon, PlusIcon } from './Icons.jsx';
 import { useReservedKey } from '../context/ReserveContext.jsx';
 import ReserveButton, { ReserveRibbon } from './ReserveButton.jsx';
+import FavButton from './FavButton.jsx';
 
 function Tile({ p }) {
   const media = useRef(null);
@@ -21,6 +22,7 @@ function Tile({ p }) {
 
   return (
     <article className={`tile ${reserved ? 'is-reserved' : ''}`} data-cursor="Смотреть">
+      <FavButton k={key} name={p.name} />
       <Link to={to} className="tile__media" ref={media} style={{ background: p.tone }} tabIndex={-1} aria-hidden="true">
         <div className="tile__parallax">
           <div className={`tile__tilt ${p.image ? 'tile__tilt--img' : ''}`} data-tilt>

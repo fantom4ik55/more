@@ -1,6 +1,8 @@
 <?php
-// Обработка сообщений бота. Используется и webhook-ом, и режимом опроса.
+// Обработка сообщений бота: подписка на рассылку и вход в личный кабинет.
+// Используется и webhook-ом, и режимом опроса.
 require_once __DIR__ . '/_telegram.php';
+require_once __DIR__ . '/_account.php';
 
 function tg_state_get(PDO $pdo, string $k): ?string {
     try {
@@ -17,7 +19,13 @@ function tg_state_set(PDO $pdo, string $k, string $v): void {
     $pdo->prepare('INSERT INTO tg_state (k, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)')->execute([$k, $v]);
 }
 
-// Одно сообщение от Telegram: подписка, отписка, блокировка бота
+function tg_reply(int $chatId, string $text, ?array $markup = null): void {
+    $p = ['chat_id' => $chatId, 'text' => $text, 'disable_web_page_preview' => true];
+    if ($markup) $p['reply_markup'] = $markup;
+    tg_call('sendMessage', $p);
+}
+
+// Одно сообщение от Telegram: подписка, отписка, вход, блокировка бота
 function tg_process_update(PDO $pdo, array $u): void {
     // Пользователь заблокировал бота: больше не шлём ему рассылку
     if (isset($u['my_chat_member'])) {
@@ -34,13 +42,45 @@ function tg_process_update(PDO $pdo, array $u): void {
     if (!is_array($msg) || ($msg['chat']['type'] ?? '') !== 'private') return;
 
     $chatId = (int)$msg['chat']['id'];
-    $text = trim((string)($msg['text'] ?? ''));
     $from = $msg['from'] ?? [];
+
+    // Номер телефона: подтверждение входа на сайт
+    if (isset($msg['contact']) && is_array($msg['contact'])) {
+        $r = account_bot_contact($pdo, $from, $msg['contact']);
+        tg_reply($chatId, $r['text'], ['remove_keyboard' => true]);
+        return;
+    }
+
+    $text = trim((string)($msg['text'] ?? ''));
     $username = substr((string)($from['username'] ?? ''), 0, 64);
     $first = mb_substr((string)($from['first_name'] ?? ''), 0, 120);
 
-    // '/start site' и '/start@имя_бота' дают одну и ту же команду
-    $cmd = strtolower((string)strtok($text, " @\n"));
+    // «/start login_ТОКЕН», «/start site» и «/start@имя_бота» разбираем на команду и параметр
+    $parts = preg_split('/\s+/', $text, 2);
+    $cmd = strtolower((string)strtok((string)($parts[0] ?? ''), '@'));
+    $arg = trim((string)($parts[1] ?? ''));
+
+    if ($cmd === '/start' && strpos($arg, 'login_') === 0) {
+        $r = account_bot_start($pdo, substr($arg, 6), $chatId);
+        if (!$r['ok']) {
+            tg_reply($chatId, 'Ссылка для входа недействительна или устарела. Вернитесь на сайт и нажмите «Войти через Telegram» ещё раз.', ['remove_keyboard' => true]);
+            return;
+        }
+
+        $origin = site_origin();
+        $policy = $origin ? "\n\nПолитика конфиденциальности: {$origin}/privacy" : '';
+        tg_reply(
+            $chatId,
+            "Вход на сайт магазина\n\nКод на экране сайта: {$r['code']}\nЕсли код другой или вы не открывали страницу входа, не продолжайте.\n\n"
+            . "Нажмите кнопку «Поделиться номером» ниже. Так вы подтверждаете номер телефона и соглашаетесь на обработку персональных данных для работы личного кабинета." . $policy,
+            [
+                'keyboard' => [[['text' => 'Поделиться номером', 'request_contact' => true]]],
+                'resize_keyboard' => true,
+                'one_time_keyboard' => true,
+            ]
+        );
+        return;
+    }
 
     if ($cmd === '/start') {
         $pdo->prepare(
