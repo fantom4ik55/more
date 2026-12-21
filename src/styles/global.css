@@ -180,14 +180,6 @@ html.lenis body {
   height: 16px;
   transition: transform 0.35s var(--ease);
 }
-.btn:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--ink);
-}
-.btn:hover svg {
-  transform: translateX(5px);
-}
 .btn--light {
   background: var(--surface);
   color: var(--ink);
@@ -197,11 +189,6 @@ html.lenis body {
   background: var(--accent);
   color: var(--ink);
   border-color: var(--accent);
-}
-.btn--accent:hover {
-  background: var(--surface);
-  border-color: var(--surface);
-  color: var(--ink);
 }
 .btn--block {
   width: 100%;
@@ -223,11 +210,6 @@ html.lenis body {
     background 0.3s,
     color 0.3s,
     border-color 0.3s;
-}
-.nav-btns button:hover {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
 }
 
 /* Общие элементы карточек */
@@ -264,11 +246,6 @@ html.lenis body {
     background 0.3s,
     color 0.3s,
     transform 0.5s var(--ease);
-}
-.round-add:hover {
-  background: var(--accent);
-  color: var(--ink);
-  transform: rotate(90deg);
 }
 
 /* Preloader */
@@ -439,9 +416,6 @@ html.has-cursor input {
   height: 1px;
   background: currentColor;
   transition: width 0.4s var(--ease);
-}
-.header__nav a:hover::after {
-  width: 100%;
 }
 .logo {
   display: inline-flex;
@@ -692,11 +666,6 @@ html.has-cursor input {
     color 0.3s,
     border-color 0.3s;
 }
-.hero__arrows button:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--ink);
-}
 
 /* Карусель: запас под тени и подъём карточек */
 .product-swiper {
@@ -714,9 +683,6 @@ html.has-cursor input {
   transition:
     translate 0.6s var(--ease),
     box-shadow 0.6s var(--ease);
-}
-.card:hover {
-  translate: 0 -8px;
 }
 .card__media {
   position: relative;
@@ -870,10 +836,6 @@ html.has-cursor input {
   display: grid;
   grid-template-columns: 120px 1fr;
 }
-.tile:hover {
-  translate: 0 -8px;
-  box-shadow: var(--shadow-lg);
-}
 .tile__media {
   position: relative;
   aspect-ratio: 1 / 1;
@@ -956,10 +918,6 @@ html.has-cursor input {
     translate 0.6s var(--ease),
     box-shadow 0.6s var(--ease);
 }
-.fcard:hover {
-  translate: 0 -8px;
-  box-shadow: 0 28px 54px rgba(0, 0, 0, 0.28);
-}
 .fcard__media {
   aspect-ratio: 1 / 0.86;
   border-radius: 20px;
@@ -970,9 +928,6 @@ html.has-cursor input {
 .fcard__media .art {
   width: 36%;
   transition: transform 1s var(--ease);
-}
-.fcard:hover .fcard__media .art {
-  transform: scale(1.08) rotate(-3deg);
 }
 .fcard__body {
   padding: 18px 12px 8px;
@@ -1063,9 +1018,6 @@ html.has-cursor input {
   margin-bottom: 12px;
   font-size: 15px;
 }
-.footer__grid a:hover {
-  color: #fff;
-}
 .footer__brand {
   display: flex;
   justify-content: center;
@@ -1104,9 +1056,6 @@ html.has-cursor input {
   text-transform: uppercase;
   color: var(--muted);
   transition: color 0.3s;
-}
-.backlink:hover {
-  color: var(--ink);
 }
 .backlink svg {
   width: 16px;
@@ -1228,9 +1177,6 @@ html.has-cursor input {
 .choice__box span {
   font-size: 13px;
   color: var(--muted);
-}
-.choice label:hover .choice__box {
-  border-color: var(--moss);
 }
 .choice input:checked + .choice__box {
   border-color: var(--ink);
@@ -1453,10 +1399,6 @@ html.has-cursor input {
     background 0.3s,
     color 0.3s;
 }
-.qty button:hover:not(:disabled) {
-  background: var(--ink);
-  color: #fff;
-}
 .qty button:disabled {
   opacity: 0.3;
   cursor: default;
@@ -1491,10 +1433,6 @@ html.has-cursor input {
   transition:
     color 0.3s,
     transform 0.5s var(--ease);
-}
-.citem__remove:hover {
-  color: var(--ink);
-  transform: rotate(90deg);
 }
 
 .summary {
@@ -1616,9 +1554,6 @@ html.has-cursor input {
 }
 .promo--on button {
   color: rgba(255, 255, 255, 0.6);
-}
-.promo--on button:hover {
-  color: #fff;
 }
 .promo__hint {
   font-size: 12px;
@@ -1977,10 +1912,6 @@ html.has-cursor input {
     background 0.2s,
     color 0.2s;
 }
-.search__clear:hover {
-  background: var(--sand);
-  color: var(--ink);
-}
 .search__esc {
   flex: none;
   padding: 6px 10px;
@@ -1992,10 +1923,6 @@ html.has-cursor input {
   transition:
     background 0.2s,
     color 0.2s;
-}
-.search__esc:hover {
-  background: var(--ink);
-  color: #fff;
 }
 
 .search__body {
@@ -2030,10 +1957,6 @@ html.has-cursor input {
   transition:
     background 0.2s,
     color 0.2s;
-}
-.schip:hover {
-  background: var(--ink);
-  color: #fff;
 }
 .search__note {
   padding: 6px 14px 10px;
@@ -2133,13 +2056,9 @@ html.has-cursor input {
     color 0.25s,
     transform 0.4s var(--ease);
 }
-.sres__add:hover,
 .sres__add.is-done {
   background: var(--accent);
   color: var(--ink);
-}
-.sres__add:hover {
-  transform: rotate(90deg);
 }
 
 .search__foot {
@@ -2205,9 +2124,6 @@ html.has-cursor input {
   color: var(--moss);
   text-decoration: underline;
 }
-.field__sugg:hover {
-  color: var(--ink);
-}
 .field textarea[aria-invalid="true"] {
   border-color: #d4553b;
 }
@@ -2251,15 +2167,8 @@ html.has-cursor input {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.info__body a:hover,
-.consent a:hover {
-  color: var(--ink);
-}
 .footer__bottom a {
   transition: color 0.2s;
-}
-.footer__bottom a:hover {
-  color: #fff;
 }
 
 @media (max-width: 640px) {
@@ -2289,12 +2198,6 @@ html.has-cursor input {
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px
     no-repeat;
   transition: background-size 0.4s var(--ease);
-}
-.card__title a:hover,
-.tile__text h3 a:hover,
-.fcard__body h3 a:hover,
-.gcard__body h3 a:hover {
-  background-size: 100% 1px;
 }
 .fcard__media img {
   width: 100%;
@@ -2349,10 +2252,6 @@ html.has-cursor input {
   animation: gin 0.7s var(--ease) both;
   animation-delay: calc(var(--i) * 50ms);
 }
-.gcard:hover {
-  translate: 0 -8px;
-  box-shadow: var(--shadow-lg);
-}
 .gcard__media {
   position: relative;
   display: block;
@@ -2379,9 +2278,6 @@ html.has-cursor input {
 }
 .gcard__art .art {
   width: 66%;
-}
-.gcard:hover .gcard__art {
-  transform: scale(1.05);
 }
 .gcard__body {
   position: relative;
@@ -2435,9 +2331,6 @@ html.has-cursor input {
     background 0.2s,
     color 0.2s,
     border-color 0.2s;
-}
-.cat__tab:hover {
-  border-color: var(--ink);
 }
 .cat__tab.is-on {
   background: var(--ink);
@@ -2522,9 +2415,6 @@ html.has-cursor input {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.cat__reset:hover {
-  color: var(--ink);
-}
 .cat__bar {
   display: flex;
   flex-wrap: wrap;
@@ -2595,9 +2485,6 @@ html.has-cursor input {
   font-size: 13px;
   color: var(--muted);
 }
-.pcrumbs a:hover {
-  color: var(--ink);
-}
 .pcrumbs b {
   font-weight: 600;
   color: var(--ink);
@@ -2650,10 +2537,6 @@ html.has-cursor input {
     background 0.2s,
     color 0.2s;
 }
-.pgal__nav:hover {
-  background: var(--ink);
-  color: #fff;
-}
 .pgal__nav--prev {
   left: 14px;
 }
@@ -2689,9 +2572,6 @@ html.has-cursor input {
   transition:
     opacity 0.2s,
     border-color 0.2s;
-}
-.pgal__thumbs button:hover {
-  opacity: 1;
 }
 .pgal__thumbs button.is-on {
   border-color: var(--ink);
@@ -2749,9 +2629,6 @@ html.has-cursor input {
   font-size: 14px;
   font-weight: 600;
   color: var(--moss);
-}
-.pinfo__cart:hover {
-  color: var(--ink);
 }
 .pinfo__perks {
   list-style: none;
@@ -2887,10 +2764,6 @@ html.has-cursor input {
   display: grid;
   place-items: center;
   transition: background 0.2s;
-}
-.lbox__close:hover,
-.lbox__nav:hover {
-  background: rgba(255, 255, 255, 0.28);
 }
 .lbox__close {
   top: 16px;
@@ -3050,10 +2923,6 @@ html.has-cursor input {
   height: 16px;
   flex: none;
 }
-.rsv:hover:not(:disabled) {
-  background: var(--accent);
-  color: var(--ink);
-}
 .rsv:disabled {
   background: var(--sand);
   color: var(--muted);
@@ -3166,9 +3035,6 @@ html.has-cursor input {
   display: grid;
   place-items: center;
 }
-.rmodal__close:hover {
-  background: var(--sand);
-}
 .rmodal h2 {
   margin: 10px 0 8px;
   padding-right: 40px;
@@ -3239,5 +3105,153 @@ html.has-cursor input {
   .sres__rsv {
     grid-column: 3;
     grid-row: 1;
+  }
+}
+
+/* ───────── Hover-эффекты только для устройств с мышью ───────── */
+@media (min-width: 768px) {
+  .btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+  .btn:hover svg {
+    transform: translateX(5px);
+  }
+  .btn--accent:hover {
+    background: var(--surface);
+    border-color: var(--surface);
+    color: var(--ink);
+  }
+  .nav-btns button:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  .round-add:hover {
+    background: var(--accent);
+    color: var(--ink);
+    transform: rotate(90deg);
+  }
+  .header__nav a:hover::after {
+    width: 100%;
+  }
+  .hero__arrows button:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+  .card:hover {
+    translate: 0 -8px;
+  }
+  .tile:hover {
+    translate: 0 -8px;
+    box-shadow: var(--shadow-lg);
+  }
+  .fcard:hover {
+    translate: 0 -8px;
+    box-shadow: 0 28px 54px rgba(0, 0, 0, 0.28);
+  }
+  .fcard:hover .fcard__media .art {
+    transform: scale(1.08) rotate(-3deg);
+  }
+  .footer__grid a:hover {
+    color: #fff;
+  }
+  .backlink:hover {
+    color: var(--ink);
+  }
+  .choice label:hover .choice__box {
+    border-color: var(--moss);
+  }
+  .qty button:hover:not(:disabled) {
+    background: var(--ink);
+    color: #fff;
+  }
+  .citem__remove:hover {
+    color: var(--ink);
+    transform: rotate(90deg);
+  }
+  .promo--on button:hover {
+    color: #fff;
+  }
+  .search__clear:hover {
+    background: var(--sand);
+    color: var(--ink);
+  }
+  .search__esc:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+  .schip:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+  .sres__add:hover {
+    background: var(--accent);
+    color: var(--ink);
+    transform: rotate(90deg);
+  }
+  .field__sugg:hover {
+    color: var(--ink);
+  }
+  .info__body a:hover,
+  .consent a:hover {
+    color: var(--ink);
+  }
+  .footer__bottom a:hover {
+    color: #fff;
+  }
+  .card__title a:hover,
+  .tile__text h3 a:hover,
+  .fcard__body h3 a:hover,
+  .gcard__body h3 a:hover {
+    background-size: 100% 1px;
+  }
+  .gcard:hover {
+    translate: 0 -8px;
+    box-shadow: var(--shadow-lg);
+  }
+  .gcard:hover .gcard__art {
+    transform: scale(1.05);
+  }
+  .cat__tab:hover {
+    border-color: var(--ink);
+  }
+  .cat__reset:hover {
+    color: var(--ink);
+  }
+  .pgal__nav:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+  .pgal__thumbs button:hover {
+    opacity: 1;
+  }
+  .pinfo__cart:hover {
+    color: var(--ink);
+  }
+  .pinfo__perks a:hover {
+    color: var(--ink);
+  }
+  .pinfo__share button:hover {
+    color: var(--ink);
+  }
+  .lbox__close:hover,
+  .lbox__nav:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+  .rsv:hover:not(:disabled) {
+    background: var(--accent);
+    color: var(--ink);
+  }
+  .rmodal__close:hover {
+    background: var(--sand);
+  }
+  .pcrumbs a:hover {
+    color: var(--ink);
+  }
+  .pinfo__share button:hover {
+    color: var(--ink);
   }
 }
