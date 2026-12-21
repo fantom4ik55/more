@@ -5,7 +5,7 @@ import { initScroll, getLenis } from './lib/scroll.js';
 import { useCatalog } from './context/CatalogContext.jsx';
 import { ReserveProvider } from './context/ReserveContext.jsx';
 import Preloader from './components/Preloader.jsx';
-import Cursor from './components/Cursor.jsx';
+// import Cursor from './components/Cursor.jsx';
 import ScrollProgress from './components/ScrollProgress.jsx';
 import ScrollManager from './components/ScrollManager.jsx';
 import SearchOverlay from './components/SearchOverlay.jsx';
@@ -77,7 +77,7 @@ export default function SiteApp() {
   return (
     <ReserveProvider>
       {loading && <Preloader onReveal={() => setReady(true)} onDone={() => setLoading(false)} />}
-      <Cursor />
+      {/* <Cursor /> */}
       <ScrollProgress />
       <ScrollManager />
 

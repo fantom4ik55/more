@@ -30,7 +30,7 @@ export default function ReserveButton({ kind, item, size = 'sm' }) {
       className={`rsv ${lg ? 'rsv--lg' : ''}`}
       onClick={() => open({ kind, id: item.id, name: item.name, price: item.price })}
     >
-      <LockIcon /> Забронировать
+      <LockIcon /> Бронь
     </button>
   );
 }

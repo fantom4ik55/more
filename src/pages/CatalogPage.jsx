@@ -178,7 +178,7 @@ export default function CatalogPage() {
             )}
 
             <div className="fgroup">
-              <h3>Цена, €</h3>
+              <h3>Цена, ₽</h3>
               <div className="fprice">
                 <input
                   className="finput"

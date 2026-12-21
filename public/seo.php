@@ -29,7 +29,7 @@ function cut(string $s, int $n): string {
 }
 
 function money(float $n): string {
-    return (floor($n) == $n ? (string)(int)$n : number_format($n, 2, ',', '')) . ' €';
+    return (floor($n) == $n ? (string)(int)$n : number_format($n, 2, ',', '')) . ' ₽';
 }
 
 // Название сайта и картинка по умолчанию берём из index.html

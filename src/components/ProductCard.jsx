@@ -33,8 +33,8 @@ export default function ProductCard({ item }) {
 
         <div className="card__foot">
           <div className="card__price">
-            <strong>{price} €</strong>
-            {oldPrice && <s>{oldPrice} €</s>}
+            <strong>{price} ₽</strong>
+            {oldPrice && <s>{oldPrice} ₽</s>}
           </div>
           {item.reservable ? (
             <ReserveButton kind="plant" item={item} />

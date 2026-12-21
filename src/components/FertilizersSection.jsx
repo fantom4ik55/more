@@ -29,7 +29,7 @@ function FertCard({ f, onAdd }) {
 
         <div className="fcard__foot">
           <strong className="fcard__price">
-            <span data-count={f.price}>{f.price}</span> €
+            <span data-count={f.price}>{f.price}</span> ₽
           </strong>
           {f.reservable ? (
             <ReserveButton kind="care" item={f} />

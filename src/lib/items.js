@@ -6,7 +6,7 @@ export const itemPath = (kind, id) => `/${KIND_PATH[kind]}/${id}`;
 
 export const fmtPrice = (n) => {
   const v = Number(n);
-  return `${Number.isInteger(v) ? v : v.toFixed(2).replace('.', ',')}\u00A0€`;
+  return `${Number.isInteger(v) ? v : v.toFixed(2).replace('.', ',')}\u00A0₽`;
 };
 
 export const discount = (it) =>

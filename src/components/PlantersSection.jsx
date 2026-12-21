@@ -34,7 +34,7 @@ function Tile({ p }) {
         <div className="tile__text">
           <h3><Link to={to}>{p.name}</Link></h3>
           <p>{p.material} · {p.size}</p>
-          <strong className="tile__price">{p.price} €</strong>
+          <strong className="tile__price">{p.price} ₽</strong>
         </div>
         {p.reservable ? (
           <ReserveButton kind="planter" item={p} />
@@ -87,15 +87,7 @@ export default function PlantersSection() {
         );
       });
 
-      // Чётные плитки едут быстрее нечётных
-      if (window.innerWidth > 640) {
-        const grid = root.current.querySelector('.planters__grid');
-        gsap.to(gsap.utils.toArray('.tile:nth-child(even)', root.current), {
-          y: -60,
-          ease: 'none',
-          scrollTrigger: { trigger: grid, start: 'top bottom', end: 'bottom top', scrub: true },
-        });
-      }
+       
     },
     { scope: root }
   );

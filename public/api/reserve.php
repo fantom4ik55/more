@@ -121,7 +121,7 @@ if ($c['token'] !== '' && $c['chat_id'] !== '') {
         '🔒 <b>Бронь на 1 час</b>',
         '',
         '<b>Товар:</b> ' . rv_esc((string)$item['name']) . ' (' . $LABEL[$kind] . ')',
-        '<b>Цена:</b> ' . number_format((float)$item['price'], 2, ',', '') . ' €',
+        '<b>Цена:</b> ' . number_format((float)$item['price'], 2, ',', '') . ' ₽',
         '',
         '<b>Имя:</b> ' . rv_esc($name),
         '<b>Телефон:</b> ' . rv_esc($phone),
