@@ -1130,7 +1130,7 @@ select.adm-input {
     border-color 0.2s,
     color 0.2s;
 }
-.adm-gal__add:hover:not(:disabled) {
+.adm-gal__add:hover:not(:disabled) { 
   border-color: var(--ink);
   color: var(--ink);
 }
