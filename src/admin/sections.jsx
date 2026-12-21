@@ -186,7 +186,7 @@ export const SECTIONS = {
       ...tail,
     ],
     rowTitle: (it) => it.name,
-    rowSub: (it) => [it.note, it.volume].filter(Boolean).join(' · '),
+    rowSub: (it) => [it.note, it.volume, it.reservable ? 'только по брони' : ''].filter(Boolean).join(' · '),
     thumb: (it) => (
       <div className="adm-thumb" style={{ background: it.tone }}>
         {it.image ? <img src={it.image} alt="" /> : <Bottle color={it.color} />}
