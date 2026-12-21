@@ -667,12 +667,6 @@ html.has-cursor input {
     border-color 0.3s;
 }
 
-/* Карусель: запас под тени и подъём карточек */
-.product-swiper {
-  /* padding: 24px 24px 56px;
-  margin: -24px -24px -56px; */
-}
-
 /* Карточка растения */
 .card {
   cursor: pointer;
@@ -683,11 +677,15 @@ html.has-cursor input {
   transition:
     translate 0.6s var(--ease),
     box-shadow 0.6s var(--ease);
+  .rsv {
+    padding: 11px 18px;
+    font-size: 13px;
+  }
 }
 .card__media {
   position: relative;
   overflow: hidden;
-  border-radius: 20px 20px 0 0;
+  border-radius: 20px;
   display: grid;
   place-items: center;
 }
