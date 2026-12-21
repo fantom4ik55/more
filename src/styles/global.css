@@ -3672,6 +3672,11 @@ html.has-cursor input {
 }
 
 @media (max-width: 640px) {
+  .rev {
+    margin: 0;
+    border-top: none;
+    padding-top: 28px;
+  }
   .loginbox {
     padding: 24px 20px;
     border-radius: 22px;
