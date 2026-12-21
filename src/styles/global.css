@@ -2294,6 +2294,9 @@ html.has-cursor input {
   font-size: 13px;
   color: var(--muted);
   margin-top: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .gcard__foot {
   display: flex;
@@ -2861,6 +2864,10 @@ html.has-cursor input {
 }
 
 @media (max-width: 640px) {
+  .gcard__media {
+    aspect-ratio: 1 / 1;
+    border-radius: 22px;
+  }
   .catpage {
     padding: 124px 0 90px;
   }
@@ -2882,6 +2889,11 @@ html.has-cursor input {
   }
   .gcard__body h3 {
     font-size: 17px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .pinfo__price strong {
