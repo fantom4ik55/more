@@ -2868,12 +2868,14 @@ html.has-cursor input {
     padding: 116px 0 90px;
   }
   .cat__grid {
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
   }
   .gcard {
     border-radius: 22px;
     padding: 8px;
+    width: calc(50% - 6px);
   }
   .gcard__body {
     padding: 14px 8px 8px;
