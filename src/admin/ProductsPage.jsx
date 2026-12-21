@@ -142,6 +142,7 @@ export default function ProductsPage({ onExpire }) {
                   </td>
                   <td>
                     <strong>{p.name}</strong>
+                    {p.reservable && <span className="adm-badge warn adm-tag">Только по брони</span>}
                     <div className="adm-hint">{p.latin}</div>
                   </td>
                   <td>{p.category || '—'}</td>

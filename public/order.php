@@ -170,7 +170,7 @@ try {
     foreach ($wanted as $kind => $idSet) {
         $ids = array_keys($idSet);
         $marks = implode(',', array_fill(0, count($ids), '?'));
-        $st = $pdo->prepare("SELECT id, name, price FROM {$TABLES[$kind]} WHERE is_active = 1 AND id IN ({$marks})");
+                $st = $pdo->prepare("SELECT id, name, price FROM {$TABLES[$kind]} WHERE is_active = 1 AND reservable = 0 AND id IN ({$marks})");
         $st->execute($ids);
         foreach ($st as $r) {
             $prices[$kind][(int)$r['id']] = ['name' => $r['name'], 'price' => (float)$r['price']];

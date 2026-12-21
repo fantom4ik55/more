@@ -34,3 +34,46 @@ export async function fetchPage(slug) {
     return null;
   }
 }
+
+// Какие товары забронированы: { 'plant-3': секунд до конца брони }
+export async function fetchReservations() {
+  try {
+    const res = await fetch(`${API}/reservations.php`, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!res.ok || !(res.headers.get('content-type') || '').includes('json')) return null;
+    const d = await res.json();
+    return d?.ok ? d.reserved || {} : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function reserveItem(payload) {
+  let res;
+  try {
+    res = await fetch(`${API}/reserve.php`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw new Error('Нет соединения с сервером. Проверьте интернет и попробуйте ещё раз.');
+  }
+
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    /* ответ не JSON */
+  }
+
+  if (!res.ok || !data?.ok) {
+    const err = new Error(data?.error || 'Не удалось забронировать. Попробуйте ещё раз.');
+    err.fields = data?.fields || null;
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}

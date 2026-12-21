@@ -9,10 +9,25 @@ function rows(PDO $pdo, string $sql): array {
     return $pdo->query($sql)->fetchAll();
 }
 
+// Строки товаров вместе с оставшимся временем брони (если колонок ещё нет, читаем без неё)
+function item_rows(PDO $pdo, string $table): array {
+    $tail = 'WHERE is_active = 1 ORDER BY sort_order, id';
+    try {
+        return rows($pdo, "SELECT *, IF(reserved_until > NOW(), TIMESTAMPDIFF(SECOND, NOW(), reserved_until), 0) AS reserved_left FROM `{$table}` {$tail}");
+    } catch (Throwable $e) {
+        return rows($pdo, "SELECT * FROM `{$table}` {$tail}");
+    }
+}
+
 // Дополнительные фото хранятся как JSON-список путей
 function gal($v): array {
     $j = json_decode((string)$v, true);
     return is_array($j) ? array_values(array_filter($j, 'is_string')) : [];
+}
+
+function rsv(array $r): array {
+    $on = (bool)(int)($r['reservable'] ?? 0);
+    return ['reservable' => $on, 'reservedLeft' => $on ? max(0, (int)($r['reserved_left'] ?? 0)) : 0];
 }
 
 try {
@@ -34,8 +49,8 @@ try {
             'description' => (string)($r['description'] ?? ''),
             'specs' => (string)($r['specs'] ?? ''),
             'gallery' => gal($r['gallery'] ?? null),
-        ];
-    }, rows($pdo, 'SELECT * FROM products WHERE is_active = 1 ORDER BY sort_order, id'));
+        ] + rsv($r);
+    }, item_rows($pdo, 'products'));
 
     $planters = array_map(function ($r) {
         return [
@@ -51,8 +66,8 @@ try {
             'description' => (string)($r['description'] ?? ''),
             'specs' => (string)($r['specs'] ?? ''),
             'gallery' => gal($r['gallery'] ?? null),
-        ];
-    }, rows($pdo, 'SELECT * FROM planters WHERE is_active = 1 ORDER BY sort_order, id'));
+        ] + rsv($r);
+    }, item_rows($pdo, 'planters'));
 
     $fertilizers = array_map(function ($r) {
         return [
@@ -67,8 +82,8 @@ try {
             'description' => (string)($r['description'] ?? ''),
             'specs' => (string)($r['specs'] ?? ''),
             'gallery' => gal($r['gallery'] ?? null),
-        ];
-    }, rows($pdo, 'SELECT * FROM fertilizers WHERE is_active = 1 ORDER BY sort_order, id'));
+        ] + rsv($r);
+    }, item_rows($pdo, 'fertilizers'));
 
     $banners = array_map(function ($r) {
         return [

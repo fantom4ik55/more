@@ -1,15 +1,19 @@
 import { Link } from 'react-router-dom';
 import useAddToCart from '../hooks/useAddToCart.js';
+import { useReservedKey } from '../context/ReserveContext.jsx';
 import { fmtPrice, KIND_LABEL_ONE } from '../lib/items.js';
 import Thumb from './Thumb.jsx';
 import { PlusIcon } from './Icons.jsx';
+import ReserveButton, { ReserveRibbon } from './ReserveButton.jsx';
 
 export default function CatalogCard({ item, index = 0 }) {
   const addToCart = useAddToCart();
   const hasImg = Boolean(item.thumb.image);
+  const reservable = Boolean(item.raw.reservable);
+  const reserved = useReservedKey(item.key, reservable);
 
   return (
-    <article className="gcard" style={{ '--i': Math.min(index, 11) }} data-cursor="Смотреть">
+    <article className={`gcard ${reserved ? 'is-reserved' : ''}`} style={{ '--i': Math.min(index, 11) }} data-cursor="Смотреть">
       <Link
         to={item.path}
         className={`gcard__media ${item.kind === 'plant' ? 'gcard__media--arch' : ''}`}
@@ -21,6 +25,7 @@ export default function CatalogCard({ item, index = 0 }) {
         <span className={`gcard__art ${hasImg ? 'is-img' : ''}`}>
           <Thumb item={item.thumb} />
         </span>
+        <ReserveRibbon k={item.key} on={reservable} />
       </Link>
 
       <div className="gcard__body">
@@ -33,13 +38,17 @@ export default function CatalogCard({ item, index = 0 }) {
             <strong>{fmtPrice(item.price)}</strong>
             {item.oldPrice && <s>{fmtPrice(item.oldPrice)}</s>}
           </div>
-          <button
-            className="round-add"
-            onClick={(e) => addToCart(item.kind, item.raw, e)}
-            aria-label={`Добавить в корзину: ${item.name}`}
-          >
-            <PlusIcon />
-          </button>
+          {reservable ? (
+            <ReserveButton kind={item.kind} item={item.raw} />
+          ) : (
+            <button
+              className="round-add"
+              onClick={(e) => addToCart(item.kind, item.raw, e)}
+              aria-label={`Добавить в корзину: ${item.name}`}
+            >
+              <PlusIcon />
+            </button>
+          )}
         </div>
       </div>
     </article>

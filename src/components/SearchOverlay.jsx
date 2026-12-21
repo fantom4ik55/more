@@ -207,13 +207,17 @@ function SearchPanel({ onClose }) {
                     <b>{price(it.price)}</b>
                   </div>
 
-                  <button
-                    className={`sres__add ${added === it.key ? 'is-done' : ''}`}
-                    onClick={(e) => quickAdd(e, it)}
-                    aria-label={`Добавить в корзину: ${it.title}`}
-                  >
-                    {added === it.key ? '✓' : <PlusIcon />}
-                  </button>
+                  {it.raw.reservable ? (
+                    <span className="sres__rsv">Бронь</span>
+                  ) : (
+                    <button
+                      className={`sres__add ${added === it.key ? 'is-done' : ''}`}
+                      onClick={(e) => quickAdd(e, it)}
+                      aria-label={`Добавить в корзину: ${it.title}`}
+                    >
+                      {added === it.key ? '✓' : <PlusIcon />}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>

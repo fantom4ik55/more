@@ -3,11 +3,13 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ScrollTrigger } from './lib/gsap.js';
 import { initScroll, getLenis } from './lib/scroll.js';
 import { useCatalog } from './context/CatalogContext.jsx';
+import { ReserveProvider } from './context/ReserveContext.jsx';
 import Preloader from './components/Preloader.jsx';
-// import Cursor from './components/Cursor.jsx';
+import Cursor from './components/Cursor.jsx';
 import ScrollProgress from './components/ScrollProgress.jsx';
 import ScrollManager from './components/ScrollManager.jsx';
 import SearchOverlay from './components/SearchOverlay.jsx';
+import ReserveModal from './components/ReserveModal.jsx';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import Home from './pages/Home.jsx';
@@ -73,14 +75,15 @@ export default function SiteApp() {
   }, [ready]);
 
   return (
-    <>
+    <ReserveProvider>
       {loading && <Preloader onReveal={() => setReady(true)} onDone={() => setLoading(false)} />}
-      {/* <Cursor /> */}
+      <Cursor />
       <ScrollProgress />
       <ScrollManager />
 
       <Header ready={ready} onSearch={() => setSearchOpen(true)} />
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <ReserveModal />
 
       <Routes>
         <Route path="/" element={loaded ? <Home ready={ready} /> : null} />
@@ -91,11 +94,11 @@ export default function SiteApp() {
         <Route path="/fertilizer/:id" element={loaded ? <ProductPage kind="care" /> : null} />
         {PAGE_SLUGS.map((s) => (
           <Route key={s} path={`/${s}`} element={loaded ? <InfoPage key={s} slug={s} /> : null} />
-          ))}
+        ))}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
 
       <Footer key={pathname} />
-    </>
+    </ReserveProvider>
   );
 }

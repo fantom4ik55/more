@@ -1134,3 +1134,5 @@ select.adm-input {
   border-color: var(--ink);
   color: var(--ink);
 }
+/* ───────── Этап 9: брони ───────── */
+.adm-tag { margin-left: 8px; padding: 2px 9px; font-size: 11px; }

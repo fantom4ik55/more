@@ -8,21 +8,26 @@ import useAddToCart from '../hooks/useAddToCart.js';
 import { Planter } from './Art.jsx';
 import Title from './Title.jsx';
 import { ArrowIcon, PlusIcon } from './Icons.jsx';
+import { useReservedKey } from '../context/ReserveContext.jsx';
+import ReserveButton, { ReserveRibbon } from './ReserveButton.jsx';
 
 function Tile({ p }) {
   const media = useRef(null);
   const addToCart = useAddToCart();
   const to = `/planter/${p.id}`;
+  const key = `planter-${p.id}`;
+  const reserved = useReservedKey(key, p.reservable);
   useTilt(media, { rotate: 7, shift: 10 });
 
   return (
-    <article className="tile" data-cursor="Смотреть">
+    <article className={`tile ${reserved ? 'is-reserved' : ''}`} data-cursor="Смотреть">
       <Link to={to} className="tile__media" ref={media} style={{ background: p.tone }} tabIndex={-1} aria-hidden="true">
         <div className="tile__parallax">
           <div className={`tile__tilt ${p.image ? 'tile__tilt--img' : ''}`} data-tilt>
             {p.image ? <img src={p.image} alt={p.name} /> : <Planter variant={p.variant} color={p.color} />}
           </div>
         </div>
+        <ReserveRibbon k={key} on={p.reservable} />
       </Link>
 
       <div className="tile__info">
@@ -31,13 +36,17 @@ function Tile({ p }) {
           <p>{p.material} · {p.size}</p>
           <strong className="tile__price">{p.price} €</strong>
         </div>
-        <button
-          className="round-add"
-          onClick={(e) => addToCart('planter', p, e)}
-          aria-label={`Добавить в корзину: ${p.name}`}
-        >
-          <PlusIcon />
-        </button>
+        {p.reservable ? (
+          <ReserveButton kind="planter" item={p} />
+        ) : (
+          <button
+            className="round-add"
+            onClick={(e) => addToCart('planter', p, e)}
+            aria-label={`Добавить в корзину: ${p.name}`}
+          >
+            <PlusIcon />
+          </button>
+        )}
       </div>
     </article>
   );

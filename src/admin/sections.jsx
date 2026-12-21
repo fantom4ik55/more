@@ -136,10 +136,11 @@ export const SECTIONS = {
       { key: 'description', label: 'Описание', type: 'textarea', max: 2000, rows: 6, hint: 'Абзацы через пустую строку. Заголовок: «## Заголовок», список: «- пункт»' },
       { key: 'specs', label: 'Характеристики', type: 'textarea', max: 2000, rows: 5, hint: 'По одной на строку: «Название: значение»' },
       { key: 'gallery', label: 'Дополнительные фото', type: 'gallery' },
+      { key: 'reservable', label: 'Только по брони (эксклюзив)', type: 'bool' },
       ...tail,
     ],
     rowTitle: (it) => it.name,
-    rowSub: (it) => [it.material, it.size].filter(Boolean).join(' · '),
+    rowSub: (it) => [it.material, it.size, it.reservable ? 'только по брони' : ''].filter(Boolean).join(' · '),
     thumb: (it) => (
       <div className="adm-thumb" style={{ background: it.tone }}>
         {it.image ? <img src={it.image} alt="" /> : <Planter variant={it.variant} color={it.color} />}
@@ -181,6 +182,7 @@ export const SECTIONS = {
       { key: 'description', label: 'Описание', type: 'textarea', max: 2000, rows: 6, hint: 'Абзацы через пустую строку. Заголовок: «## Заголовок», список: «- пункт»' },
       { key: 'specs', label: 'Характеристики', type: 'textarea', max: 2000, rows: 5, hint: 'По одной на строку: «Название: значение»' },
       { key: 'gallery', label: 'Дополнительные фото', type: 'gallery' },
+      { key: 'reservable', label: 'Только по брони (эксклюзив)', type: 'bool' },
       ...tail,
     ],
     rowTitle: (it) => it.name,

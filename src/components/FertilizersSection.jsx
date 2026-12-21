@@ -7,7 +7,46 @@ import useAddToCart from '../hooks/useAddToCart.js';
 import { Bottle } from './Art.jsx';
 import Title from './Title.jsx';
 import { ArrowIcon, PlusIcon } from './Icons.jsx';
+import { useReservedKey } from '../context/ReserveContext.jsx';
+import ReserveButton, { ReserveRibbon } from './ReserveButton.jsx';
 
+function FertCard({ f, onAdd }) {
+  const key = `care-${f.id}`;
+  const to = `/fertilizer/${f.id}`;
+  const reserved = useReservedKey(key, f.reservable);
+
+  return (
+    <article className={`fcard ${reserved ? 'is-reserved' : ''}`}>
+      <Link to={to} className="fcard__media" style={{ background: f.tone }} tabIndex={-1} aria-hidden="true">
+        {f.image ? <img src={f.image} alt={f.name} /> : <Bottle color={f.color} />}
+        <ReserveRibbon k={key} on={f.reservable} />
+      </Link>
+
+      <div className="fcard__body">
+        <span className="chip">{f.volume}</span>
+        <h3><Link to={to}>{f.name}</Link></h3>
+        <p>{f.note}</p>
+
+        <div className="fcard__foot">
+          <strong className="fcard__price">
+            <span data-count={f.price}>{f.price}</span> €
+          </strong>
+          {f.reservable ? (
+            <ReserveButton kind="care" item={f} />
+          ) : (
+            <button
+              className="round-add"
+              onClick={(e) => onAdd('care', f, e)}
+              aria-label={`Добавить в корзину: ${f.name}`}
+            >
+              <PlusIcon />
+            </button>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
 export default function FertilizersSection() {
   const { fertilizers } = useCatalog();
   const root = useRef(null);
@@ -71,36 +110,7 @@ export default function FertilizersSection() {
 
         <div className="fert__grid">
           {fertilizers.map((f) => (
-            <article className="fcard" key={f.id}>
-              <Link
-                to={`/fertilizer/${f.id}`}
-                className="fcard__media"
-                style={{ background: f.tone }}
-                tabIndex={-1}
-                aria-hidden="true"
-              >
-                {f.image ? <img src={f.image} alt={f.name} /> : <Bottle color={f.color} />}
-              </Link>
-
-              <div className="fcard__body">
-                <span className="chip">{f.volume}</span>
-                <h3><Link to={`/fertilizer/${f.id}`}>{f.name}</Link></h3>
-                <p>{f.note}</p>
-
-                <div className="fcard__foot">
-                  <strong className="fcard__price">
-                    <span data-count={f.price}>{f.price}</span> €
-                  </strong>
-                  <button
-                    className="round-add"
-                    onClick={(e) => addToCart('care', f, e)}
-                    aria-label={`Добавить в корзину: ${f.name}`}
-                  >
-                    <PlusIcon />
-                  </button>
-                </div>
-              </div>
-            </article>
+              <FertCard key={f.id} f={f} onAdd={addToCart} />
           ))}
         </div>
       </div>

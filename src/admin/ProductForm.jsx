@@ -20,6 +20,7 @@ const EMPTY = {
   specs: '',
   gallery: [],
   is_active: true,
+  reservable: false,
   sort_order: '',
 };
 
@@ -203,6 +204,10 @@ export default function ProductForm({ item, categories, onClose, onSaved, onExpi
             <label className="adm-check">
               <input type="checkbox" checked={f.is_active} onChange={set('is_active')} />
               <span>Показывать на сайте</span>
+            </label>
+            <label className="adm-check adm-check--flat">
+              <input type="checkbox" checked={f.reservable} onChange={set('reservable')} />
+              <span>Только по брони (эксклюзив): вместо корзины кнопка «Забронировать»</span>
             </label>
           </div>
         </div>

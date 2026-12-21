@@ -106,6 +106,7 @@ function schema(): array {
         'description' => ['text', ['max' => 2000]],
         'specs' => ['text', ['max' => 2000]],
         'gallery' => ['gallery'],
+        'reservable' => ['bool'],
     ];
 
     return [

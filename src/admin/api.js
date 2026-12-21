@@ -111,4 +111,7 @@ export const api = {
   uploadsInfo: () => request('/admin/uploads.php'),
   uploadsClean: () => post('/admin/uploads.php?action=clean'),
   backup: () => download('/admin/backup.php'),
+  reservations: () => request('/admin/reservations.php'),
+  reservationRelease: (id) => post(`/admin/reservations.php?action=release&id=${id}`),
+  reservationExtend: (id) => post(`/admin/reservations.php?action=extend&id=${id}`),
 };
