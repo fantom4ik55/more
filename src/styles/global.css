@@ -3286,7 +3286,7 @@ html.has-cursor input {
 .fav {
   position: absolute;
   top: 20px;
-  right: 20px;
+  left: 20px;
   z-index: 5;
   width: 40px;
   height: 40px;
