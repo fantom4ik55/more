@@ -2863,6 +2863,14 @@ html.has-cursor input {
 }
 
 @media (max-width: 640px) {
+  .finput,
+  .cat__filterbtn,
+  .cat__tab {
+    padding: 8px 16px;
+  }
+  .cat__tabs {
+    margin: -16px 0 12px;
+  }
   .gcard__media {
     aspect-ratio: 1 / 1;
     border-radius: 22px;
