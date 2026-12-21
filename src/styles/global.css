@@ -2863,6 +2863,20 @@ html.has-cursor input {
 }
 
 @media (max-width: 640px) {
+  .pinfo .rsv {
+    padding: 12px 9px;
+    font-size: 15px;
+  }
+
+  .pview__top {
+    gap: 10px;
+  }
+  .pinfo__price {
+    margin: 12px 0;
+  }
+  .pinfo h1 {
+    margin: 0;
+  }
   .finput,
   .cat__filterbtn,
   .cat__tab {
