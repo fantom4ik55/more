@@ -1,6 +1,6 @@
 import { useReserve } from '../context/ReserveContext.jsx';
 import ReserveTimer from './ReserveTimer.jsx';
-// import { LockIcon } from './Icons.jsx';
+import { LockIcon } from './Icons.jsx';
 
 // size="lg" — большая кнопка для страницы товара
 export default function ReserveButton({ kind, item, size = 'sm' }) {
@@ -17,7 +17,7 @@ export default function ReserveButton({ kind, item, size = 'sm' }) {
         disabled
         aria-label={mine ? 'Это ваша бронь' : 'Товар забронирован'}
       >
-        {/* <LockIcon /> */}
+        <LockIcon />
         {lg && <span>{mine ? 'Ваша бронь, осталось' : 'Забронировано, освободится через'}</span>}
         <ReserveTimer k={key} />
       </button>
