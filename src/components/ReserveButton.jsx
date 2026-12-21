@@ -1,6 +1,6 @@
 import { useReserve } from '../context/ReserveContext.jsx';
 import ReserveTimer from './ReserveTimer.jsx';
-import { LockIcon } from './Icons.jsx';
+// import { LockIcon } from './Icons.jsx';
 
 // size="lg" — большая кнопка для страницы товара
 export default function ReserveButton({ kind, item, size = 'sm' }) {
@@ -13,11 +13,11 @@ export default function ReserveButton({ kind, item, size = 'sm' }) {
     return (
       <button
         type="button"
-        className={`rsv ${lg ? 'rsv--lg' : ''}`}
+        className={`rsv${lg ? ' rsv--lg' : ''}`}
         disabled
         aria-label={mine ? 'Это ваша бронь' : 'Товар забронирован'}
       >
-        <LockIcon />
+        {/* <LockIcon /> */}
         {lg && <span>{mine ? 'Ваша бронь, осталось' : 'Забронировано, освободится через'}</span>}
         <ReserveTimer k={key} />
       </button>
@@ -27,10 +27,11 @@ export default function ReserveButton({ kind, item, size = 'sm' }) {
   return (
     <button
       type="button"
-      className={`rsv ${lg ? 'rsv--lg' : ''}`}
+      className={`rsv${lg ? ' rsv--lg' : ''}`}
       onClick={() => open({ kind, id: item.id, name: item.name, price: item.price })}
     >
-      <LockIcon /> Бронь
+      {/* <LockIcon /> */}
+       Бронь
     </button>
   );
 }
