@@ -15,7 +15,7 @@ export default function ProductCard({ item }) {
   const key = `plant-${item.id}`;
   const reserved = useReservedKey(key, item.reservable);
   useTilt(media);
-
+  const chips = category ? <span className="chip">{category}</span> : null;
   return (
     <article className={`card ${reserved ? 'is-reserved' : ''}`} data-cursor="Смотреть" data-pid={item.id}>
       <Link to={to} className="card__media" ref={media} style={{ background: tone }} tabIndex={-1} aria-hidden="true">
@@ -27,7 +27,7 @@ export default function ProductCard({ item }) {
       </Link>
 
       <div className="card__body">
-        <span className="chip">{category}</span>
+        {chips}
         <h3 className="card__title"><Link to={to}>{name}</Link></h3>
         <p className="card__latin">{latin}</p>
 
