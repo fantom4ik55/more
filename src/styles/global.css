@@ -743,6 +743,9 @@ html.has-cursor input {
   font-size: 13px;
   color: var(--muted);
   margin-top: 4px;
+  -webkit-line-clamp: 1;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 .card__foot {
   display: flex;
@@ -3681,7 +3684,7 @@ html.has-cursor input {
 }
 
 @media (max-width: 640px) {
-  .fav{
+  .fav {
     top: 12px;
     left: 12px;
   }
