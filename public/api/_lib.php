@@ -50,9 +50,19 @@ function db(): PDO {
     return $pdo;
 }
 
-function read_json(): array {
-    $b = json_decode((string)file_get_contents('php://input'), true);
-    return is_array($b) ? $b : [];
+function client_ip(): string {
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    $internal = $ip === '' || !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
+    if ($internal) {
+        foreach (['HTTP_X_REAL_IP', 'HTTP_X_FORWARDED_FOR'] as $h) {
+            $v = trim((string)strtok((string)($_SERVER[$h] ?? ''), ','));
+            if ($v !== '' && filter_var($v, FILTER_VALIDATE_IP)) {
+                $ip = $v;
+                break;
+            }
+        }
+    }
+    return substr($ip, 0, 45);
 }
 
 function client_ip(): string {
@@ -82,7 +92,7 @@ function start_session(): void {
 
 function require_admin(bool $csrf = true): void {
     start_session();
-    if (empty($_SESSION['admin'])) json_out(401, ['ok' => false, 'error' => 'Нужен вход']);
+        if (!admin_session_valid()) json_out(401, ['ok' => false, 'error' => 'Нужен вход']);
 
     if ($csrf && !in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
         $t = (string)($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
@@ -101,6 +111,15 @@ function schema(): array {
         'sort_order' => ['int', ['min' => -100000, 'max' => 100000]],
     ];
 
+    // Для товаров, кашпо и удобрений: описание, характеристики и дополнительные фото
+    $extra = [
+        'description' => ['text', ['max' => 2000]],
+        'specs' => ['text', ['max' => 2000]],
+        'gallery' => ['gallery'],
+        'reservable' => ['bool'],
+        'stock' => ['int_null', ['min' => 0, 'max' => 100000]],
+    ];
+
     return [
         'products' => ['table' => 'products', 'fields' => [
             'name' => ['str', ['max' => 160, 'required' => true]],
@@ -112,8 +131,7 @@ function schema(): array {
             'variant' => ['int', ['min' => 0, 'max' => 3]],
             'tone' => ['color'],
             'color' => ['color'],
-            'description' => ['text', ['max' => 2000]],
-        ] + $common],
+        ] + $extra + $common],
 
         'planters' => ['table' => 'planters', 'fields' => [
             'name' => ['str', ['max' => 160, 'required' => true]],
@@ -123,7 +141,7 @@ function schema(): array {
             'tone' => ['color'],
             'color' => ['color'],
             'variant' => ['int', ['min' => 0, 'max' => 3]],
-        ] + $common],
+        ] + $extra + $common],
 
         'fertilizers' => ['table' => 'fertilizers', 'fields' => [
             'name' => ['str', ['max' => 160, 'required' => true]],
@@ -132,9 +150,7 @@ function schema(): array {
             'price' => ['money', ['required' => true]],
             'tone' => ['color'],
             'color' => ['color'],
-            'is_active' => ['bool'],
-            'sort_order' => ['int', ['min' => -100000, 'max' => 100000]],
-        ]],
+        ] + $extra + $common],
 
         'banners' => ['table' => 'banners', 'fields' => [
             'eyebrow' => ['str', ['max' => 80]],
@@ -149,7 +165,6 @@ function schema(): array {
         ] + $common],
     ];
 }
-
 // Проверяет данные формы. Возвращает [чистые_данные, ошибки_по_полям]
 function validate_fields(array $spec, array $in, bool $partial): array {
     $out = [];
@@ -184,7 +199,7 @@ function validate_fields(array $spec, array $in, bool $partial): array {
                 if ($type === 'css' && !preg_match('/^[#a-zA-Z0-9 ,.%()\-]*$/', $s)) {
                     $err[$name] = 'Недопустимые символы'; break;
                 }
-                if ($type === 'href' && $s !== '' && !preg_match('/^(#[A-Za-z0-9_-]+|\/[A-Za-z0-9_\/-]*)$/', $s)) {
+                if ($type === 'href' && $s !== '' && !preg_match('/^(#[A-Za-z0-9_-]+|\/[A-Za-z0-9_\/.-]*(\?[A-Za-z0-9_=&%.-]*)?)$/', $s)) {
                     $err[$name] = 'Ссылка вида #plants или /cart'; break;
                 }
                 $out[$name] = $s;
@@ -194,7 +209,7 @@ function validate_fields(array $spec, array $in, bool $partial): array {
             case 'money_null':
                 if ($type === 'money_null' && ($v === null || $v === '')) { $out[$name] = null; break; }
                 $n = is_string($v) ? str_replace(',', '.', trim($v)) : $v;
-                if (!is_numeric($n) || $n < 0 || $n > 100000) { $err[$name] = 'Укажите сумму от 0 до 100000'; break; }
+                                if (!is_numeric($n) || $n < 0 || $n > 10000000) { $err[$name] = 'Укажите сумму от 0 до 10 000 000'; break; }
                 $out[$name] = round((float)$n, 2);
                 break;
 
@@ -206,7 +221,15 @@ function validate_fields(array $spec, array $in, bool $partial): array {
                 if ($n < $min || $n > $max) { $err[$name] = "От {$min} до {$max}"; break; }
                 $out[$name] = $n;
                 break;
-
+                         case 'int_null':
+                if ($v === null || $v === '') { $out[$name] = null; break; }
+                if (!is_numeric($v) || (float)$v != floor((float)$v)) { $err[$name] = 'Нужно целое число или пусто'; break; }
+                $n = (int)$v;
+                $min = $o['min'] ?? 0;
+                $max = $o['max'] ?? 100000;
+                if ($n < $min || $n > $max) { $err[$name] = "От {$min} до {$max}"; break; }
+                $out[$name] = $n;
+                break;       
             case 'bool':
                 $out[$name] = filter_var($v, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ? 1 : 0;
                 break;
@@ -215,7 +238,19 @@ function validate_fields(array $spec, array $in, bool $partial): array {
                 if (!is_string($v) || !preg_match('/^#[0-9A-Fa-f]{6}$/', $v)) { $err[$name] = 'Цвет вида #4F7A5E'; break; }
                 $out[$name] = strtoupper($v);
                 break;
-
+                        case 'gallery':
+                if (!is_array($v)) { $err[$name] = 'Некорректный список фото'; break; }
+                $paths = [];
+                foreach ($v as $p) {
+                    if (!is_string($p) || !preg_match('/^\/uploads\/[A-Za-z0-9._-]+$/', $p)) {
+                        $err[$name] = 'Некорректный путь к картинке';
+                        break 2;
+                    }
+                    if (!in_array($p, $paths, true)) $paths[] = $p;
+                }
+                if (count($paths) > 8) { $err[$name] = 'Не больше 8 дополнительных фото'; break; }
+                $out[$name] = json_encode($paths, JSON_UNESCAPED_SLASHES);
+                break;    
             case 'path':
                 $s = is_string($v) ? trim($v) : '';
                 if ($s !== '' && !preg_match('/^\/uploads\/[A-Za-z0-9._-]+$/', $s)) { $err[$name] = 'Некорректный путь к картинке'; break; }
@@ -245,6 +280,13 @@ function cast_item(array $row, array $spec): array {
                 break;
             case 'money_null':
                 $r[$name] = $v === null ? null : (float)$v;
+                break;
+            case 'int_null':
+                $r[$name] = $v === null ? null : (int)$v;
+                break;    
+            case 'gallery':
+                $j = json_decode((string)$v, true);
+                $r[$name] = is_array($j) ? array_values($j) : [];
                 break;
             default:
                 $r[$name] = (string)($v ?? '');
@@ -315,4 +357,158 @@ function v_address(string $s): ?string {
     if (mb_strlen($s) < 5) return 'Укажите адрес доставки';
     if (!preg_match('/\p{L}/u', $s) || !preg_match('/\d/', $s)) return 'Укажите улицу и номер дома';
     return null;
+}
+function page_slugs(): array {
+    return ['privacy', 'delivery', 'warranty', 'care'];
+}
+
+// ── Пароль администратора, сессии, папка картинок ──
+
+function admin_row(): ?array {
+    $pdo = db_or_null();
+    if (!$pdo) return null;
+    try {
+        $r = $pdo->query('SELECT pass_hash, epoch FROM admin_auth WHERE id = 1')->fetch();
+        return $r ?: null;
+    } catch (Throwable $e) {
+        return null; // таблицы admin_auth ещё нет
+    }
+}
+
+// «Эпоха» входа: когда она растёт, все старые сессии перестают действовать
+function admin_epoch(): int {
+    $r = admin_row();
+    return $r ? (int)$r['epoch'] : 0;
+}
+
+function admin_hash(): string {
+    $r = admin_row();
+    if ($r && (string)$r['pass_hash'] !== '') return (string)$r['pass_hash'];
+    return (string)(cfg()['admin']['hash'] ?? '');
+}
+
+function admin_session_valid(): bool {
+    return !empty($_SESSION['admin']) && (int)($_SESSION['epoch'] ?? 0) === admin_epoch();
+}
+
+function uploads_dir(): string {
+    return dirname(__DIR__) . '/uploads';
+}
+
+// Папка с картинками: пустой index.html (чтобы не показывался список файлов)
+// и запрет выполнения скриптов
+function uploads_guard(string $dir): void {
+    if (!is_dir($dir)) return;
+
+    if (!is_file($dir . '/index.html')) @file_put_contents($dir . '/index.html', '');
+
+    if (!is_file($dir . '/.htaccess')) {
+        $ht = <<<'HT'
+        # Здесь лежат только картинки: скрипты не выполняем
+        <FilesMatch "\.(php[0-9]?|phtml|phar|pl|py|cgi)$">
+        <IfModule mod_authz_core.c>
+            Require all denied
+        </IfModule>
+        <IfModule !mod_authz_core.c>
+            Order allow,deny
+            Deny from all
+        </IfModule>
+        </FilesMatch>
+
+        HT;
+                @file_put_contents($dir . '/.htaccess', $ht);
+            }
+}
+
+// ── Защита от спама ──
+
+function antispam_limits(): array {
+    $d = [
+        'order_ip_hour' => 6,         // заказов с одного адреса за час
+        'order_ip_day' => 20,         // заказов с одного адреса за сутки
+        'order_phone_hour' => 4,      // заказов на один номер за час
+        'burst_ip_10min' => 40,       // любых обращений к форме заказа или брони за 10 минут
+        'min_fill_seconds' => 3,      // быстрее форму заполнить нельзя
+        'dup_minutes' => 10,          // одинаковый заказ раньше этого срока отклоняется (0 = выключено)
+        'reserve_ip_hour' => 5,       // броней с одного адреса за час
+        'reserve_phone_active' => 2,  // активных броней на один номер
+        'reserve_repeat_hours' => 3,  // повторная бронь того же товара тем же номером (0 = выключено)
+    ];
+    $o = cfg()['antispam'] ?? [];
+    foreach ($d as $k => $v) {
+        if (isset($o[$k]) && is_int($o[$k]) && $o[$k] >= 0) $d[$k] = $o[$k];
+    }
+    return $d;
+}
+
+function rate_add(PDO $pdo, string $bucket, string $key): void {
+    try {
+        $pdo->prepare('INSERT INTO rate_hits (bucket, k, created_at) VALUES (?, ?, NOW())')
+            ->execute([$bucket, substr($key, 0, 64)]);
+        if (random_int(1, 60) === 1) {
+            $pdo->exec('DELETE FROM rate_hits WHERE created_at < (NOW() - INTERVAL 8 DAY)');
+        }
+    } catch (Throwable $e) {
+        error_log('rate_add: ' . $e->getMessage());
+    }
+}
+
+function rate_count(PDO $pdo, string $bucket, string $key, int $seconds): int {
+    try {
+        $st = $pdo->prepare(
+            'SELECT COUNT(*) FROM rate_hits WHERE bucket = ? AND k = ? AND created_at > (NOW() - INTERVAL ' . (int)$seconds . ' SECOND)'
+        );
+        $st->execute([$bucket, substr($key, 0, 64)]);
+        return (int)$st->fetchColumn();
+    } catch (Throwable $e) {
+        error_log('rate_count: ' . $e->getMessage());
+        return 0; // если защита дала сбой, лучше пропустить покупателя
+    }
+}
+
+// Токен формы: время выдачи + случайность + подпись. Подделать его без секретов сервера нельзя
+function antispam_secret(): string {
+    $c = cfg();
+    return hash('sha256', json_encode($c['db'] ?? []) . '|' . (string)($c['telegram']['token'] ?? '') . '|form');
+}
+
+function form_token_make(): string {
+    $p = time() . '.' . bin2hex(random_bytes(6));
+    return $p . '.' . substr(hash_hmac('sha256', $p, antispam_secret()), 0, 32);
+}
+
+// null: всё в порядке. Иначе причина: missing | bad | fast | old | used
+function form_token_check($token, PDO $pdo): ?string {
+    if (!is_string($token) || $token === '') return 'missing';
+
+    $p = explode('.', $token);
+    if (count($p) !== 3 || !ctype_digit($p[0]) || !preg_match('/^[a-f0-9]{12}$/', $p[1])) return 'bad';
+
+    $sign = substr(hash_hmac('sha256', $p[0] . '.' . $p[1], antispam_secret()), 0, 32);
+    if (!hash_equals($sign, $p[2])) return 'bad';
+
+    $age = time() - (int)$p[0];
+    if ($age < antispam_limits()['min_fill_seconds']) return 'fast';
+    if ($age > 86400) return 'old';
+    if (rate_count($pdo, 'tok', $p[1], 8 * 86400) > 0) return 'used';
+    return null;
+}
+
+// Токен можно использовать один раз: «сжигаем» его после успешной отправки
+function form_token_burn(PDO $pdo, string $token): void {
+    $p = explode('.', $token);
+    if (isset($p[1]) && preg_match('/^[a-f0-9]{12}$/', $p[1])) rate_add($pdo, 'tok', $p[1]);
+}
+
+function form_token_error(string $reason): array {
+    $msg = [
+        'fast' => 'Слишком быстро. Подождите пару секунд и нажмите кнопку ещё раз.',
+        'old' => 'Форма устарела. Нажмите кнопку ещё раз.',
+        'used' => 'Форма уже отправлена. Если это другая заявка, нажмите кнопку ещё раз.',
+    ];
+    return [
+        'ok' => false,
+        'code' => 'form_token',
+        'error' => $msg[$reason] ?? 'Страница устарела. Обновите её (Ctrl+F5) и повторите.',
+    ];
 }

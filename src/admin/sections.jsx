@@ -1,4 +1,5 @@
 import { Plant, Planter, Bottle } from '../components/Art.jsx';
+import { rub } from '../lib/currency.js';
 
 export const makeBg = (a, b) => `radial-gradient(ellipse at 72% 40%, ${a} 0%, ${b} 72%)`;
 
@@ -15,13 +16,17 @@ export const GRADIENT_PRESETS = [
 ];
 
 export const HREF_OPTIONS = [
-  ['#plants', 'К растениям'],
-  ['#planters', 'К кашпо'],
-  ['#fertilizers', 'К уходу'],
+  ['/catalog', 'В каталог'],
+  ['/catalog?type=plant', 'Все растения'],
+  ['/catalog?type=planter', 'Все кашпо'],
+  ['/catalog?type=care', 'Все средства ухода'],
+  ['#plants', 'К подборке растений на главной'],
+  ['#planters', 'К блоку кашпо на главной'],
+  ['#fertilizers', 'К блоку ухода на главной'],
   ['/cart', 'В корзину'],
 ];
 
-const money = (n) => `${Number(n).toFixed(2).replace('.', ',')} ₽`;
+const money = rub;
 
 function BannerPreview({ f, compact = false }) {
   const style = f.image
@@ -133,10 +138,18 @@ export const SECTIONS = {
       { key: 'variant', label: 'Форма иллюстрации', type: 'shape', art: 'planter', artColor: 'color', hint: 'Используется, пока нет фото' },
       { key: 'tone', label: 'Цвет фона карточки', type: 'color', half: true },
       { key: 'color', label: 'Цвет кашпо', type: 'color', half: true },
+      { key: 'description', label: 'Описание', type: 'textarea', max: 2000, rows: 6, hint: 'Абзацы через пустую строку. Заголовок: «## Заголовок», список: «- пункт»' },
+      { key: 'specs', label: 'Характеристики', type: 'textarea', max: 2000, rows: 5, hint: 'По одной на строку: «Название: значение»' },
+      { key: 'gallery', label: 'Дополнительные фото', type: 'gallery' },
+      { key: 'reservable', label: 'Только по брони (эксклюзив)', type: 'bool' },
+      { key: 'stock', label: 'Остаток на складе, шт.', type: 'stock', half: true, hint: 'Пусто = без учёта. 0 = нет в наличии' },
       ...tail,
     ],
     rowTitle: (it) => it.name,
-    rowSub: (it) => [it.material, it.size].filter(Boolean).join(' · '),
+    rowSub: (it) =>
+      [it.material, it.size, it.reservable ? 'только по брони' : '', it.stock == null ? '' : it.stock === 0 ? 'нет в наличии' : `остаток ${it.stock}`]
+        .filter(Boolean)
+        .join(' · '),
     thumb: (it) => (
       <div className="adm-thumb" style={{ background: it.tone }}>
         {it.image ? <img src={it.image} alt="" /> : <Planter variant={it.variant} color={it.color} />}
@@ -174,18 +187,27 @@ export const SECTIONS = {
       { key: 'price', label: 'Цена, ₽', type: 'money', required: true, half: true },
       { key: 'tone', label: 'Цвет фона карточки', type: 'color', half: true },
       { key: 'color', label: 'Цвет флакона', type: 'color', half: true },
+      { key: 'image', label: 'Главное фото', type: 'image', hint: 'Необязательно. Показывается вместо иллюстрации флакона.' },
+      { key: 'description', label: 'Описание', type: 'textarea', max: 2000, rows: 6, hint: 'Абзацы через пустую строку. Заголовок: «## Заголовок», список: «- пункт»' },
+      { key: 'specs', label: 'Характеристики', type: 'textarea', max: 2000, rows: 5, hint: 'По одной на строку: «Название: значение»' },
+      { key: 'gallery', label: 'Дополнительные фото', type: 'gallery' },
+      { key: 'reservable', label: 'Только по брони (эксклюзив)', type: 'bool' },
+      { key: 'stock', label: 'Остаток на складе, шт.', type: 'stock', half: true, hint: 'Пусто = без учёта. 0 = нет в наличии' },
       ...tail,
     ],
     rowTitle: (it) => it.name,
-    rowSub: (it) => [it.note, it.volume].filter(Boolean).join(' · '),
+    rowSub: (it) =>
+      [it.note, it.volume, it.reservable ? 'только по брони' : '', it.stock == null ? '' : it.stock === 0 ? 'нет в наличии' : `остаток ${it.stock}`]
+        .filter(Boolean)
+        .join(' · '),
     thumb: (it) => (
       <div className="adm-thumb" style={{ background: it.tone }}>
-        <Bottle color={it.color} />
+        {it.image ? <img src={it.image} alt="" /> : <Bottle color={it.color} />}
       </div>
     ),
     preview: (f) => (
       <div className="adm-preview" style={{ background: f.tone }}>
-        <Bottle color={f.color} />
+        {f.image ? <img src={f.image} alt="" /> : <Bottle color={f.color} />}
       </div>
     ),
   },

@@ -1003,3 +1003,136 @@ select.adm-input {
     order: 3;
   }
 }
+/* ───────── Этап 7 ───────── */
+.adm-note {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--sand);
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+.adm-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.adm-subtab {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.adm-subtab:hover {
+  border-color: var(--ink);
+}
+.adm-subtab.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.adm-textarea {
+  min-height: 420px;
+  margin: 4px 0 12px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.adm code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--sand);
+  font-size: 12px;
+}
+/* ───────── Этап 7, часть 2 ───────── */
+.adm-chks {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.adm-chk {
+  display: grid;
+  grid-template-columns: 130px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.adm-chk:first-child {
+  border-top: 0;
+}
+.adm-chk .adm-badge {
+  justify-self: start;
+}
+
+@media (max-width: 640px) {
+  .adm-chk {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+/* ───────── Этап 8: галерея ───────── */
+.adm-gal {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px;
+}
+.adm-gal__item {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--sage);
+}
+.adm-gal__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.adm-gal__tools {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+.adm-gal__tools button {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(34, 48, 42, 0.78);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1;
+}
+.adm-gal__tools button:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--ink);
+}
+.adm-gal__tools button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.adm-gal__add {
+  aspect-ratio: 1;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--muted);
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+.adm-gal__add:hover:not(:disabled) { 
+  border-color: var(--ink);
+  color: var(--ink);
+}
+/* ───────── Этап 9: брони ───────── */
+.adm-tag { margin-left: 8px; padding: 2px 9px; font-size: 11px; }

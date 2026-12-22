@@ -1,23 +1,64 @@
 import { useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { gsap, useGSAP } from '../lib/gsap.js';
 import { titleReveal, scrollFades } from '../lib/animations.js';
 import { useCatalog } from '../context/CatalogContext.jsx';
+import { useReservedKey } from '../context/ReserveContext.jsx';
 import useAddToCart from '../hooks/useAddToCart.js';
-import useFocusTarget from '../hooks/useFocusTarget.js';
-import { pulse } from '../lib/focus.js';
 import { Bottle } from './Art.jsx';
 import Title from './Title.jsx';
+import FavButton from './FavButton.jsx';
+import ReserveButton, { ReserveRibbon } from './ReserveButton.jsx';
+import { StockRibbon, StockNote, isSoldOut } from './StockBadge.jsx';
 import { ArrowIcon, PlusIcon } from './Icons.jsx';
+
+function FertCard({ f, onAdd }) {
+  const key = `care-${f.id}`;
+  const to = `/fertilizer/${f.id}`;
+  const reserved = useReservedKey(key, f.reservable);
+  const out = isSoldOut(f.stock);
+
+  return (
+    <article className={`fcard ${reserved ? 'is-reserved' : ''} ${out ? 'is-soldout' : ''}`}>
+      <FavButton k={key} name={f.name} />
+      <Link to={to} className="fcard__media" style={{ background: f.tone }} tabIndex={-1} aria-hidden="true">
+        {f.image ? <img src={f.image} alt={f.name} /> : <Bottle color={f.color} />}
+        <ReserveRibbon k={key} on={f.reservable} />
+        <StockRibbon stock={f.stock} hide={reserved} />
+      </Link>
+
+      <div className="fcard__body">
+        <span className="chip">{f.volume}</span>
+        <h3><Link to={to}>{f.name}</Link></h3>
+        <p>{f.note}</p>
+        <StockNote stock={f.stock} />
+
+        <div className="fcard__foot">
+          <strong className="fcard__price">
+            <span data-count={f.price}>{Number(f.price).toLocaleString('ru-RU')}</span> ₽
+          </strong>
+          {f.reservable ? (
+            <ReserveButton kind="care" item={f} />
+          ) : (
+            <button
+              className="round-add"
+              disabled={out}
+              onClick={(e) => onAdd('care', f, e)}
+              aria-label={out ? `Нет в наличии: ${f.name}` : `Добавить в корзину: ${f.name}`}
+            >
+              <PlusIcon />
+            </button>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export default function FertilizersSection() {
   const { fertilizers } = useCatalog();
   const root = useRef(null);
   const addToCart = useAddToCart();
-
-  // Переход из поиска: подсвечиваем средство
-  useFocusTarget('care', (t) => {
-    pulse(root.current?.querySelector(`[data-fid="${t.id}"]`));
-  });
 
   useGSAP(
     () => {
@@ -51,7 +92,7 @@ export default function FertilizersSection() {
           ease: 'power2.out',
           snap: { v: 1 },
           onUpdate: () => {
-            el.textContent = String(o.v);
+            el.textContent = o.v.toLocaleString('ru-RU');
           },
           scrollTrigger: trigger,
         });
@@ -59,7 +100,7 @@ export default function FertilizersSection() {
     },
     { scope: root }
   );
-   
+
   return (
     <section className="section section--dark" id="fertilizers" ref={root}>
       <div className="container fert">
@@ -70,43 +111,15 @@ export default function FertilizersSection() {
             Профессиональные составы без резкого запаха. Безопасны для
             домашних животных и просты в дозировке.
           </p>
-          <a href="#" className="btn btn--light js-fade" data-magnetic>
+          <Link to="/catalog?type=care" className="btn btn--light js-fade" data-magnetic>
             Все средства <ArrowIcon />
-          </a>
+          </Link>
         </div>
 
         <div className="fert__grid">
-          {fertilizers.map((f) => {
-                const chip = f.volume ? <span className="chip">{f.volume}</span> : null;
-                const title = f.name ? f.name : 'Нет заголовка';
-                const notes = f.note ? f.name : 'Нет описания'; 
-                return (
-                  <article className="fcard" key={f.id} data-fid={f.id}>
-                    <div className="fcard__media" style={{ background: f.tone }}>
-                      <Bottle color={f.color} />
-                    </div>
-
-                    <div className="fcard__body">
-                      {chip}
-                      <h3>{title}</h3>
-                      <p>{notes}</p>
-
-                      <div className="fcard__foot">
-                        <strong className="fcard__price">
-                          <span data-count={f.price}>{f.price}</span> ₽
-                        </strong>
-                        <button
-                          className="round-add"
-                          onClick={(e) => addToCart('care', f, e)}
-                          aria-label={`Добавить в корзину: ${f.name}`}
-                        >
-                          <PlusIcon />
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
+          {fertilizers.map((f) => (
+            <FertCard key={f.id} f={f} onAdd={addToCart} />
+          ))}
         </div>
       </div>
     </section>

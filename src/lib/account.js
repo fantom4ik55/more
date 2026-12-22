@@ -1,0 +1,71 @@
+const API = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
+
+let csrf = '';
+export const setUserCsrf = (t) => {
+  csrf = t || '';
+};
+
+export class AccountError extends Error {
+  constructor(message, status = 0, fields = {}) {
+    super(message);
+    this.status = status;
+    this.fields = fields;
+  }
+}
+
+async function req(path, { method = 'GET', body } = {}) {
+  const headers = { Accept: 'application/json' };
+  if (csrf) headers['X-CSRF-Token'] = csrf;
+
+  let payload;
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    payload = JSON.stringify(body);
+  }
+
+  let res;
+  try {
+    res = await fetch(`${API}${path}`, {
+      method,
+      headers,
+      body: payload,
+      credentials: 'same-origin',
+      signal: AbortSignal.timeout(20000),
+    });
+  } catch {
+    throw new AccountError('Нет соединения с сервером', 0);
+  }
+
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    /* ответ не JSON */
+  }
+
+  if (!res.ok || !data?.ok) {
+    throw new AccountError(data?.error || `Ошибка сервера (${res.status})`, res.status, data?.fields || {});
+  }
+  return data;
+}
+
+const post = (path, body = {}) => req(path, { method: 'POST', body });
+
+export const accountApi = {
+  me: () => req('/account/me.php'),
+  loginStart: () => post('/account/login-start.php'),
+  loginCheck: (id, token) => post('/account/login-check.php', { id, token }),
+  logout: () => post('/account/logout.php'),
+
+  saveProfile: (values) => post('/account/profile.php?action=save', values),
+  deleteAccount: () => post('/account/profile.php?action=delete'),
+  orders: () => req('/account/orders.php'),
+
+  favorites: () => req('/account/favorites.php'),
+  favToggle: (key) => post('/account/favorites.php?action=toggle', { key }),
+  favMerge: (keys) => post('/account/favorites.php?action=merge', { keys }),
+
+  comments: (kind, id) => req(`/comments.php?kind=${encodeURIComponent(kind)}&id=${encodeURIComponent(id)}`),
+  commentAdd: (payload) => post('/account/comment.php?action=add', payload),
+  commentDelete: (id) => post(`/account/comment.php?action=delete&id=${id}`),
+};

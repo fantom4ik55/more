@@ -3,16 +3,17 @@ import { api, ApiError } from './api.js';
 import { Plant, Planter } from '../components/Art.jsx';
 import ImageField from './ImageField.jsx';
 import { GRADIENT_PRESETS, makeBg, parseBg } from './sections.jsx';
-import { cleanMoney, cleanInt, cleanHex } from './inputs.js';
-
+import { cleanMoney, cleanInt, cleanHex, cleanDigits } from './inputs.js';
+import GalleryField from './GalleryField.jsx';
 const isHex = (v) => /^#[0-9a-f]{6}$/i.test(v);
 
 function initialForm(cfg, item) {
   const f = {};
   cfg.fields.forEach((d) => {
     let v = item ? item[d.key] : cfg.defaults[d.key];
-    if (d.type === 'money' || d.type === 'int') v = v == null || v === '' ? '' : String(v);
+    if (d.type === 'money' || d.type === 'int' || d.type === 'stock') v = v == null || v === '' ? '' : String(v);
     else if (d.type === 'bool') v = Boolean(v);
+    else if (d.type === 'gallery') v = Array.isArray(v) ? v : [];
     else if (v == null) v = '';
     f[d.key] = v;
   });
@@ -71,6 +72,8 @@ export default function SectionForm({ cfg, type, item, onClose, onSaved, onExpir
       const v = f[d.key];
       if (d.type === 'int') {
         if (v !== '') payload[d.key] = Number(v);
+      } else if (d.type === 'stock') {
+        payload[d.key] = v === '' ? null : Number(v);
       } else {
         payload[d.key] = v;
       }
@@ -245,7 +248,16 @@ export default function SectionForm({ cfg, type, item, onClose, onSaved, onExpir
           </div>
         );
       }
-
+      case 'stock':
+        return (
+          <div className="adm-field">
+            <label>{d.label}</label>
+            <input className="adm-input" inputMode="numeric" value={f[d.key]} onChange={setWith(d.key, cleanDigits)} placeholder="Без учёта" />
+            {hint}{error}
+          </div>
+        );
+      case 'gallery':
+        return <GalleryField label={d.label} value={f[d.key]} onChange={setVal(d.key)} />;
       default:
         return null;
     }

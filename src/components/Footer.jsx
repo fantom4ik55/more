@@ -1,7 +1,9 @@
 import { useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { gsap, useGSAP } from '../lib/gsap.js';
 import { titleReveal } from '../lib/animations.js';
 import { useCatalog } from '../context/CatalogContext.jsx';
+import { BRAND } from '../lib/brand.js';
 import HashLink from './HashLink.jsx';
 import Title from './Title.jsx';
 import { ArrowIcon } from './Icons.jsx';
@@ -67,15 +69,17 @@ export default function Footer() {
         <div className="footer__grid">
           <div>
             <h4>Каталог</h4>
-            <HashLink to="#plants">Растения</HashLink>
-            <HashLink to="#planters">Кашпо</HashLink>
-            <HashLink to="#fertilizers">Удобрения</HashLink>
+            <Link to="/catalog">Вся коллекция</Link>
+            <Link to="/catalog?type=plant">Растения</Link>
+            <Link to="/catalog?type=planter">Кашпо</Link>
+            <Link to="/catalog?type=care">Удобрения</Link>
           </div>
           <div>
             <h4>Покупателям</h4>
-            <a href="#">Доставка и оплата</a>
-            <a href="#">Гарантия</a>
-            <a href="#">Уход за растениями</a>
+            <Link to="/delivery">Доставка и оплата</Link>
+            <Link to="/warranty">Гарантия</Link>
+            <Link to="/care">Уход за растениями</Link>
+            <Link to="/account">Личный кабинет</Link>
           </div>
           <div>
             <h4>Контакты</h4>
@@ -87,7 +91,7 @@ export default function Footer() {
         </div>
 
         <div className="footer__brand" aria-hidden="true">
-          {'Greenery'.split('').map((c, i) => (
+          {BRAND.split('').map((c, i) => (
             <span className="footer__mask" key={i}>
               <span className="footer__letter">{c}</span>
             </span>
@@ -95,8 +99,8 @@ export default function Footer() {
         </div>
 
         <div className="footer__bottom">
-          <span>© 2026 Greenery</span>
-          <span>Все права защищены</span>
+          <span>© {new Date().getFullYear()} {BRAND}</span>
+          <Link to="/privacy">Политика конфиденциальности</Link>
         </div>
       </div>
     </footer>

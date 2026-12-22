@@ -20,6 +20,10 @@ import Money from '../components/Money.jsx';
 import Thumb from '../components/Thumb.jsx';
 import PhoneInput from '../components/PhoneInput.jsx';
 import { ArrowIcon, CheckIcon } from '../components/Icons.jsx';
+import { useAccount } from '../context/AccountContext.jsx';
+import { formatPhone } from '../lib/phone.js';
+import { fmtPrice } from '../lib/items.js';
+import useFormToken from '../lib/formToken.js';
 
 const CHECK = {
   name: (f) => validateName(f.name),
@@ -46,11 +50,12 @@ function Field({ id, label, error, hint, full, extra, children }) {
 export default function Checkout({ promo, onBack, onDone }) {
   const root = useRef(null);
   const { items, count, subtotal } = useCart();
-
+  const { user } = useAccount();
+  const ftoken = useFormToken();
   const [form, setForm] = useState({
-    name: '',
-    phone: '',
-    email: '',
+    name: user?.name || '',
+    phone: user?.phone ? formatPhone(user.phone) : '',
+    email: user?.email || '',
     delivery: 'courier',
     address: '',
     comment: '',
@@ -139,7 +144,9 @@ export default function Checkout({ promo, onBack, onDone }) {
 
     setSending(true);
     try {
+      const token = await ftoken.get();
       const data = await sendOrder({
+        token,
         name: f.name,
         phone: f.phone,
         email: f.email,
@@ -153,6 +160,7 @@ export default function Checkout({ promo, onBack, onDone }) {
       });
       onDone({ number: data.number, total: data.total, count: data.count });
     } catch (err) {
+      if (err.code === 'form_token') ftoken.renew();
       if (err.fields) setErrors(err.fields);
       setServerError(err.message);
       setSending(false);
@@ -330,7 +338,10 @@ export default function Checkout({ promo, onBack, onDone }) {
                   }}
                   aria-invalid={!!errors.consent}
                 />
-                <span>Я согласен на обработку персональных данных для выполнения заказа</span>
+                <span>
+                  Я согласен на обработку персональных данных для выполнения заказа и ознакомился с{' '}
+                  <a href="/privacy" target="_blank" rel="noopener noreferrer">политикой конфиденциальности</a>
+                </span>
               </label>
               {errors.consent && <span className="field__error">{errors.consent}</span>}
             </div>
@@ -347,9 +358,9 @@ export default function Checkout({ promo, onBack, onDone }) {
                   </div>
                   <div>
                     <h4>{it.name}</h4>
-                    <p>{it.qty} × {it.price} ₽</p>
+                    <p>{it.qty} × {fmtPrice(it.price)}</p>
                   </div>
-                  <strong>{it.qty * it.price} ₽</strong>
+                  <strong>{fmtPrice(it.qty * it.price)}</strong>
                 </li>
               ))}
             </ul>

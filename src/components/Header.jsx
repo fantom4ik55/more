@@ -1,21 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap.js';
 import { getLenis, scrollToTop } from '../lib/scroll.js';
+import { NAV_LINKS, isActiveLink } from '../lib/nav.js';
 import { useCart } from '../context/CartContext.jsx';
+import { useFav } from '../context/FavContext.jsx';
 import HashLink from './HashLink.jsx';
-import { SearchIcon, BagIcon } from './Icons.jsx';
-
-const links = [
-  { to: '#plants', label: 'Растения' },
-  { to: '#planters', label: 'Кашпо' },
-  { to: '#fertilizers', label: 'Уход' },
-  { to: '#footer', label: 'Контакты' },
-];
+import MobileMenu from './MobileMenu.jsx';
+import { SearchIcon, BagIcon, HeartIcon, UserIcon } from './Icons.jsx';
 
 export default function Header({ ready, onSearch }) {
   const { count } = useCart();
-  const { pathname } = useLocation();
+  const fav = useFav();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
 
   const root = useRef(null);
@@ -23,6 +20,7 @@ export default function Header({ ready, onSearch }) {
   const hidden = useRef(false);
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
 
   // Появление после прелоадера + скрытие/показ при скролле
   useGSAP(
@@ -73,13 +71,38 @@ export default function Header({ ready, onSearch }) {
     }
   }, [count]);
 
-  // Мобильное меню блокирует скролл
+  // Пока меню открыто, страница не прокручивается, а шапка всегда видна
   useEffect(() => {
-    if (!open) return;
+    if (!open) return undefined;
+
     const lenis = getLenis();
     lenis?.stop();
-    return () => lenis?.start();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    if (hidden.current) {
+      hidden.current = false;
+      gsap.to(root.current, { yPercent: 0, duration: 0.3, overwrite: 'auto' });
+    }
+
+    return () => {
+      document.body.style.overflow = prev;
+      lenis?.start();
+    };
   }, [open]);
+
+  // Меню закрывается при любом переходе по сайту
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname, search]);
+
+  // …и когда окно становится широким (там меню в шапке)
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1101px)');
+    const on = () => mq.matches && setOpen(false);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
 
   const onLogo = (e) => {
     e.preventDefault();
@@ -93,30 +116,47 @@ export default function Header({ ready, onSearch }) {
   return (
     <header ref={root} className={`header ${isSolid ? 'header--solid' : ''}`}>
       <div className="container header__inner">
-        <nav className="header__nav">
-          {links.map((l) => (
-            <HashLink key={l.to} to={l.to}>{l.label}</HashLink>
-          ))}
+        <nav className="header__nav" aria-label="Основное меню">
+          {NAV_LINKS.map((l) =>
+            l.page ? (
+              <Link
+                key={l.to}
+                to={l.to}
+                className={isActiveLink(l, pathname, search) ? 'is-active' : ''}
+                aria-current={isActiveLink(l, pathname, search) ? 'page' : undefined}
+              >
+                {l.label}
+              </Link>
+            ) : (
+              <HashLink key={l.to} to={l.to}>{l.label}</HashLink>
+            )
+          )}
         </nav>
 
         <a href="/" className="logo" onClick={onLogo}>Greenery</a>
 
         <div className="header__actions">
           <button className="icon-btn" aria-label="Поиск" data-magnetic onClick={onSearch}><SearchIcon /></button>
-          <Link
-            to="/cart"
-            className="icon-btn cart"
-            aria-label="Корзина"
-            data-cart
-            data-magnetic
-            onClick={() => setOpen(false)}
-          >
+
+          <Link to="/account?tab=favorites" className="icon-btn icon-btn--sm-hide" aria-label="Избранное" data-magnetic>
+            <HeartIcon />
+            {fav?.count > 0 && <span className="cart__count">{fav.count}</span>}
+          </Link>
+
+          <Link to="/account" className="icon-btn icon-btn--sm-hide" aria-label="Личный кабинет" data-magnetic>
+            <UserIcon />
+          </Link>
+
+          <Link to="/cart" className="icon-btn cart" aria-label="Корзина" data-cart data-magnetic>
             <BagIcon />
             {count > 0 && <span className="cart__count" ref={badge}>{count}</span>}
           </Link>
+
           <button
             className={`burger ${open ? 'burger--open' : ''}`}
-            aria-label="Меню"
+            aria-label={open ? 'Закрыть меню' : 'Открыть меню'}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
             onClick={() => setOpen((o) => !o)}
           >
             <span /><span />
@@ -124,11 +164,7 @@ export default function Header({ ready, onSearch }) {
         </div>
       </div>
 
-      <div className={`mobile-menu ${open ? 'mobile-menu--open' : ''}`}>
-        {links.map((l) => (
-          <HashLink key={l.to} to={l.to} onClick={() => setOpen(false)}>{l.label}</HashLink>
-        ))}
-      </div>
+      <MobileMenu open={open} onClose={close} links={NAV_LINKS} />
     </header>
   );
 }

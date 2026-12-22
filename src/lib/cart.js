@@ -1,9 +1,10 @@
 import { gsap } from './gsap.js';
+import { rub } from './currency.js';
 
 const KIND = { plant: 'Растение', planter: 'Кашпо', care: 'Уход' };
 export const kindLabel = (k) => KIND[k] || '';
 
-export const fmtMoney = (v) => `${v.toFixed(2).replace('.', ',')}\u00A0₽`;
+export const fmtMoney = rub;
 
 export const plural = (n, [a, b, c]) => {
   const m10 = n % 10;
@@ -21,6 +22,7 @@ export function toCartItem(kind, p) {
     name: p.name,
     price: p.price,
     image: p.image || '',
+    stock: typeof p.stock === 'number' ? p.stock : null,
   };
 
   if (kind === 'plant') {

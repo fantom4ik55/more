@@ -8,6 +8,7 @@ import useFocusTarget from '../hooks/useFocusTarget.js';
 import { pulse } from '../lib/focus.js';
 import ProductCard from './ProductCard.jsx';
 import Title from './Title.jsx';
+import { Link } from 'react-router-dom';
 import { ArrowIcon } from './Icons.jsx';
 
 export default function ProductCarousel() {
@@ -91,6 +92,11 @@ export default function ProductCarousel() {
             </SwiperSlide>
           ))}
         </Swiper>
+          <div className="carousel__more">
+          <Link to="/catalog" className="btn" data-magnetic>
+            Вся коллекция <ArrowIcon />
+          </Link>
+        </div>
       </div>
     </section>
   );

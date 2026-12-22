@@ -6,7 +6,7 @@ $action = $_GET['action'] ?? 'me';
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($action === 'me' && $method === 'GET') {
-    $isAdmin = !empty($_SESSION['admin']);
+    $isAdmin = admin_session_valid();
     json_out(200, ['ok' => true, 'admin' => $isAdmin, 'csrf' => $isAdmin ? (string)($_SESSION['csrf'] ?? '') : '']);
 }
 
@@ -21,7 +21,8 @@ if ($action === 'logout' && $method === 'POST') {
 
 if ($action === 'login' && $method === 'POST') {
     $admin = cfg()['admin'] ?? null;
-    if (!$admin || empty($admin['login']) || empty($admin['hash'])) {
+    $hash = admin_hash();
+    if (!$admin || empty($admin['login']) || $hash === '') {
         json_out(500, ['ok' => false, 'error' => 'Вход в админку не настроен на сервере']);
     }
 
@@ -41,12 +42,13 @@ if ($action === 'login' && $method === 'POST') {
     $pass = (string)($in['password'] ?? '');
 
     $okLogin = hash_equals((string)$admin['login'], $login);
-    $okPass = password_verify($pass, (string)$admin['hash']);
+    $okPass = password_verify($pass, $hash);
 
     if ($okLogin && $okPass) {
         $pdo->prepare('DELETE FROM login_attempts WHERE ip = ?')->execute([$ip]);
         session_regenerate_id(true);
         $_SESSION['admin'] = true;
+        $_SESSION['epoch'] = admin_epoch();
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
         json_out(200, ['ok' => true, 'csrf' => $_SESSION['csrf']]);
     }

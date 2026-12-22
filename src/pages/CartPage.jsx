@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { gsap, useGSAP } from '../lib/gsap.js';
 import { scrollToTop } from '../lib/scroll.js';
 import { useCart } from '../context/CartContext.jsx';
 import { fmtMoney, kindLabel, plural } from '../lib/cart.js';
 import { FREE_FROM, PROMOS, calcTotals } from '../lib/pricing.js';
 import { cleanPromo } from '../lib/validate.js';
-import HashLink from '../components/HashLink.jsx';
 import Title from '../components/Title.jsx';
 import Money from '../components/Money.jsx';
 import Thumb from '../components/Thumb.jsx';
@@ -57,9 +57,9 @@ function EmptyCart() {
         <p className="js-in">
           Добавьте растения, кашпо или удобрения. Всё выбранное появится здесь.
         </p>
-        <HashLink to="#plants" className="btn js-in" data-magnetic>
-          Перейти к растениям <ArrowIcon />
-        </HashLink>
+        <Link to="/catalog" className="btn js-in" data-magnetic>
+          Перейти в каталог <ArrowIcon />
+        </Link>
       </div>
     </section>
   );
@@ -101,13 +101,22 @@ function OrderDone({ order }) {
           <div><span>К оплате</span><strong>{fmtMoney(order.total)}</strong></div>
           <div><span>Оплата</span><strong>При получении</strong></div>
         </div>
-        <HashLink to="#plants" className="btn js-in" data-magnetic>
+        <Link to="/catalog" className="btn js-in" data-magnetic>
           Продолжить покупки <ArrowIcon />
-        </HashLink>
+        </Link>
       </div>
     </section>
   );
 }
+
+// Состояние позиции: недоступна, нет в наличии или набран весь остаток
+const stateOf = (it) => {
+  const gone = Boolean(it.gone);
+  const known = typeof it.stock === 'number';
+  const out = !gone && known && it.stock < 1;
+  const atMax = !gone && !out && known && it.qty >= it.stock;
+  return { gone, out, atMax };
+};
 
 /* ───────── Корзина с товарами ───────── */
 function CartContent({ promo, setPromo, onCheckout }) {
@@ -119,6 +128,10 @@ function CartContent({ promo, setPromo, onCheckout }) {
   const [promoError, setPromoError] = useState(false);
 
   const t = calcTotals(subtotal, promo?.code, 'courier');
+  const blocked = items.filter((it) => {
+    const s = stateOf(it);
+    return s.gone || s.out;
+  });
 
   // Появление страницы
   useGSAP(
@@ -187,38 +200,46 @@ function CartContent({ promo, setPromo, onCheckout }) {
 
         <div className="cart__layout">
           <div className="cart__list">
-            {items.map((it) => (
-              <article className="citem" key={it.key}>
-                <div className="citem__thumb" style={{ background: it.tone }}>
-                  <Thumb item={it} />
-                </div>
+            {items.map((it) => {
+              const s = stateOf(it);
+              const dead = s.gone || s.out;
 
-                <div className="citem__info">
-                  <span className="eyebrow eyebrow--muted">{kindLabel(it.kind)}</span>
-                  <h3>{it.name}</h3>
-                  <p>{it.sub}</p>
-                </div>
+              return (
+                <article className="citem" key={it.key}>
+                  <div className="citem__thumb" style={{ background: it.tone, opacity: dead ? 0.5 : 1 }}>
+                    <Thumb item={it} />
+                  </div>
 
-                <div className="qty">
-                  <button onClick={() => dec(it.key)} disabled={it.qty <= 1} aria-label="Меньше">
-                    <MinusIcon />
+                  <div className="citem__info">
+                    <span className="eyebrow eyebrow--muted">{kindLabel(it.kind)}</span>
+                    <h3>{it.name}</h3>
+                    <p>{it.sub}</p>
+                    {s.gone && <p className="citem__warn">Больше недоступен для заказа. Удалите его из корзины.</p>}
+                    {s.out && <p className="citem__warn">Нет в наличии. Удалите его из корзины.</p>}
+                    {s.atMax && <p className="citem__warn">Это весь остаток: {it.stock} шт.</p>}
+                  </div>
+
+                  <div className="qty">
+                    <button onClick={() => dec(it.key)} disabled={it.qty <= 1 || dead} aria-label="Меньше">
+                      <MinusIcon />
+                    </button>
+                    <span>{it.qty}</span>
+                    <button onClick={() => inc(it.key)} disabled={s.atMax || dead} aria-label="Больше">
+                      <PlusIcon />
+                    </button>
+                  </div>
+
+                  <div className="citem__price">
+                    <strong>{fmtMoney(it.price * it.qty)}</strong>
+                    {it.qty > 1 && <span>{fmtMoney(it.price)} за шт.</span>}
+                  </div>
+
+                  <button className="citem__remove" onClick={(e) => onRemove(it.key, e)} aria-label="Удалить">
+                    <CloseIcon />
                   </button>
-                  <span>{it.qty}</span>
-                  <button onClick={() => inc(it.key)} aria-label="Больше">
-                    <PlusIcon />
-                  </button>
-                </div>
-
-                <div className="citem__price">
-                  <strong>{it.price * it.qty}  ₽</strong>
-                  {it.qty > 1 && <span>{it.price}  ₽ за шт.</span>}
-                </div>
-
-                <button className="citem__remove" onClick={(e) => onRemove(it.key, e)} aria-label="Удалить">
-                  <CloseIcon />
-                </button>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
 
           <aside className="summary">
@@ -284,7 +305,13 @@ function CartContent({ promo, setPromo, onCheckout }) {
               {promoError ? 'Такого промокода нет' : promo ? 'Скидка применена' : 'Попробуйте GREEN10'}
             </p>
 
-            <button className="btn btn--accent btn--block" data-magnetic onClick={onCheckout}>
+            {blocked.length > 0 && (
+              <div className="form-error" role="alert">
+                Чтобы продолжить, удалите из корзины товары, которых нет в наличии.
+              </div>
+            )}
+
+            <button className="btn btn--accent btn--block" data-magnetic onClick={onCheckout} disabled={blocked.length > 0}>
               Перейти к оформлению <ArrowIcon />
             </button>
             <p className="summary__note">Самовывоз из магазина бесплатный: выберите его на следующем шаге.</p>

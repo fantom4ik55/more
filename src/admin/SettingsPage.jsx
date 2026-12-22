@@ -4,6 +4,8 @@ import PhoneInput from '../components/PhoneInput.jsx';
 import { cleanEmail, validateEmail, validatePhone } from '../lib/validate.js';
 
 const FIELDS = [
+  { key: 'company', label: 'Название компании или ИП', hint: 'Показывается в политике конфиденциальности', max: 120 },
+  { key: 'reg_no', label: 'Регистрационный номер', hint: 'Если есть. Показывается в политике конфиденциальности', max: 60 },
   { key: 'phone', label: 'Телефон', hint: 'С кодом страны. Показывается в подвале сайта', max: 30 },
   { key: 'email', label: 'E-mail', hint: 'Адрес для связи с покупателями', max: 120, mode: 'email' },
   { key: 'address', label: 'Адрес магазина', max: 200 },

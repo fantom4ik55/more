@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /cart
+Disallow: /account
+Disallow: /catalog?*
+Disallow: /order.php
+
+Sitemap: https://море-цветов.shop/sitemap.xml
