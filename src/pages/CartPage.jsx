@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { gsap, useGSAP } from '../lib/gsap.js';
 import { scrollToTop } from '../lib/scroll.js';
 import { useCart } from '../context/CartContext.jsx';
@@ -12,6 +12,7 @@ import Thumb from '../components/Thumb.jsx';
 import { Plant } from '../components/Art.jsx';
 import { ArrowIcon, PlusIcon, MinusIcon, CloseIcon, CheckIcon } from '../components/Icons.jsx';
 import Checkout from './Checkout.jsx';
+import { useAccount } from '../context/AccountContext.jsx';
 
 /* ───────── Пустая корзина ───────── */
 function EmptyCart() {
@@ -123,7 +124,7 @@ function CartContent({ promo, setPromo, onCheckout }) {
   const root = useRef(null);
   const bar = useRef(null);
   const { items, count, subtotal, inc, dec, remove } = useCart();
-
+  const { status } = useAccount();
   const [code, setCode] = useState('');
   const [promoError, setPromoError] = useState(false);
 
@@ -311,10 +312,21 @@ function CartContent({ promo, setPromo, onCheckout }) {
               </div>
             )}
 
-            <button className="btn btn--accent btn--block" data-magnetic onClick={onCheckout} disabled={blocked.length > 0}>
-              Перейти к оформлению <ArrowIcon />
+                        <button
+              className="btn btn--accent btn--block"
+              data-magnetic
+              onClick={onCheckout}
+              disabled={blocked.length > 0 || status === 'loading'}
+            >
+              {status === 'user' ? 'Перейти к оформлению' : 'Войти и оформить заказ'} <ArrowIcon />
             </button>
-            <p className="summary__note">Самовывоз из магазина бесплатный: выберите его на следующем шаге.</p>
+            {status === 'user' ? (
+              <p className="summary__note">Самовывоз из магазина бесплатный: выберите его на следующем шаге.</p>
+            ) : (
+              <p className="summary__note">
+                Заказы оформляются в личном кабинете. Вход бесплатный, через Telegram, занимает полминуты. Корзина сохранится.
+              </p>
+            )}
           </aside>
         </div>
       </div>
@@ -323,32 +335,81 @@ function CartContent({ promo, setPromo, onCheckout }) {
 }
 
 /* ───────── Страница ───────── */
+const PROMO_KEY = 'greenery-promo-v1';
+
+// Промокод сохраняется на время сессии, чтобы пережить вход в кабинет
+const readPromo = () => {
+  try {
+    const c = String(sessionStorage.getItem(PROMO_KEY) || '').toUpperCase();
+    return PROMOS[c] ? { code: c, rate: PROMOS[c] } : null;
+  } catch {
+    return null;
+  }
+};
+const writePromo = (p) => {
+  try {
+    if (p) sessionStorage.setItem(PROMO_KEY, p.code);
+    else sessionStorage.removeItem(PROMO_KEY);
+  } catch {
+    /* хранилище недоступно */
+  }
+};
+
 export default function CartPage() {
   const { items, clear } = useCart();
-  const [step, setStep] = useState('cart'); // 'cart' | 'checkout'
-  const [promo, setPromo] = useState(null);
+  const { status } = useAccount();
+  const navigate = useNavigate();
+  const [sp, setSp] = useSearchParams();
+  const [step, setStep] = useState(sp.get('checkout') === '1' ? 'checkout' : 'cart'); // 'cart' | 'checkout'
+  const [promo, setPromoState] = useState(readPromo);
   const [order, setOrder] = useState(null);
+
+  const setPromo = (p) => {
+    setPromoState(p);
+    writePromo(p);
+  };
 
   // При смене шага возвращаемся наверх
   useEffect(() => {
     scrollToTop({ immediate: true });
   }, [step, order]);
 
+  // Оформление доступно только вошедшим: если сессия закончилась, возвращаем в корзину
+  useEffect(() => {
+    if (status === 'loading') return;
+    if (step === 'checkout' && status === 'guest') setStep('cart');
+    if (sp.has('checkout')) setSp({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, step]);
+
+  const goCheckout = () => {
+    if (status === 'user') setStep('checkout');
+    else navigate(`/account/login?next=${encodeURIComponent('/cart?checkout=1')}`);
+  };
+
   if (order) return <OrderDone order={order} />;
   if (items.length === 0) return <EmptyCart />;
 
   if (step === 'checkout') {
+    if (status !== 'user') {
+      return (
+        <section className="cartpage">
+          <div className="container"><p className="cat__count">Загрузка…</p></div>
+        </section>
+      );
+    }
     return (
       <Checkout
         promo={promo}
         onBack={() => setStep('cart')}
         onDone={(o) => {
           setOrder(o);
+          writePromo(null);
           clear();
         }}
       />
     );
   }
 
-  return <CartContent promo={promo} setPromo={setPromo} onCheckout={() => setStep('checkout')} />;
+  return <CartContent promo={promo} setPromo={setPromo} onCheckout={goCheckout} />;
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { gsap, useGSAP } from '../lib/gsap.js';
 import { accountApi } from '../lib/account.js';
 import { useAccount } from '../context/AccountContext.jsx';
@@ -123,7 +123,7 @@ export default function LoginPage() {
               </button>
 
               <p className="loginbox__note">
-                Нет Telegram? Заказывать можно и без аккаунта, просто добавьте товары <Link to="/catalog">в корзину</Link>.
+                Заказы оформляются только вошедшим покупателям. Telegram нужен для входа. Если его нет, свяжитесь с нами по телефону из подвала сайта.
               </p>
             </>
           )}

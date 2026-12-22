@@ -112,6 +112,15 @@ $mailFrom = $mail['from'] ?? ($old['email_from'] ?? '');
 $pdo = db_or_null();
 if (!$pdo) fail(503, 'Каталог временно недоступен. Попробуйте позже.');
 
+// ── Заказы принимаются только от вошедших покупателей ──
+$acct = current_user();
+if (!$acct) {
+    out(401, ['ok' => false, 'code' => 'auth_required', 'error' => 'Чтобы оформить заказ, войдите в личный кабинет.']);
+}
+if (!hash_equals((string)$acct['csrf'], (string)($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''))) {
+    out(403, ['ok' => false, 'code' => 'auth_required', 'error' => 'Сессия устарела. Войдите снова.']);
+}
+
 $ip = client_ip();
 $L = antispam_limits();
 
@@ -259,7 +268,7 @@ if ($L['dup_minutes'] > 0 && rate_count($pdo, 'order_dup', $sig, $L['dup_minutes
 }
 
 // ── Сохраняем заказ и списываем остатки одной транзакцией ──
-$acct = current_user();
+ 
 $saved = false;
 $stockTaken = false;
 try {

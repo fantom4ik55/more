@@ -1,6 +1,7 @@
 const API = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 
 let csrf = '';
+export const getUserCsrf = () => csrf;
 export const setUserCsrf = (t) => {
   csrf = t || '';
 };

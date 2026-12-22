@@ -1,11 +1,18 @@
+import { getUserCsrf } from './account.js';
+
 const ENDPOINT = import.meta.env.DEV ? '/api/order' : '/order.php';
 
 export async function sendOrder(payload) {
+  const headers = { 'Content-Type': 'application/json' };
+  const csrf = getUserCsrf();
+  if (csrf) headers['X-CSRF-Token'] = csrf;
+
   let res;
   try {
     res = await fetch(ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
+      credentials: 'same-origin',
       body: JSON.stringify(payload),
     });
   } catch {

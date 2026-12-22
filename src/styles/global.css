@@ -16,8 +16,8 @@
   --shadow-lg:
     0 2px 4px rgba(34, 48, 42, 0.05), 0 10px 10px rgba(34, 48, 42, 0.15);
   --container: 1320px;
-  --font-head: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
-  --font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --font-head: "Manrope Variable", "Manrope", system-ui, sans-serif;
+  --font-body: "Inter Variable", "Inter", system-ui, sans-serif;
   --ease: cubic-bezier(0.22, 0.7, 0.2, 1);
 }
 
@@ -2312,7 +2312,7 @@ html.has-cursor input {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin-top: auto; 
+  margin-top: auto;
 }
 @media (prefers-reduced-motion: reduce) {
   .gcard {
@@ -3936,4 +3936,11 @@ html.has-cursor input {
   .mmenu {
     display: none;
   }
+}
+/* ───────── Этап 13: заказ только для вошедших ───────── */
+.cform__note {
+  margin: -10px 0 22px;
+  max-width: 620px;
+  font-size: 14px;
+  color: var(--muted);
 }

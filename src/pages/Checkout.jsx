@@ -50,7 +50,7 @@ function Field({ id, label, error, hint, full, extra, children }) {
 export default function Checkout({ promo, onBack, onDone }) {
   const root = useRef(null);
   const { items, count, subtotal } = useCart();
-  const { user } = useAccount();
+   const { user, refresh } = useAccount();
   const ftoken = useFormToken();
   const [form, setForm] = useState({
     name: user?.name || '',
@@ -161,6 +161,7 @@ export default function Checkout({ promo, onBack, onDone }) {
       onDone({ number: data.number, total: data.total, count: data.count });
     } catch (err) {
       if (err.code === 'form_token') ftoken.renew();
+      if (err.code === 'auth_required') refresh();
       if (err.fields) setErrors(err.fields);
       setServerError(err.message);
       setSending(false);
@@ -202,6 +203,10 @@ export default function Checkout({ promo, onBack, onDone }) {
 
             <div className="cform__block">
               <h2><span>01</span> Контакты</h2>
+              <p className="cform__note">
+                Заказ оформляется на ваш аккаунт ({user?.phone ? formatPhone(user.phone) : 'вход выполнен'}).
+                Сообщения о статусе придут в Telegram. Если заказ получит другой человек, укажите его имя и телефон ниже.
+              </p>
               <div className="fields">
                 <Field id="name" label="Имя" error={errors.name}>
                   <input
