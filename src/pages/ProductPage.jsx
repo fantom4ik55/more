@@ -259,8 +259,7 @@ function ProductView({ item, all }) {
 
             <ul className="pinfo__perks">
               <li><b>Оплата при получении</b><span>Платите курьеру или в магазине после осмотра. <Link to="/delivery">Подробнее</Link></span></li>
-              <li><b>Курьер или самовывоз</b><span>Доставка бесплатная от определённой суммы заказа. <Link to="/delivery">Условия</Link></span></li>
-              <li><b>Гарантия</b><span>Если заказ пострадал в пути, заменим или вернём деньги. <Link to="/warranty">Подробнее</Link></span></li>
+              <li><b>Курьер или самовывоз</b><span>Доставка бесплатная от определённой суммы заказа. <Link to="/delivery">Условия</Link></span></li> 
             </ul>
 
             <div className="pinfo__share">
