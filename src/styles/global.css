@@ -1805,6 +1805,9 @@ html.has-cursor input {
   .done__meta {
     gap: 28px;
   }
+  .card__badge{
+    top: 12px;
+  }
 }
 /* Подписка в Telegram */
 .subscribe-cta {
