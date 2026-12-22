@@ -1325,6 +1325,8 @@ html.has-cursor input {
   font-size: clamp(44px, 7vw, 104px);
   letter-spacing: -0.05em;
   margin-top: 14px;
+  display: flex;
+  gap: 10px;
 }
 .page__title .is-em {
   color: var(--moss);
@@ -1805,7 +1807,7 @@ html.has-cursor input {
   .done__meta {
     gap: 28px;
   }
-  .card__badge{
+  .card__badge {
     top: 12px;
   }
 }
