@@ -19,7 +19,7 @@ export default function ProductCard({ item }) {
   const reserved = useReservedKey(key, item.reservable);
   const out = isSoldOut(item.stock);
   useTilt(media);
-
+  const chip = category ? <span className="chip">{category}</span> : null;
   return (
     <article
       className={`card ${reserved ? 'is-reserved' : ''} ${out ? 'is-soldout' : ''}`}
@@ -37,7 +37,7 @@ export default function ProductCard({ item }) {
       </Link>
 
       <div className="card__body">
-        <span className="chip">{category}</span>
+        {chip}
         <h3 className="card__title"><Link to={to}>{name}</Link></h3>
         <p className="card__latin">{latin}</p>
         <StockNote stock={item.stock} />
