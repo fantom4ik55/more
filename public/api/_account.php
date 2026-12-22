@@ -27,6 +27,7 @@ function user_public(array $u): array {
         'name' => (string)$u['name'],
         'email' => (string)$u['email'],
         'tg_username' => (string)$u['tg_username'],
+        'notify_orders' => !isset($u['notify_orders']) || (int)$u['notify_orders'] === 1,
         'created_at' => (string)$u['created_at'],
     ];
 }
@@ -45,7 +46,7 @@ function current_user(): ?array {
 
     try {
         $st = $pdo->prepare(
-            'SELECT u.id, u.phone, u.name, u.email, u.tg_username, u.created_at, s.id AS sid, s.csrf,
+            'SELECT u.*, s.id AS sid, s.csrf,
                     (s.last_seen < (NOW() - INTERVAL 1 HOUR)) AS stale
              FROM user_sessions s JOIN users u ON u.id = s.user_id
              WHERE s.token_hash = ? AND s.expires_at > NOW() AND u.is_blocked = 0'

@@ -1,10 +1,11 @@
 <?php
 // Приём заказов: цены и остатки берутся из базы, заказ сохраняется в базу,
-// уведомление уходит в Telegram, а если он недоступен, письмом на почту.
+// уведомление уходит владельцу в Telegram (резерв: письмо), покупателю: если он вошёл в кабинет.
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
 require_once __DIR__ . '/api/_account.php';
+require_once __DIR__ . '/api/_notify.php';
 
 function out($code, $data) {
     http_response_code($code);
@@ -97,11 +98,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $body = json_decode(file_get_contents('php://input'), true);
 if (!is_array($body)) fail(400, 'Некорректные данные');
 
-// Ловушка для ботов: человек это поле не заполняет
-if (!empty($body['website'])) {
-    out(200, ['ok' => true, 'number' => '000000', 'total' => 0, 'count' => 0]);
-}
-
 // Настройки уведомлений: сначала api/config.php, потом старый config.php рядом с index.html
 $tg = cfg()['telegram'] ?? [];
 $oldFile = __DIR__ . '/config.php';
@@ -115,6 +111,31 @@ $mailFrom = $mail['from'] ?? ($old['email_from'] ?? '');
 
 $pdo = db_or_null();
 if (!$pdo) fail(503, 'Каталог временно недоступен. Попробуйте позже.');
+
+$ip = client_ip();
+$L = antispam_limits();
+
+// ── Защита от спама ──
+// 1) Любые обращения (в том числе неудачные) считаем, чтобы форму нельзя было «заливать» запросами
+if (rate_count($pdo, 'hit_order', $ip, 600) >= $L['burst_ip_10min']) {
+    rate_add($pdo, 'blocked_limit', $ip);
+    fail(429, 'Слишком много запросов. Подождите несколько минут и попробуйте снова.');
+}
+rate_add($pdo, 'hit_order', $ip);
+
+// 2) Ловушка для ботов: человек это скрытое поле не заполняет
+if (!empty($body['website'])) {
+    rate_add($pdo, 'blocked_bot', $ip);
+    out(200, ['ok' => true, 'number' => '000000', 'total' => 0, 'count' => 0]);
+}
+
+// 3) Временный токен формы: выдаётся сайтом, подписан сервером, действует один раз
+$formToken = is_string($body['token'] ?? null) ? $body['token'] : '';
+$tokenErr = form_token_check($formToken, $pdo);
+if ($tokenErr !== null) {
+    rate_add($pdo, 'blocked_token', $ip);
+    out(422, form_token_error($tokenErr));
+}
 
 // Правила доставки и промокоды (из catalog.json, который создаётся при сборке)
 $settings = ['freeFrom' => 3000, 'delivery' => 300, 'promos' => ['GREEN10' => 0.1]];
@@ -220,7 +241,25 @@ $shipping = ($delivery === 'pickup' || $after >= $settings['freeFrom']) ? 0 : (f
 $total = round($after + $shipping, 2);
 $number = (string)random_int(100000, 999999);
 
+// ── Защита от спама: лимиты заказов и повторная отправка ──
+$phoneKey = substr(hash('sha256', $phone), 0, 32); // номер в журнале защиты хранится только в виде хэша
+$sigLines = $lines;
+sort($sigLines);
+$sig = substr(hash('sha256', $phone . '|' . json_encode($sigLines)), 0, 32);
+
+if (rate_count($pdo, 'order_ip', $ip, 3600) >= $L['order_ip_hour']
+    || rate_count($pdo, 'order_ip', $ip, 86400) >= $L['order_ip_day']
+    || rate_count($pdo, 'order_phone', $phoneKey, 3600) >= $L['order_phone_hour']) {
+    rate_add($pdo, 'blocked_limit', $ip);
+    fail(429, 'Слишком много заказов за короткое время. Попробуйте позже или позвоните нам.');
+}
+if ($L['dup_minutes'] > 0 && rate_count($pdo, 'order_dup', $sig, $L['dup_minutes'] * 60) > 0) {
+    rate_add($pdo, 'blocked_dup', $ip);
+    fail(409, 'Такой заказ уже принят, мы скоро свяжемся с вами. Если это другой заказ, попробуйте через несколько минут.');
+}
+
 // ── Сохраняем заказ и списываем остатки одной транзакцией ──
+$acct = current_user();
 $saved = false;
 $stockTaken = false;
 try {
@@ -237,7 +276,6 @@ try {
         $stockTaken = true;
     }
 
-    $acct = current_user();
     $pdo->prepare(
         'INSERT INTO orders (number, name, phone, email, delivery, address, comment, promo, subtotal, discount, delivery_price, total, items, user_id, stock_state)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
@@ -256,7 +294,14 @@ try {
     error_log('order save: ' . $e->getMessage());
 }
 
-// ── Текст уведомления ──
+if ($saved) {
+    rate_add($pdo, 'order_ip', $ip);
+    rate_add($pdo, 'order_phone', $phoneKey);
+    rate_add($pdo, 'order_dup', $sig);
+    form_token_burn($pdo, $formToken);
+}
+
+// ── Текст уведомления владельцу ──
 $text = [
     "🌿 <b>Новый заказ №{$number}</b>",
     '',
@@ -294,6 +339,11 @@ if (!$sent && $mailTo !== '') {
 // Заказ не потерян, если он сохранён в базе или ушёл уведомлением
 if (!$saved && !$sent) {
     fail(502, 'Не удалось передать заказ магазину. Попробуйте ещё раз или позвоните нам.');
+}
+
+// Покупателю, вошедшему в кабинет: «Заказ принят»
+if ($saved && $acct) {
+    notify_order_status($pdo, (int)$acct['id'], $number, 'new', $total, $delivery, 5);
 }
 
 out(200, ['ok' => true, 'number' => $number, 'total' => $total, 'count' => $count]);

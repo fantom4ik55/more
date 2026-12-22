@@ -26,13 +26,17 @@ try {
 
     $name = $str($in['name'] ?? '', 60);
     $email = mb_strtolower($str($in['email'] ?? '', 120));
+    $notify = array_key_exists('notify_orders', $in)
+        ? (filter_var($in['notify_orders'], FILTER_VALIDATE_BOOLEAN) ? 1 : 0)
+        : ((int)($u['notify_orders'] ?? 1) === 1 ? 1 : 0);
 
     $errs = [];
     if ($name !== '' && ($e = v_name($name))) $errs['name'] = $e;
     if ($e = v_email($email)) $errs['email'] = $e;
     if ($errs) json_out(422, ['ok' => false, 'error' => 'Проверьте поля формы', 'fields' => $errs]);
 
-    $pdo->prepare('UPDATE users SET name = ?, email = ? WHERE id = ?')->execute([$name, $email, (int)$u['id']]);
+    $pdo->prepare('UPDATE users SET name = ?, email = ?, notify_orders = ? WHERE id = ?')
+        ->execute([$name, $email, $notify, (int)$u['id']]);
 
     $st = $pdo->prepare('SELECT * FROM users WHERE id = ?');
     $st->execute([(int)$u['id']]);

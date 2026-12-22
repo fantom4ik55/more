@@ -23,6 +23,7 @@ import { ArrowIcon, CheckIcon } from '../components/Icons.jsx';
 import { useAccount } from '../context/AccountContext.jsx';
 import { formatPhone } from '../lib/phone.js';
 import { fmtPrice } from '../lib/items.js';
+import useFormToken from '../lib/formToken.js';
 
 const CHECK = {
   name: (f) => validateName(f.name),
@@ -50,6 +51,7 @@ export default function Checkout({ promo, onBack, onDone }) {
   const root = useRef(null);
   const { items, count, subtotal } = useCart();
   const { user } = useAccount();
+  const ftoken = useFormToken();
   const [form, setForm] = useState({
     name: user?.name || '',
     phone: user?.phone ? formatPhone(user.phone) : '',
@@ -142,7 +144,9 @@ export default function Checkout({ promo, onBack, onDone }) {
 
     setSending(true);
     try {
+      const token = await ftoken.get();
       const data = await sendOrder({
+        token,
         name: f.name,
         phone: f.phone,
         email: f.email,
@@ -156,6 +160,7 @@ export default function Checkout({ promo, onBack, onDone }) {
       });
       onDone({ number: data.number, total: data.total, count: data.count });
     } catch (err) {
+      if (err.code === 'form_token') ftoken.renew();
       if (err.fields) setErrors(err.fields);
       setServerError(err.message);
       setSending(false);

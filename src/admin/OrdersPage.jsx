@@ -12,12 +12,16 @@ const STATUS = {
 const TONE = { new: 'warn', confirmed: '', shipped: '', done: 'ok', cancelled: 'err' };
 const KIND = { plant: 'Растение', planter: 'Кашпо', care: 'Уход' };
 const money = rub;
-
+const NOTE = {
+  sent: 'Покупателю отправлено уведомление в Telegram.',
+  failed: 'Не удалось отправить уведомление покупателю (он мог заблокировать бота).',
+  none: 'Уведомление не отправлялось: заказ оформлен без входа в кабинет или покупатель отключил уведомления.',
+};
 export default function OrdersPage({ onExpire }) {
   const [items, setItems] = useState(null);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState(null);
-
+  const [notes, setNotes] = useState({});
   const fail = (e) => {
     if (e instanceof ApiError && e.status === 401) onExpire();
     else setError(e.message);
@@ -39,6 +43,7 @@ export default function OrdersPage({ onExpire }) {
     try {
       const res = await api.orderStatus(o.id, status);
       setItems((list) => list.map((x) => (x.id === o.id ? res.item : x)));
+      setNotes((n) => ({ ...n, [o.id]: NOTE[res.notify] || '' }));
     } catch (e) {
       fail(e);
     } finally {
@@ -111,6 +116,7 @@ export default function OrdersPage({ onExpire }) {
                 >
                   {Object.entries(STATUS).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
                 </select>
+                {notes[o.id] && <span className="adm-hint">{notes[o.id]}</span>}
               </div>
             </div>
           </details>

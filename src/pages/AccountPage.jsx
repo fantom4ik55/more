@@ -139,6 +139,7 @@ function ProfileTab() {
   const { user, update, signOut } = useAccount();
   const [name, setName] = useState(user.name || '');
   const [email, setEmail] = useState(user.email || '');
+  const [notify, setNotify] = useState(user.notify_orders !== false);
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
@@ -159,7 +160,7 @@ function ProfileTab() {
 
     setBusy(true);
     try {
-      const d = await accountApi.saveProfile({ name: n, email: email.trim() });
+      const d = await accountApi.saveProfile({ name: n, email: email.trim(), notify_orders: notify });
       update(d.user);
       setName(d.user.name);
       setEmail(d.user.email);
@@ -225,7 +226,10 @@ function ProfileTab() {
           />
           {errors.email && <span className="field__error">{errors.email}</span>}
         </div>
-
+        <label className="consent">
+          <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
+          <span>Присылать в Telegram сообщения о статусе моих заказов</span>
+        </label>    
         {error && <div className="form-error" role="alert">{error}</div>}
         {note && <div className="paynote">{note}</div>}
 
