@@ -16,8 +16,8 @@ import { SECTIONS } from './sections.jsx';
 import './admin.css';
 
 const TABS = [
-  { id: 'products', label: 'Товары' },
   { id: 'banners', label: 'Баннеры' },
+  { id: 'products', label: 'Товары' }, 
   { id: 'planters', label: 'Кашпо' },
   { id: 'fertilizers', label: 'Удобрения' },
   { id: 'orders', label: 'Заказы' },
