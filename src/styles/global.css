@@ -843,6 +843,10 @@ html.has-cursor input {
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border-radius: 22px;
+  .rsv-ribbon{
+    padding: 3px 6px;
+    font-size: 10px;
+  }
 }
 .tile__parallax {
   position: absolute;
