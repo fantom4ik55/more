@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/../_lib.php';
+require __DIR__ . '/../_notify.php';
 require_admin();
 
 $pdo = db();
@@ -94,12 +94,18 @@ try {
             $newState = 1;
         }
 
-        $pdo->prepare('UPDATE orders SET status = ?, stock_state = ? WHERE id = ?')->execute([$status, $newState, $id]);
-        $pdo->commit();
+    $pdo->prepare('UPDATE orders SET status = ?, stock_state = ? WHERE id = ?')->execute([$status, $newState, $id]);
+     $pdo->commit();
 
-        $st = $pdo->prepare('SELECT * FROM orders WHERE id = ?');
-        $st->execute([$id]);
-        json_out(200, ['ok' => true, 'item' => cast_order($st->fetch())]);
+     // Сообщаем покупателю (только если он оформил заказ, будучи вошедшим в кабинет)
+     $notify = 'skip';
+     if ($old !== $status && in_array($status, ['confirmed', 'shipped', 'done', 'cancelled'], true)) {
+         $notify = notify_order_status($pdo, (int)($row['user_id'] ?? 0), (string)$row['number'], $status, (float)$row['total'], (string)$row['delivery']);
+     }
+
+     $st = $pdo->prepare('SELECT * FROM orders WHERE id = ?');
+     $st->execute([$id]);
+     json_out(200, ['ok' => true, 'item' => cast_order($st->fetch()), 'notify' => $notify]);
     }
 
     json_out(405, ['ok' => false, 'error' => 'Метод не поддерживается']);

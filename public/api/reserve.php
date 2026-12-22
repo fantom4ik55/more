@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/_telegram.php';
 
-// Сколько секунд длится бронь. Если меняете, поправьте и тексты «1 час» (см. раздел «Что важно знать»)
+// Сколько секунд длится бронь. Если меняете, поправьте и тексты «1 час» (см. шпаргалку)
 const RESERVE_SECONDS = 3600;
 
 function rv_clean($v, int $max, bool $multi = false): string {
@@ -21,9 +21,31 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $body = read_json();
+$pdo = db();
+$ip = client_ip();
+$L = antispam_limits();
 
-// Ловушка для ботов: человек это поле не заполняет
-if (!empty($body['website'])) json_out(200, ['ok' => true, 'left' => RESERVE_SECONDS]);
+// ── Защита от спама ──
+// 1) Любые обращения считаем, чтобы форму нельзя было «заливать» запросами
+if (rate_count($pdo, 'hit_reserve', $ip, 600) >= $L['burst_ip_10min']) {
+    rate_add($pdo, 'blocked_limit', $ip);
+    json_out(429, ['ok' => false, 'error' => 'Слишком много запросов. Подождите несколько минут и попробуйте снова.']);
+}
+rate_add($pdo, 'hit_reserve', $ip);
+
+// 2) Ловушка для ботов: человек это скрытое поле не заполняет
+if (!empty($body['website'])) {
+    rate_add($pdo, 'blocked_bot', $ip);
+    json_out(200, ['ok' => true, 'left' => RESERVE_SECONDS]);
+}
+
+// 3) Временный токен формы
+$formToken = is_string($body['token'] ?? null) ? $body['token'] : '';
+$tokenErr = form_token_check($formToken, $pdo);
+if ($tokenErr !== null) {
+    rate_add($pdo, 'blocked_token', $ip);
+    json_out(422, form_token_error($tokenErr));
+}
 
 $TABLES = ['plant' => 'products', 'planter' => 'planters', 'care' => 'fertilizers'];
 $LABEL = ['plant' => 'Растение', 'planter' => 'Кашпо', 'care' => 'Уход'];
@@ -44,8 +66,6 @@ if ($phone === null) $errs['phone'] = 'Проверьте номер. Нужен
 if (($body['consent'] ?? false) !== true) $errs['consent'] = 'Нужно согласие на обработку данных';
 if ($errs) json_out(422, ['ok' => false, 'error' => 'Проверьте поля формы', 'fields' => $errs]);
 
-$pdo = db();
-$ip = client_ip();
 $claimed = false;
 
 try {
@@ -58,26 +78,39 @@ try {
     if ($item['stock'] !== null && (int)$item['stock'] < 1) {
         json_out(409, ['ok' => false, 'error' => 'Этого товара сейчас нет в наличии']);
     }
+
     // Старые записи не храним дольше полугода
     $pdo->exec('DELETE FROM reservations WHERE created_at < (NOW() - INTERVAL 180 DAY)');
 
-    // ── Ограничения от злоупотреблений ──
+    // ── Лимиты ──
     $st = $pdo->prepare('SELECT COUNT(*) FROM reservations WHERE ip = ? AND created_at > (NOW() - INTERVAL 1 HOUR)');
     $st->execute([$ip]);
-    if ((int)$st->fetchColumn() >= 5) {
+    if ((int)$st->fetchColumn() >= $L['reserve_ip_hour']) {
+        rate_add($pdo, 'blocked_limit', $ip);
         json_out(429, ['ok' => false, 'error' => 'Слишком много броней за короткое время. Попробуйте позже или позвоните нам.']);
     }
 
     $st = $pdo->prepare("SELECT COUNT(*) FROM reservations WHERE phone = ? AND status = 'active' AND expires_at > NOW()");
     $st->execute([$phone]);
-    if ((int)$st->fetchColumn() >= 2) {
-        json_out(422, ['ok' => false, 'error' => 'У вас уже две активные брони. Дождитесь окончания или свяжитесь с нами.', 'fields' => ['phone' => 'Уже две активные брони на этот номер']]);
+    if ((int)$st->fetchColumn() >= $L['reserve_phone_active']) {
+        rate_add($pdo, 'blocked_limit', $ip);
+        json_out(422, [
+            'ok' => false,
+            'error' => 'На этот номер уже оформлены активные брони. Дождитесь их окончания или свяжитесь с нами.',
+            'fields' => ['phone' => 'Уже есть активные брони на этот номер'],
+        ]);
     }
 
-    $st = $pdo->prepare('SELECT COUNT(*) FROM reservations WHERE phone = ? AND kind = ? AND item_id = ? AND created_at > (NOW() - INTERVAL 3 HOUR)');
-    $st->execute([$phone, $kind, $id]);
-    if ((int)$st->fetchColumn() > 0) {
-        json_out(422, ['ok' => false, 'error' => 'Вы недавно бронировали этот товар. Если нужно больше времени, свяжитесь с нами.']);
+    if ($L['reserve_repeat_hours'] > 0) {
+        $st = $pdo->prepare(
+            'SELECT COUNT(*) FROM reservations WHERE phone = ? AND kind = ? AND item_id = ?
+             AND created_at > (NOW() - INTERVAL ' . (int)$L['reserve_repeat_hours'] . ' HOUR)'
+        );
+        $st->execute([$phone, $kind, $id]);
+        if ((int)$st->fetchColumn() > 0) {
+            rate_add($pdo, 'blocked_dup', $ip);
+            json_out(422, ['ok' => false, 'error' => 'Вы недавно бронировали этот товар. Если нужно больше времени, свяжитесь с нами.']);
+        }
     }
 
     // ── Бронь одним запросом: если товар только что взял другой покупатель, строк не изменится ──
@@ -104,6 +137,8 @@ try {
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, \'active\', NOW(), ?)'
     )->execute([$kind, $id, $item['name'], $item['price'], $name, $phone, $comment, $ip, $row['reserved_until']]);
     $resId = (int)$pdo->lastInsertId();
+
+    form_token_burn($pdo, $formToken);
 } catch (Throwable $e) {
     error_log('reserve: ' . $e->getMessage());
     if ($claimed) {
@@ -119,11 +154,12 @@ try {
 // ── Уведомление в Telegram ──
 $c = tg_cfg();
 if ($c['token'] !== '' && $c['chat_id'] !== '') {
+    $price = (float)$item['price'];
     $text = implode("\n", array_filter([
         '🔒 <b>Бронь на 1 час</b>',
         '',
         '<b>Товар:</b> ' . rv_esc((string)$item['name']) . ' (' . $LABEL[$kind] . ')',
-        '<b>Цена:</b> ' . number_format((float)$item['price'], floor((float)$item['price']) == (float)$item['price'] ? 0 : 2, ',', ' ') . ' ₽',
+        '<b>Цена:</b> ' . number_format($price, floor($price) == $price ? 0 : 2, ',', ' ') . ' ₽',
         '',
         '<b>Имя:</b> ' . rv_esc($name),
         '<b>Телефон:</b> ' . rv_esc($phone),
