@@ -3681,6 +3681,10 @@ html.has-cursor input {
 }
 
 @media (max-width: 640px) {
+  .fav{
+    top: 12px;
+    left: 12px;
+  }
   .rev {
     margin: 0;
     border-top: none;
