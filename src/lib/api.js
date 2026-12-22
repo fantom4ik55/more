@@ -73,7 +73,20 @@ export async function reserveItem(payload) {
     const err = new Error(data?.error || 'Не удалось забронировать. Попробуйте ещё раз.');
     err.fields = data?.fields || null;
     err.status = res.status;
+    err.code = data?.code || null;
     throw err;
   }
   return data;
+}
+
+// Временный токен формы заказа или брони (защита от автоматического спама)
+export async function fetchFormToken() {
+  const res = await fetch(`${API}/form-token.php`, {
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(6000),
+  });
+  if (!res.ok || !(res.headers.get('content-type') || '').includes('json')) throw new Error('token');
+  const d = await res.json();
+  if (!d?.ok || !d.token) throw new Error('token');
+  return d.token;
 }

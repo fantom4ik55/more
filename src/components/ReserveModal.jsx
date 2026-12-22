@@ -8,6 +8,7 @@ import { cleanName, tidyName, validateName, validatePhone } from '../lib/validat
 import PhoneInput from './PhoneInput.jsx';
 import ReserveTimer from './ReserveTimer.jsx';
 import { CloseIcon, CheckIcon } from './Icons.jsx';
+import useFormToken from '../lib/formToken.js';
 
 function Field({ id, label, error, hint, children }) {
   return (
@@ -23,7 +24,7 @@ function Dialog({ item, onClose }) {
   const { book, sync } = useReserve();
   const key = `${item.kind}-${item.id}`;
   const first = useRef(null);
-
+  const ftoken = useFormToken();
   const [form, setForm] = useState({ name: '', phone: '', comment: '', consent: false, website: '' });
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
@@ -78,7 +79,9 @@ function Dialog({ item, onClose }) {
 
     setSending(true);
     try {
+      const token = await ftoken.get();
       const d = await reserveItem({
+        token,
         kind: item.kind,
         id: item.id,
         name: f.name,
@@ -90,6 +93,7 @@ function Dialog({ item, onClose }) {
       book(key, d.left);
       setDone({ phone: f.phone });
     } catch (err) {
+      if (err.code === 'form_token') ftoken.renew();
       if (err.fields) setErrors(err.fields);
       setError(err.message);
       if (err.status === 409) sync();

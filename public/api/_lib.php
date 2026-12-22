@@ -50,14 +50,24 @@ function db(): PDO {
     return $pdo;
 }
 
-function read_json(): array {
-    $b = json_decode((string)file_get_contents('php://input'), true);
-    return is_array($b) ? $b : [];
+function client_ip(): string {
+    $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    $internal = $ip === '' || !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
+    if ($internal) {
+        foreach (['HTTP_X_REAL_IP', 'HTTP_X_FORWARDED_FOR'] as $h) {
+            $v = trim((string)strtok((string)($_SERVER[$h] ?? ''), ','));
+            if ($v !== '' && filter_var($v, FILTER_VALIDATE_IP)) {
+                $ip = $v;
+                break;
+            }
+        }
+    }
+    return substr($ip, 0, 45);
 }
 
-function client_ip(): string {
-    return substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
-}
+// function client_ip(): string {
+//     return substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+// }
 
 // ── Сессия администратора ──
 
@@ -394,18 +404,111 @@ function uploads_guard(string $dir): void {
 
     if (!is_file($dir . '/.htaccess')) {
         $ht = <<<'HT'
-# Здесь лежат только картинки: скрипты не выполняем
-<FilesMatch "\.(php[0-9]?|phtml|phar|pl|py|cgi)$">
-  <IfModule mod_authz_core.c>
-    Require all denied
-  </IfModule>
-  <IfModule !mod_authz_core.c>
-    Order allow,deny
-    Deny from all
-  </IfModule>
-</FilesMatch>
+        # Здесь лежат только картинки: скрипты не выполняем
+        <FilesMatch "\.(php[0-9]?|phtml|phar|pl|py|cgi)$">
+        <IfModule mod_authz_core.c>
+            Require all denied
+        </IfModule>
+        <IfModule !mod_authz_core.c>
+            Order allow,deny
+            Deny from all
+        </IfModule>
+        </FilesMatch>
 
-HT;
-        @file_put_contents($dir . '/.htaccess', $ht);
+        HT;
+                @file_put_contents($dir . '/.htaccess', $ht);
+            }
+}
+
+// ── Защита от спама ──
+
+function antispam_limits(): array {
+    $d = [
+        'order_ip_hour' => 6,         // заказов с одного адреса за час
+        'order_ip_day' => 20,         // заказов с одного адреса за сутки
+        'order_phone_hour' => 4,      // заказов на один номер за час
+        'burst_ip_10min' => 40,       // любых обращений к форме заказа или брони за 10 минут
+        'min_fill_seconds' => 3,      // быстрее форму заполнить нельзя
+        'dup_minutes' => 10,          // одинаковый заказ раньше этого срока отклоняется (0 = выключено)
+        'reserve_ip_hour' => 5,       // броней с одного адреса за час
+        'reserve_phone_active' => 2,  // активных броней на один номер
+        'reserve_repeat_hours' => 3,  // повторная бронь того же товара тем же номером (0 = выключено)
+    ];
+    $o = cfg()['antispam'] ?? [];
+    foreach ($d as $k => $v) {
+        if (isset($o[$k]) && is_int($o[$k]) && $o[$k] >= 0) $d[$k] = $o[$k];
     }
+    return $d;
+}
+
+function rate_add(PDO $pdo, string $bucket, string $key): void {
+    try {
+        $pdo->prepare('INSERT INTO rate_hits (bucket, k, created_at) VALUES (?, ?, NOW())')
+            ->execute([$bucket, substr($key, 0, 64)]);
+        if (random_int(1, 60) === 1) {
+            $pdo->exec('DELETE FROM rate_hits WHERE created_at < (NOW() - INTERVAL 8 DAY)');
+        }
+    } catch (Throwable $e) {
+        error_log('rate_add: ' . $e->getMessage());
+    }
+}
+
+function rate_count(PDO $pdo, string $bucket, string $key, int $seconds): int {
+    try {
+        $st = $pdo->prepare(
+            'SELECT COUNT(*) FROM rate_hits WHERE bucket = ? AND k = ? AND created_at > (NOW() - INTERVAL ' . (int)$seconds . ' SECOND)'
+        );
+        $st->execute([$bucket, substr($key, 0, 64)]);
+        return (int)$st->fetchColumn();
+    } catch (Throwable $e) {
+        error_log('rate_count: ' . $e->getMessage());
+        return 0; // если защита дала сбой, лучше пропустить покупателя
+    }
+}
+
+// Токен формы: время выдачи + случайность + подпись. Подделать его без секретов сервера нельзя
+function antispam_secret(): string {
+    $c = cfg();
+    return hash('sha256', json_encode($c['db'] ?? []) . '|' . (string)($c['telegram']['token'] ?? '') . '|form');
+}
+
+function form_token_make(): string {
+    $p = time() . '.' . bin2hex(random_bytes(6));
+    return $p . '.' . substr(hash_hmac('sha256', $p, antispam_secret()), 0, 32);
+}
+
+// null: всё в порядке. Иначе причина: missing | bad | fast | old | used
+function form_token_check($token, PDO $pdo): ?string {
+    if (!is_string($token) || $token === '') return 'missing';
+
+    $p = explode('.', $token);
+    if (count($p) !== 3 || !ctype_digit($p[0]) || !preg_match('/^[a-f0-9]{12}$/', $p[1])) return 'bad';
+
+    $sign = substr(hash_hmac('sha256', $p[0] . '.' . $p[1], antispam_secret()), 0, 32);
+    if (!hash_equals($sign, $p[2])) return 'bad';
+
+    $age = time() - (int)$p[0];
+    if ($age < antispam_limits()['min_fill_seconds']) return 'fast';
+    if ($age > 86400) return 'old';
+    if (rate_count($pdo, 'tok', $p[1], 8 * 86400) > 0) return 'used';
+    return null;
+}
+
+// Токен можно использовать один раз: «сжигаем» его после успешной отправки
+function form_token_burn(PDO $pdo, string $token): void {
+    $p = explode('.', $token);
+    if (isset($p[1]) && preg_match('/^[a-f0-9]{12}$/', $p[1])) rate_add($pdo, 'tok', $p[1]);
+}
+
+function form_token_error(string $reason): array {
+    $msg = [
+        'fast' => 'Слишком быстро. Подождите пару секунд и нажмите кнопку ещё раз.',
+        'old' => 'Форма устарела. Нажмите кнопку ещё раз.',
+        'used' => 'Форма уже отправлена. Если это другая заявка, нажмите кнопку ещё раз.',
+    ];
+    return [
+        'ok' => false,
+        'code' => 'form_token',
+        'error' => $msg[$reason] ?? 'Страница устарела. Обновите её (Ctrl+F5) и повторите.',
+    ];
 }

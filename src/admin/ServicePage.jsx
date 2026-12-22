@@ -312,7 +312,69 @@ function SecurityCard({ onExpire }) {
     </div>
   );
 }
+/* ───────── Защита форм от спама ───────── */
+const SPAM = {
+  blocked_bot: 'Сработала ловушка для ботов',
+  blocked_token: 'Отправка без действительного токена (не с сайта или слишком быстро)',
+  blocked_limit: 'Превышен лимит заказов или обращений',
+  blocked_dup: 'Повторная отправка того же заказа или брони',
+};
 
+function AntispamCard({ onExpire }) {
+  const [d, setD] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api
+      .antispam()
+      .then(setD)
+      .catch((e) => (e instanceof ApiError && e.status === 401 ? onExpire() : setError(e.message)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div className="adm-card">
+      <h2>Защита форм от спама</h2>
+      <p className="adm-hint">
+        Формы заказа и брони защищены скрытой ловушкой, временным токеном, лимитами по адресу и номеру
+        и защитой от повторной отправки. Ниже сколько отправок отклонено.
+      </p>
+
+      {error && <div className="adm-alert" role="alert">{error}</div>}
+      {!d && !error && <p className="adm-hint">Считаем…</p>}
+
+      {d && (
+        <>
+          <div className="adm-tablewrap adm-tablewrap--flat">
+            <table className="adm-table">
+              <thead>
+                <tr><th>Причина</th><th>За 24 часа</th><th>За 7 дней</th></tr>
+              </thead>
+              <tbody>
+                {Object.entries(SPAM).map(([k, label]) => (
+                  <tr key={k}>
+                    <td>{label}</td>
+                    <td>{d.stats[k].day}</td>
+                    <td>{d.stats[k].week}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <p className="adm-hint">
+            Адрес, каким сайт видит вас: <b>{d.ip || 'неизвестен'}</b>. Он должен совпадать с вашим настоящим адресом.
+            Если здесь адрес хостинга, лимиты будут срабатывать на всех покупателей сразу: напишите мне.
+          </p>
+          <p className="adm-hint">
+            Лимиты сейчас: заказов с одного адреса {d.limits.order_ip_hour} в час и {d.limits.order_ip_day} в сутки,
+            на один номер {d.limits.order_phone_hour} в час. Менять их можно в config.php (блок antispam, см. ниже).
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
 export default function ServicePage({ onExpire }) {
   return (
     <section>
@@ -327,6 +389,7 @@ export default function ServicePage({ onExpire }) {
       <BackupCard onExpire={onExpire} />
       <UploadsCard onExpire={onExpire} />
       <SecurityCard onExpire={onExpire} />
+      <AntispamCard onExpire={onExpire} />
     </section>
   );
 }
