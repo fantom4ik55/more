@@ -9,5 +9,5 @@ export function StockRibbon({ stock, hide = false }) {
 // «Осталось 2 шт.» для заканчивающихся товаров
 export function StockNote({ stock }) {
   if (typeof stock !== 'number' || stock < 1 || stock > 3) return null;
-  return <p className="stock-note">Осталось {stock} шт.</p>;
+  return <p className="stock-note">{stock} шт.</p>;
 }

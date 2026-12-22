@@ -4,7 +4,7 @@ import { gsap, useGSAP } from '../lib/gsap.js';
 import { titleReveal } from '../lib/animations.js';
 import { useCatalog } from '../context/CatalogContext.jsx';
 import { BRAND } from '../lib/brand.js';
-import HashLink from './HashLink.jsx';
+// import HashLink from './HashLink.jsx';
 import Title from './Title.jsx';
 import { ArrowIcon } from './Icons.jsx';
 
