@@ -98,7 +98,7 @@ export default function LoginPage() {
     <section className="infopage" ref={root}>
       <div className="container">
         <span className="eyebrow js-in">Личный кабинет</span>
-        <Title as="h1" className="info__title" lines={['Вход', { em: 'и регистрация' }]} />
+        <Title as="h1" className="info__title" lines={['Вход', { em: 'через Telegram' }]} />
 
         <div className="loginbox js-in">
           {(phase === 'idle' || phase === 'starting' || phase === 'error') && (
