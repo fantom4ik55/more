@@ -65,9 +65,9 @@ function client_ip(): string {
     return substr($ip, 0, 45);
 }
 
-function client_ip(): string {
-    return substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
-}
+// function client_ip(): string {
+//     return substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+// }
 
 // ── Сессия администратора ──
 
