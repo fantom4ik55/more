@@ -47,7 +47,7 @@ export default function CommentsPage({ onExpire }) {
       <div className="adm-head">
         <div>
           <h1>Отзывы</h1>
-          <p className="adm-hint">Новые отзывы публикуются сразу. Скрытый отзыв посетители не видят. Показаны последние 200.</p>
+          <p className="adm-hint">Новые отзывы публикуются сразу, уведомления о них не приходят: заглядывайте сюда. Скрытый отзыв посетители не видят. Показаны последние 200.</p>
         </div>
         <button className="adm-btn adm-btn--ghost" onClick={load}>Обновить</button>
       </div>

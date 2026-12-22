@@ -1,5 +1,5 @@
 <?php
-// Приём заказов: цены берутся из базы, заказ сохраняется в базу,
+// Приём заказов: цены и остатки берутся из базы, заказ сохраняется в базу,
 // уведомление уходит в Telegram, а если он недоступен, письмом на почту.
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -23,7 +23,9 @@ function esc($s) {
     return htmlspecialchars((string)$s, ENT_NOQUOTES, 'UTF-8');
 }
 function money($n) {
-    return number_format($n, 2, ',', '') . ' ₽';
+    $n = (float)$n;
+    $dec = abs($n - round($n)) < 0.005 ? 0 : 2;
+    return number_format($n, $dec, ',', ' ') . ' ₽';
 }
 
 function tg_send($base, $token, $chatId, $text) {
@@ -100,7 +102,7 @@ if (!empty($body['website'])) {
     out(200, ['ok' => true, 'number' => '000000', 'total' => 0, 'count' => 0]);
 }
 
-// Настройки уведомлений: сначала api/config.php, потом старый config.php 
+// Настройки уведомлений: сначала api/config.php, потом старый config.php рядом с index.html
 $tg = cfg()['telegram'] ?? [];
 $oldFile = __DIR__ . '/config.php';
 $old = is_file($oldFile) ? (require $oldFile) : [];
@@ -115,7 +117,7 @@ $pdo = db_or_null();
 if (!$pdo) fail(503, 'Каталог временно недоступен. Попробуйте позже.');
 
 // Правила доставки и промокоды (из catalog.json, который создаётся при сборке)
-$settings = ['freeFrom' => 60, 'delivery' => 5, 'promos' => ['GREEN10' => 0.1]];
+$settings = ['freeFrom' => 3000, 'delivery' => 300, 'promos' => ['GREEN10' => 0.1]];
 $cf = __DIR__ . '/catalog.json';
 if (is_file($cf)) {
     $j = json_decode(file_get_contents($cf), true);
@@ -125,7 +127,7 @@ if (is_file($cf)) {
         }
     }
 }
- 
+
 // ── Проверка данных ──
 $name = (string)preg_replace('/\s+/u', ' ', clean($body['name'] ?? '', 60));
 $phone = phone_normalize(clean($body['phone'] ?? '', 30));
@@ -148,16 +150,20 @@ if (!is_array($items) || count($items) < 1 || count($items) > 30) {
     fail(400, 'Корзина пуста или слишком большая');
 }
 
-// ── Состав заказа: названия и цены берём из базы, цены клиента игнорируем ──
+// ── Состав заказа: названия, цены и остатки берём из базы, данные клиента игнорируем ──
 $TABLES = ['plant' => 'products', 'planter' => 'planters', 'care' => 'fertilizers'];
 $KIND = ['plant' => 'Растение', 'planter' => 'Кашпо', 'care' => 'Уход'];
 
 $lines = [];
 $wanted = [];
+$seen = [];
 foreach ($items as $it) {
     if (!is_array($it)) fail(400, 'Один из товаров недоступен');
     $key = (string)($it['key'] ?? '');
     if (!preg_match('/^(plant|planter|care)-(\d{1,9})$/', $key, $m)) fail(400, 'Один из товаров недоступен');
+    if (isset($seen[$key])) fail(400, 'Один и тот же товар указан дважды');
+    $seen[$key] = true;
+
     $qty = (int)floor((float)($it['qty'] ?? 0));
     if ($qty < 1 || $qty > 99) fail(400, 'Один из товаров недоступен');
 
@@ -170,10 +176,14 @@ try {
     foreach ($wanted as $kind => $idSet) {
         $ids = array_keys($idSet);
         $marks = implode(',', array_fill(0, count($ids), '?'));
-                $st = $pdo->prepare("SELECT id, name, price FROM {$TABLES[$kind]} WHERE is_active = 1 AND reservable = 0 AND id IN ({$marks})");
+        $st = $pdo->prepare("SELECT id, name, price, stock FROM {$TABLES[$kind]} WHERE is_active = 1 AND reservable = 0 AND id IN ({$marks})");
         $st->execute($ids);
         foreach ($st as $r) {
-            $prices[$kind][(int)$r['id']] = ['name' => $r['name'], 'price' => (float)$r['price']];
+            $prices[$kind][(int)$r['id']] = [
+                'name' => $r['name'],
+                'price' => (float)$r['price'],
+                'stock' => $r['stock'] === null ? null : (int)$r['stock'],
+            ];
         }
     }
 } catch (Throwable $e) {
@@ -182,11 +192,19 @@ try {
 }
 
 $rows = [];
+$take = []; // товары, у которых ведётся учёт остатка: [вид, id, количество]
 $subtotal = 0;
 $count = 0;
 foreach ($lines as [$kind, $pid, $qty]) {
     $p = $prices[$kind][$pid] ?? null;
     if (!$p) fail(400, 'Один из товаров больше недоступен. Обновите корзину.');
+
+    if ($p['stock'] !== null) {
+        if ($p['stock'] < 1) fail(409, 'Товар «' . $p['name'] . '» закончился. Уберите его из корзины.');
+        if ($qty > $p['stock']) fail(409, 'Товара «' . $p['name'] . '» осталось ' . $p['stock'] . ' шт. Уменьшите количество.');
+        $take[] = [$kind, $pid, $qty];
+    }
+
     $rows[] = ['kind' => $kind, 'id' => $pid, 'name' => $p['name'], 'price' => $p['price'], 'qty' => $qty];
     $subtotal += $p['price'] * $qty;
     $count += $qty;
@@ -202,21 +220,39 @@ $shipping = ($delivery === 'pickup' || $after >= $settings['freeFrom']) ? 0 : (f
 $total = round($after + $shipping, 2);
 $number = (string)random_int(100000, 999999);
 
-// ── Сохраняем заказ в базу ──
+// ── Сохраняем заказ и списываем остатки одной транзакцией ──
 $saved = false;
+$stockTaken = false;
 try {
-        $acct = current_user();
+    $pdo->beginTransaction();
+
+    foreach ($take as [$kind, $pid, $qty]) {
+        // Одним запросом: если товар только что купил кто-то другой, строк не изменится
+        $st = $pdo->prepare("UPDATE {$TABLES[$kind]} SET stock = stock - ? WHERE id = ? AND stock IS NOT NULL AND stock >= ?");
+        $st->execute([$qty, $pid, $qty]);
+        if ($st->rowCount() !== 1) {
+            $pdo->rollBack();
+            fail(409, 'Один из товаров только что закончился или его осталось меньше. Обновите корзину.');
+        }
+        $stockTaken = true;
+    }
+
+    $acct = current_user();
     $pdo->prepare(
-        'INSERT INTO orders (number, name, phone, email, delivery, address, comment, promo, subtotal, discount, delivery_price, total, items, user_id)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        'INSERT INTO orders (number, name, phone, email, delivery, address, comment, promo, subtotal, discount, delivery_price, total, items, user_id, stock_state)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     )->execute([
         $number, $name, $phone, $email, $delivery, $address, $comment, $promoCode,
         $subtotal, $discount, $shipping, $total,
         json_encode($rows, JSON_UNESCAPED_UNICODE),
         $acct ? (int)$acct['id'] : null,
+        $stockTaken ? 1 : 0,
     ]);
+
+    $pdo->commit();
     $saved = true;
 } catch (Throwable $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
     error_log('order save: ' . $e->getMessage());
 }
 

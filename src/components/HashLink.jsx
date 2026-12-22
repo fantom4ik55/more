@@ -1,16 +1,20 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { scrollToHash } from '../lib/scroll.js';
 
-// Ссылка на раздел главной: на главной плавно скроллит, с других страниц переходит и скроллит
-export default function HashLink({ to, children, onClick, ...rest }) {
-  const { pathname } = useLocation();
+// delay: пауза в мс перед переходом (чтобы успело закрыться меню)
+export default function HashLink({ to, children, onClick, delay = 0, ...rest }) {
   const navigate = useNavigate();
+
+  const go = () => {
+    if (document.querySelector(to)) scrollToHash(to);
+    else navigate('/', { state: { scrollTo: to } });
+  };
 
   const handle = (e) => {
     e.preventDefault();
     onClick?.(e);
-    if (pathname === '/') scrollToHash(to);
-    else navigate('/', { state: { scrollTo: to } });
+    if (delay > 0) setTimeout(go, delay);
+    else go();
   };
 
   return (

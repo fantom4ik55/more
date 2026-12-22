@@ -107,6 +107,7 @@ function schema(): array {
         'specs' => ['text', ['max' => 2000]],
         'gallery' => ['gallery'],
         'reservable' => ['bool'],
+        'stock' => ['int_null', ['min' => 0, 'max' => 100000]],
     ];
 
     return [
@@ -188,7 +189,7 @@ function validate_fields(array $spec, array $in, bool $partial): array {
                 if ($type === 'css' && !preg_match('/^[#a-zA-Z0-9 ,.%()\-]*$/', $s)) {
                     $err[$name] = 'Недопустимые символы'; break;
                 }
-                if ($type === 'href' && $s !== '' && !preg_match('/^(#[A-Za-z0-9_-]+|\/[A-Za-z0-9_\/-]*)$/', $s)) {
+                if ($type === 'href' && $s !== '' && !preg_match('/^(#[A-Za-z0-9_-]+|\/[A-Za-z0-9_\/.-]*(\?[A-Za-z0-9_=&%.-]*)?)$/', $s)) {
                     $err[$name] = 'Ссылка вида #plants или /cart'; break;
                 }
                 $out[$name] = $s;
@@ -198,7 +199,7 @@ function validate_fields(array $spec, array $in, bool $partial): array {
             case 'money_null':
                 if ($type === 'money_null' && ($v === null || $v === '')) { $out[$name] = null; break; }
                 $n = is_string($v) ? str_replace(',', '.', trim($v)) : $v;
-                if (!is_numeric($n) || $n < 0 || $n > 100000) { $err[$name] = 'Укажите сумму от 0 до 100000'; break; }
+                                if (!is_numeric($n) || $n < 0 || $n > 10000000) { $err[$name] = 'Укажите сумму от 0 до 10 000 000'; break; }
                 $out[$name] = round((float)$n, 2);
                 break;
 
@@ -210,7 +211,15 @@ function validate_fields(array $spec, array $in, bool $partial): array {
                 if ($n < $min || $n > $max) { $err[$name] = "От {$min} до {$max}"; break; }
                 $out[$name] = $n;
                 break;
-
+                         case 'int_null':
+                if ($v === null || $v === '') { $out[$name] = null; break; }
+                if (!is_numeric($v) || (float)$v != floor((float)$v)) { $err[$name] = 'Нужно целое число или пусто'; break; }
+                $n = (int)$v;
+                $min = $o['min'] ?? 0;
+                $max = $o['max'] ?? 100000;
+                if ($n < $min || $n > $max) { $err[$name] = "От {$min} до {$max}"; break; }
+                $out[$name] = $n;
+                break;       
             case 'bool':
                 $out[$name] = filter_var($v, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ? 1 : 0;
                 break;
@@ -262,7 +271,10 @@ function cast_item(array $row, array $spec): array {
             case 'money_null':
                 $r[$name] = $v === null ? null : (float)$v;
                 break;
-                        case 'gallery':
+            case 'int_null':
+                $r[$name] = $v === null ? null : (int)$v;
+                break;    
+            case 'gallery':
                 $j = json_decode((string)$v, true);
                 $r[$name] = is_array($j) ? array_values($j) : [];
                 break;

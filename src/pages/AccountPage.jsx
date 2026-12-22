@@ -13,11 +13,12 @@ import { BRAND } from '../lib/brand.js';
 import usePageMeta from '../hooks/usePageMeta.js';
 import Title from '../components/Title.jsx';
 import CatalogCard from '../components/CatalogCard.jsx';
+import { rub } from '../lib/currency.js';
 
 const TABS = [['orders', 'Заказы'], ['favorites', 'Избранное'], ['profile', 'Данные']];
 const STATUS = { new: 'Принят', confirmed: 'Подтверждён', shipped: 'Передан в доставку', done: 'Выполнен', cancelled: 'Отменён' };
 const ACTIVE = ['new', 'confirmed', 'shipped'];
-const money = (n) => `${Number(n).toFixed(2).replace('.', ',')}\u00A0₽`;
+const money = rub;
 const date = (s) => {
   const [y, m, d] = String(s).slice(0, 10).split('-');
   return `${d}.${m}.${y}`;

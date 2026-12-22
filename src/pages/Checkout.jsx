@@ -22,6 +22,7 @@ import PhoneInput from '../components/PhoneInput.jsx';
 import { ArrowIcon, CheckIcon } from '../components/Icons.jsx';
 import { useAccount } from '../context/AccountContext.jsx';
 import { formatPhone } from '../lib/phone.js';
+import { fmtPrice } from '../lib/items.js';
 
 const CHECK = {
   name: (f) => validateName(f.name),
@@ -352,9 +353,9 @@ export default function Checkout({ promo, onBack, onDone }) {
                   </div>
                   <div>
                     <h4>{it.name}</h4>
-                    <p>{it.qty} × {it.price} ₽</p>
+                    <p>{it.qty} × {fmtPrice(it.price)}</p>
                   </div>
-                  <strong>{it.qty * it.price} ₽</strong>
+                  <strong>{fmtPrice(it.qty * it.price)}</strong>
                 </li>
               ))}
             </ul>

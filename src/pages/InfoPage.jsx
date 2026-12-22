@@ -67,8 +67,8 @@ export default function InfoPage({ slug }) {
     hours: settings.hours,
     email: settings.email,
     phone: settings.phone,
-    freeFrom: FREE_FROM,
-    delivery: DELIVERY_PRICE,
+    freeFrom: FREE_FROM.toLocaleString('ru-RU'),
+    delivery: DELIVERY_PRICE.toLocaleString('ru-RU'),
   };
   const blocks = override === undefined ? [] : parseBlocks(fillTokens(override ?? def.body, values));
 

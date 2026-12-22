@@ -3708,3 +3708,224 @@ html.has-cursor input {
     grid-column: 2;
   }
 }
+/* ───────── Этап 11: наличие ───────── */
+.is-soldout .card__inner,
+.is-soldout .tile__parallax,
+.is-soldout .gcard__art,
+.is-soldout .fcard__media > :not(.rsv-ribbon) {
+  filter: grayscale(0.9);
+  opacity: 0.55;
+}
+.is-soldout .card__title,
+.is-soldout .tile__text h3,
+.is-soldout .fcard__body h3,
+.is-soldout .gcard__body h3 {
+  color: var(--muted);
+}
+.round-add:disabled {
+  background: var(--sand);
+  color: var(--muted);
+  cursor: not-allowed;
+  transform: none;
+}
+.stock-note {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #b4491f;
+}
+.pinfo__stock {
+  margin: -10px 0 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--moss);
+}
+.pinfo__stock.is-low {
+  color: #b4491f;
+}
+.pinfo__stock.is-out {
+  color: var(--muted);
+}
+.citem__warn {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #b4491f;
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+.shake {
+  animation: shake 0.5s ease;
+}
+
+/* ───────── Этап 11: меню ───────── */
+.header__nav a.is-active::after {
+  width: 100%;
+}
+
+.mmenu {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow-y: auto;
+  padding-top: 84px;
+  background: var(--paper);
+  color: var(--ink);
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+  transition:
+    clip-path 0.65s var(--ease),
+    visibility 0s linear 0.65s;
+}
+.mmenu.is-open {
+  clip-path: inset(0 0 0 0);
+  visibility: visible;
+  transition:
+    clip-path 0.65s var(--ease),
+    visibility 0s;
+}
+.mmenu__inner {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 16px 24px 32px;
+}
+
+.mmenu__links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mmenu__links li,
+.mmenu__row,
+.mmenu__foot {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s var(--ease);
+}
+.mmenu.is-open .mmenu__links li,
+.mmenu.is-open .mmenu__row,
+.mmenu.is-open .mmenu__foot {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.6s;
+  transition-delay: calc(0.18s + var(--i, 0) * 0.06s);
+}
+
+.mmenu__links a {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-head);
+  font-size: clamp(30px, 8.5vw, 46px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.mmenu__links a small {
+  min-width: 26px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+.mmenu__links a svg {
+  margin-left: auto;
+  align-self: center;
+  width: 22px;
+  height: 22px;
+  opacity: 0.3;
+  transition:
+    transform 0.3s var(--ease),
+    opacity 0.2s;
+}
+.mmenu__links a:hover svg,
+.mmenu__links a.is-active svg {
+  opacity: 1;
+  transform: translateX(4px);
+}
+.mmenu__links a.is-active {
+  color: var(--moss);
+}
+
+.mmenu__row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.mmenu__row a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+  font-weight: 600;
+}
+.mmenu__row a b {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--ink);
+  font-size: 11px;
+  display: inline-grid;
+  place-items: center;
+}
+
+.mmenu__foot {
+  display: grid;
+  gap: 18px;
+}
+.mmenu__info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.mmenu__info a:hover {
+  color: var(--ink);
+}
+.mmenu__contacts {
+  display: grid;
+  gap: 4px;
+  font-size: 15px;
+  color: #3c4a42;
+}
+.mmenu__foot .btn {
+  justify-self: start;
+}
+
+.icon-btn--sm-hide {
+  display: grid;
+}
+@media (max-width: 640px) {
+  .icon-btn--sm-hide {
+    display: none;
+  }
+}
+@media (min-width: 1101px) {
+  .mmenu {
+    display: none;
+  }
+}

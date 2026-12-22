@@ -3,43 +3,48 @@ import { Link } from 'react-router-dom';
 import { gsap, useGSAP } from '../lib/gsap.js';
 import { titleReveal, scrollFades } from '../lib/animations.js';
 import { useCatalog } from '../context/CatalogContext.jsx';
+import { useReservedKey } from '../context/ReserveContext.jsx';
 import useAddToCart from '../hooks/useAddToCart.js';
 import { Bottle } from './Art.jsx';
 import Title from './Title.jsx';
-import { ArrowIcon, PlusIcon } from './Icons.jsx';
-import { useReservedKey } from '../context/ReserveContext.jsx';
-import ReserveButton, { ReserveRibbon } from './ReserveButton.jsx';
 import FavButton from './FavButton.jsx';
+import ReserveButton, { ReserveRibbon } from './ReserveButton.jsx';
+import { StockRibbon, StockNote, isSoldOut } from './StockBadge.jsx';
+import { ArrowIcon, PlusIcon } from './Icons.jsx';
 
 function FertCard({ f, onAdd }) {
   const key = `care-${f.id}`;
   const to = `/fertilizer/${f.id}`;
   const reserved = useReservedKey(key, f.reservable);
+  const out = isSoldOut(f.stock);
 
   return (
-    <article className={`fcard ${reserved ? 'is-reserved' : ''}`}>
+    <article className={`fcard ${reserved ? 'is-reserved' : ''} ${out ? 'is-soldout' : ''}`}>
       <FavButton k={key} name={f.name} />
       <Link to={to} className="fcard__media" style={{ background: f.tone }} tabIndex={-1} aria-hidden="true">
         {f.image ? <img src={f.image} alt={f.name} /> : <Bottle color={f.color} />}
         <ReserveRibbon k={key} on={f.reservable} />
+        <StockRibbon stock={f.stock} hide={reserved} />
       </Link>
 
       <div className="fcard__body">
         <span className="chip">{f.volume}</span>
         <h3><Link to={to}>{f.name}</Link></h3>
         <p>{f.note}</p>
+        <StockNote stock={f.stock} />
 
         <div className="fcard__foot">
           <strong className="fcard__price">
-            <span data-count={f.price}>{f.price}</span> ₽
+            <span data-count={f.price}>{Number(f.price).toLocaleString('ru-RU')}</span> ₽
           </strong>
           {f.reservable ? (
             <ReserveButton kind="care" item={f} />
           ) : (
             <button
               className="round-add"
+              disabled={out}
               onClick={(e) => onAdd('care', f, e)}
-              aria-label={`Добавить в корзину: ${f.name}`}
+              aria-label={out ? `Нет в наличии: ${f.name}` : `Добавить в корзину: ${f.name}`}
             >
               <PlusIcon />
             </button>
@@ -49,6 +54,7 @@ function FertCard({ f, onAdd }) {
     </article>
   );
 }
+
 export default function FertilizersSection() {
   const { fertilizers } = useCatalog();
   const root = useRef(null);
@@ -86,7 +92,7 @@ export default function FertilizersSection() {
           ease: 'power2.out',
           snap: { v: 1 },
           onUpdate: () => {
-            el.textContent = String(o.v);
+            el.textContent = o.v.toLocaleString('ru-RU');
           },
           scrollTrigger: trigger,
         });
@@ -112,7 +118,7 @@ export default function FertilizersSection() {
 
         <div className="fert__grid">
           {fertilizers.map((f) => (
-              <FertCard key={f.id} f={f} onAdd={addToCart} />
+            <FertCard key={f.id} f={f} onAdd={addToCart} />
           ))}
         </div>
       </div>

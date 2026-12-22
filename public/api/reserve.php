@@ -49,13 +49,15 @@ $ip = client_ip();
 $claimed = false;
 
 try {
-    $st = $pdo->prepare("SELECT id, name, price, reservable, is_active FROM `{$table}` WHERE id = ?");
+    $st = $pdo->prepare("SELECT id, name, price, reservable, is_active, stock FROM `{$table}` WHERE id = ?");
     $st->execute([$id]);
     $item = $st->fetch();
     if (!$item || !(int)$item['is_active'] || !(int)$item['reservable']) {
         json_out(404, ['ok' => false, 'error' => 'Этот товар сейчас нельзя забронировать']);
     }
-
+    if ($item['stock'] !== null && (int)$item['stock'] < 1) {
+        json_out(409, ['ok' => false, 'error' => 'Этого товара сейчас нет в наличии']);
+    }
     // Старые записи не храним дольше полугода
     $pdo->exec('DELETE FROM reservations WHERE created_at < (NOW() - INTERVAL 180 DAY)');
 
@@ -121,7 +123,7 @@ if ($c['token'] !== '' && $c['chat_id'] !== '') {
         '🔒 <b>Бронь на 1 час</b>',
         '',
         '<b>Товар:</b> ' . rv_esc((string)$item['name']) . ' (' . $LABEL[$kind] . ')',
-        '<b>Цена:</b> ' . number_format((float)$item['price'], 2, ',', '') . ' ₽',
+        '<b>Цена:</b> ' . number_format((float)$item['price'], floor((float)$item['price']) == (float)$item['price'] ? 0 : 2, ',', ' ') . ' ₽',
         '',
         '<b>Имя:</b> ' . rv_esc($name),
         '<b>Телефон:</b> ' . rv_esc($phone),

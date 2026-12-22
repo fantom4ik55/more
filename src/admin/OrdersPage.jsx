@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, ApiError } from './api.js';
+import { rub } from '../lib/currency.js';
 
 const STATUS = {
   new: 'Новый',
@@ -10,7 +11,7 @@ const STATUS = {
 };
 const TONE = { new: 'warn', confirmed: '', shipped: '', done: 'ok', cancelled: 'err' };
 const KIND = { plant: 'Растение', planter: 'Кашпо', care: 'Уход' };
-const money = (n) => `${Number(n).toFixed(2).replace('.', ',')} ₽`;
+const money = rub;
 
 export default function OrdersPage({ onExpire }) {
   const [items, setItems] = useState(null);

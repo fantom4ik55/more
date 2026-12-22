@@ -7,7 +7,7 @@ export function cleanMoney(v) {
   let int = dot === -1 ? s : s.slice(0, dot);
   const frac = dot === -1 ? null : s.slice(dot + 1).replace(/\./g, '').slice(0, 2);
 
-  int = int.replace(/^0+(?=\d)/, '').slice(0, 6);
+  int = int.replace(/^0+(?=\d)/, '').slice(0, 8);
   if (frac !== null && int === '') int = '0';
   return frac === null ? int : `${int}.${frac}`;
 }
@@ -24,3 +24,6 @@ export function cleanInt(v) {
 export function cleanHex(v) {
   return `#${String(v ?? '').replace(/[^0-9a-fA-F]/g, '').slice(0, 6).toUpperCase()}`;
 }
+
+// Только цифры (для остатка на складе)
+export const cleanDigits = (v) => String(v ?? '').replace(/\D/g, '').slice(0, 6);

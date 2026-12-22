@@ -1,13 +1,12 @@
+import { rub } from './currency.js';
+
 export const KIND_PATH = { plant: 'plant', planter: 'planter', care: 'fertilizer' };
 export const KIND_LABEL_PL = { plant: 'Растения', planter: 'Кашпо', care: 'Уход' };
 export const KIND_LABEL_ONE = { plant: 'Растение', planter: 'Кашпо', care: 'Уход' };
 
 export const itemPath = (kind, id) => `/${KIND_PATH[kind]}/${id}`;
 
-export const fmtPrice = (n) => {
-  const v = Number(n);
-  return `${Number.isInteger(v) ? v : v.toFixed(2).replace('.', ',')}\u00A0₽`;
-};
+export const fmtPrice = rub;
 
 export const discount = (it) =>
   it.oldPrice && it.oldPrice > it.price ? Math.round((1 - it.price / it.oldPrice) * 100) : 0;
@@ -46,6 +45,7 @@ export function normalizeCatalog({ products = [], planters = [], fertilizers = [
       price: Number(p.price),
       oldPrice: p.oldPrice ? Number(p.oldPrice) : null,
       badge: p.badge || '',
+      stock: typeof p.stock === 'number' ? p.stock : null,
       tone: p.tone,
       color: p.color,
       variant: p.variant || 0,

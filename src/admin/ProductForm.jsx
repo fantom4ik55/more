@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, ApiError } from './api.js';
 import { Plant } from '../components/Art.jsx';
 import ImageField from './ImageField.jsx';
-import { cleanMoney, cleanInt, cleanHex } from './inputs.js';
+import { cleanMoney, cleanInt, cleanHex, cleanDigits } from './inputs.js';
 import GalleryField from './GalleryField.jsx';
 
 const EMPTY = {
@@ -21,6 +21,7 @@ const EMPTY = {
   gallery: [],
   is_active: true,
   reservable: false,
+  stock: '',
   sort_order: '',
 };
 
@@ -35,6 +36,7 @@ const toForm = (it) =>
         old_price: it.old_price == null ? '' : String(it.old_price),
         sort_order: String(it.sort_order),
         description: it.description || '',
+        stock: it.stock == null ? '' : String(it.stock),
       }
     : { ...EMPTY };
 
@@ -108,6 +110,7 @@ export default function ProductForm({ item, categories, onClose, onSaved, onExpi
       payload[k] = f[k];
     });
     payload.old_price = f.old_price === '' ? null : f.old_price;
+    payload.stock = f.stock === '' ? null : Number(f.stock);
     if (f.sort_order === '') delete payload.sort_order;
     else payload.sort_order = Number(f.sort_order);
 
@@ -160,7 +163,9 @@ export default function ProductForm({ item, categories, onClose, onSaved, onExpi
               <input className="adm-input" inputMode="decimal" value={f.old_price} onChange={setWith('old_price', cleanMoney)} />
             </Field>
           </div>
-
+          <Field label="Остаток на складе, шт." error={errors.stock} hint="Пусто = без учёта. 0 = нет в наличии. Уменьшается при заказах">
+            <input className="adm-input" inputMode="numeric" value={f.stock} onChange={setWith('stock', cleanDigits)} placeholder="Без учёта" />
+          </Field>
           <Field label="Бейдж на карточке" error={errors.badge} hint="Например: Новинка, Хит, −15%">
             <input className="adm-input" value={f.badge} onChange={set('badge')} maxLength={40} />
           </Field>

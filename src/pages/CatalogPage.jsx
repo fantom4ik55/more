@@ -46,6 +46,7 @@ export default function CatalogPage() {
   const min = sp.get('min') || '';
   const max = sp.get('max') || '';
   const sale = sp.get('sale') === '1';
+  const instock = sp.get('instock') === '1';
   const q = sp.get('q') || '';
 
   const update = (patch) => {
@@ -85,6 +86,7 @@ export default function CatalogPage() {
     if (lo !== null) list = list.filter((i) => i.price >= lo);
     if (hi !== null) list = list.filter((i) => i.price <= hi);
     if (sale) list = list.filter((i) => discount(i) > 0);
+    if (instock) list = list.filter((i) => i.stock !== 0);
 
     let rank = null;
     if (q.trim()) {
@@ -101,10 +103,10 @@ export default function CatalogPage() {
 
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [typeList, activeGroups.join('|'), min, max, sale, q, sort, index]);
+  }, [typeList, activeGroups.join('|'), min, max, sale, instock, q, sort, index]);
 
   const activeCount =
-    Number(type !== 'all') + activeGroups.length + Number(min !== '') + Number(max !== '') + Number(sale) + Number(q.trim() !== '');
+    Number(type !== 'all') + activeGroups.length + Number(min !== '') + Number(max !== '') + Number(sale) + Number(instock) + Number(q.trim() !== '');
 
   // Появление страницы
   useGSAP(
@@ -203,7 +205,10 @@ export default function CatalogPage() {
               <input type="checkbox" checked={sale} onChange={(e) => update({ sale: e.target.checked })} />
               <span>Только со скидкой</span>
             </label>
-
+            <label className="fopt">
+              <input type="checkbox" checked={instock} onChange={(e) => update({ instock: e.target.checked })} />
+              <span>Только в наличии</span>
+            </label>
             {activeCount > 0 && (
               <button className="cat__reset" onClick={() => setSp({}, { replace: true })}>Сбросить фильтры</button>
             )}

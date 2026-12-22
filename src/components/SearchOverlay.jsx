@@ -4,11 +4,11 @@ import { useCatalog } from '../context/CatalogContext.jsx';
 import useAddToCart from '../hooks/useAddToCart.js';
 import { getLenis } from '../lib/scroll.js'; 
 import { buildIndex, search, norm, KIND_LABEL } from '../lib/search.js';
-import { itemPath } from '../lib/items.js';
+import { itemPath, fmtPrice } from '../lib/items.js';
 import Thumb from './Thumb.jsx';
 import { SearchIcon, CloseIcon, PlusIcon } from './Icons.jsx'; 
 
-const price = (n) => `${Number.isInteger(n) ? n : Number(n).toFixed(2).replace('.', ',')} ₽`;
+const price = fmtPrice;
  
 // Выделяет начало слова, которое совпало с запросом
 function Hl({ text, tokens }) {
@@ -209,6 +209,8 @@ function SearchPanel({ onClose }) {
 
                   {it.raw.reservable ? (
                     <span className="sres__rsv">Бронь</span>
+                  ) : typeof it.raw.stock === 'number' && it.raw.stock < 1 ? (
+                    <span className="sres__rsv">Нет</span>
                   ) : (
                     <button
                       className={`sres__add ${added === it.key ? 'is-done' : ''}`}

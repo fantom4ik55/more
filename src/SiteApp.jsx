@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { ScrollTrigger } from './lib/gsap.js';
 import { initScroll, getLenis } from './lib/scroll.js';
 import { useCatalog } from './context/CatalogContext.jsx';
@@ -22,6 +22,7 @@ import ProductPage from './pages/ProductPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import AccountPage from './pages/AccountPage.jsx';
 import { PAGE_SLUGS } from './data/pages.js';
+import NotFoundPage from './pages/NotFoundPage.jsx';
 
 const reduce =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -103,7 +104,7 @@ export default function SiteApp() {
             {PAGE_SLUGS.map((s) => (
               <Route key={s} path={`/${s}`} element={loaded ? <InfoPage key={s} slug={s} /> : null} />
             ))}
-            <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<NotFoundPage />} />
           </Routes>
 
           <Footer key={pathname} />

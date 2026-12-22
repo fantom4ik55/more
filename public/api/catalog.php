@@ -27,7 +27,11 @@ function gal($v): array {
 
 function rsv(array $r): array {
     $on = (bool)(int)($r['reservable'] ?? 0);
-    return ['reservable' => $on, 'reservedLeft' => $on ? max(0, (int)($r['reserved_left'] ?? 0)) : 0];
+    return [
+        'reservable' => $on,
+        'reservedLeft' => $on ? max(0, (int)($r['reserved_left'] ?? 0)) : 0,
+        'stock' => (array_key_exists('stock', $r) && $r['stock'] !== null) ? (int)$r['stock'] : null,
+    ];
 }
 
 try {

@@ -5,6 +5,7 @@ import { gsap, useGSAP } from '../lib/gsap.js';
 import { getLenis } from '../lib/scroll.js';
 import { useCatalog } from '../context/CatalogContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
+import { useReservedKey } from '../context/ReserveContext.jsx';
 import { toCartItem, flyToCart } from '../lib/cart.js';
 import { normalizeCatalog, fmtPrice, discount, KIND_LABEL_ONE, KIND_LABEL_PL } from '../lib/items.js';
 import { BRAND } from '../lib/brand.js';
@@ -12,10 +13,11 @@ import usePageMeta from '../hooks/usePageMeta.js';
 import Thumb from '../components/Thumb.jsx';
 import RichText from '../components/RichText.jsx';
 import CatalogCard from '../components/CatalogCard.jsx';
-import { ArrowIcon, PlusIcon, MinusIcon, CloseIcon } from '../components/Icons.jsx';
-import ReserveButton, { ReserveRibbon } from '../components/ReserveButton.jsx';
 import FavButton from '../components/FavButton.jsx';
 import Comments from '../components/Comments.jsx';
+import ReserveButton, { ReserveRibbon } from '../components/ReserveButton.jsx';
+import { StockRibbon, isSoldOut } from '../components/StockBadge.jsx';
+import { ArrowIcon, PlusIcon, MinusIcon, CloseIcon } from '../components/Icons.jsx';
 
 const plain = (text, n) => {
   const s = String(text).replace(/^(##\s+|-\s+)/gm, '').replace(/\s+/g, ' ').trim();
@@ -29,12 +31,13 @@ function Gallery({ item }) {
   const [i, setI] = useState(0);
   const [zoom, setZoom] = useState(false);
   const touch = useRef(null);
+  const reserved = useReservedKey(item.key, item.raw.reservable);
 
   const go = (d) => setI((x) => (x + d + imgs.length) % imgs.length);
 
   // В увеличенном режиме: клавиши ← → Esc и блокировка прокрутки страницы
   useEffect(() => {
-    if (!zoom) return;
+    if (!zoom) return undefined;
     const lenis = getLenis();
     lenis?.stop();
     const prev = document.body.style.overflow;
@@ -82,7 +85,9 @@ function Gallery({ item }) {
 
         {item.badge && <span className="card__badge">{item.badge}</span>}
         <ReserveRibbon k={item.key} on={Boolean(item.raw.reservable)} />
+        <StockRibbon stock={item.stock} hide={reserved} />
         <FavButton k={item.key} name={item.name} className="fav--stage" />
+
         {many && (
           <>
             <button className="pgal__nav pgal__nav--prev" onClick={() => go(-1)} aria-label="Предыдущее фото"><ArrowIcon dir="left" /></button>
@@ -133,6 +138,10 @@ function ProductView({ item, all }) {
   const [shared, setShared] = useState('');
 
   const disc = discount(item);
+  const stock = item.stock;
+  const out = isSoldOut(stock);
+  const maxQty = typeof stock === 'number' ? Math.max(1, Math.min(20, stock)) : 20;
+
   const desc = item.description
     ? plain(item.description, 170)
     : `${item.name}. Цена ${fmtPrice(item.price)}. Доставка и оплата при получении.`;
@@ -213,29 +222,40 @@ function ProductView({ item, all }) {
               {disc > 0 && <span className="pinfo__disc">−{disc}%</span>}
             </div>
 
-                     {item.raw.reservable ? (
-           <div className="pinfo__rsv">
-             <ReserveButton kind={item.kind} item={item.raw} size="lg" />
-             <p>
-               Эксклюзивный товар: его нельзя добавить в корзину, только забронировать. Бронь действует 1 час,
-               за это время мы свяжемся с вами. Если товар не заберут, он снова станет доступен.
-             </p>
-           </div>
-         ) : (
-           <>
-             <div className="pinfo__buy">
-               <div className="qty">
-                 <button onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="Меньше"><MinusIcon /></button>
-                 <span>{qty}</span>
-                 <button onClick={() => setQty((q) => Math.min(20, q + 1))} aria-label="Больше"><PlusIcon /></button>
-               </div>
-               <button className="btn btn--accent pinfo__add" onClick={addAll} data-magnetic>
-                 {added ? 'Добавлено ✓' : `В корзину · ${fmtPrice(item.price * qty)}`}
-               </button>
-             </div>
-             {added && <Link className="pinfo__cart" to="/cart">Перейти в корзину →</Link>}
-           </>
-         )}
+            {typeof stock === 'number' && (
+              <p className={`pinfo__stock ${out ? 'is-out' : stock <= 3 ? 'is-low' : ''}`}>
+                {out ? 'Нет в наличии' : stock <= 3 ? `Осталось ${stock} шт.` : `В наличии: ${stock} шт.`}
+              </p>
+            )}
+
+            {item.raw.reservable ? (
+              <div className="pinfo__rsv">
+                <ReserveButton kind={item.kind} item={item.raw} size="lg" />
+                <p>
+                  Эксклюзивный товар: его нельзя добавить в корзину, только забронировать. Бронь действует 1 час,
+                  за это время мы свяжемся с вами. Если товар не заберут, он снова станет доступен.
+                </p>
+              </div>
+            ) : out ? (
+              <div className="pinfo__rsv">
+                <button className="btn pinfo__add" disabled>Нет в наличии</button>
+                <p>Этого товара сейчас нет. Добавьте его в избранное (сердечко на фото), чтобы не потерять.</p>
+              </div>
+            ) : (
+              <>
+                <div className="pinfo__buy">
+                  <div className="qty">
+                    <button onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="Меньше"><MinusIcon /></button>
+                    <span>{qty}</span>
+                    <button onClick={() => setQty((q) => Math.min(maxQty, q + 1))} disabled={qty >= maxQty} aria-label="Больше"><PlusIcon /></button>
+                  </div>
+                  <button className="btn btn--accent pinfo__add" onClick={addAll} data-magnetic>
+                    {added ? 'Добавлено ✓' : `В корзину · ${fmtPrice(item.price * qty)}`}
+                  </button>
+                </div>
+                {added && <Link className="pinfo__cart" to="/cart">Перейти в корзину →</Link>}
+              </>
+            )}
 
             <ul className="pinfo__perks">
               <li><b>Оплата при получении</b><span>Платите курьеру или в магазине после осмотра. <Link to="/delivery">Подробнее</Link></span></li>
@@ -271,7 +291,9 @@ function ProductView({ item, all }) {
             )}
           </div>
         )}
+
         <Comments kind={item.kind} id={item.id} />
+
         {related.length > 0 && (
           <div className="prelated">
             <div className="prelated__head">

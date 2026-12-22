@@ -1,5 +1,4 @@
 <?php
-require_once __DIR__ . '/../_telegram.php';
 require_once __DIR__ . '/../_account.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_out(405, ['ok' => false, 'error' => 'Метод не поддерживается']);
@@ -26,8 +25,7 @@ try {
 
     $st = $pdo->prepare("SELECT name FROM `{$TABLES[$kind]}` WHERE id = ? AND is_active = 1");
     $st->execute([$itemId]);
-    $itemName = $st->fetchColumn();
-    if ($itemName === false) json_out(404, ['ok' => false, 'error' => 'Товар не найден']);
+    if ($st->fetchColumn() === false) json_out(404, ['ok' => false, 'error' => 'Товар не найден']);
 
     // ── Проверка текста ──
     $body = is_string($in['body'] ?? null) ? $in['body'] : '';
@@ -65,28 +63,11 @@ try {
 
     $pdo->prepare('INSERT INTO comments (kind, item_id, user_id, author, rating, body) VALUES (?, ?, ?, ?, ?, ?)')
         ->execute([$kind, $itemId, $uid, $author, $rating, $body]);
-    $cid = (int)$pdo->lastInsertId();
-
-    // Уведомление владельцу (если Telegram недоступен, отзыв всё равно сохранён)
-    $c = tg_cfg();
-    if ($c['token'] !== '' && $c['chat_id'] !== '') {
-        $esc = function ($s) { return htmlspecialchars((string)$s, ENT_NOQUOTES, 'UTF-8'); };
-        tg_call('sendMessage', [
-            'chat_id' => $c['chat_id'],
-            'text' => "💬 <b>Новый отзыв</b>\n\n<b>Товар:</b> " . $esc($itemName)
-                . "\n<b>Автор:</b> " . $esc($author) . ' (' . $esc($u['phone']) . ')'
-                . ($rating ? "\n<b>Оценка:</b> {$rating} из 5" : '')
-                . "\n\n" . $esc(mb_substr($body, 0, 500))
-                . "\n\nСкрыть отзыв можно в админке, вкладка «Отзывы».",
-            'parse_mode' => 'HTML',
-            'disable_web_page_preview' => true,
-        ], 12);
-    }
 
     json_out(200, [
         'ok' => true,
         'item' => [
-            'id' => $cid,
+            'id' => (int)$pdo->lastInsertId(),
             'author' => $author,
             'rating' => $rating,
             'body' => $body,

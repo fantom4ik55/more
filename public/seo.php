@@ -29,7 +29,7 @@ function cut(string $s, int $n): string {
 }
 
 function money(float $n): string {
-    return (floor($n) == $n ? (string)(int)$n : number_format($n, 2, ',', '')) . ' ₽';
+    return number_format($n, floor($n) == $n ? 0 : 2, ',', ' ') . ' ₽';
 }
 
 // Название сайта и картинка по умолчанию берём из index.html
@@ -122,7 +122,7 @@ if (isset($tables[$seg]) && $id > 0) {
 
             $ogType = 'product';
             $extra[] = '<meta property="product:price:amount" content="' . attr(number_format($price, 2, '.', '')) . '">';
-            $extra[] = '<meta property="product:price:currency" content="EUR">';
+            $extra[] = '<meta property="product:price:currency" content="RUB">';
 
             $ld = [
                 '@context' => 'https://schema.org',
@@ -134,8 +134,9 @@ if (isset($tables[$seg]) && $id > 0) {
                 'offers' => [
                     '@type' => 'Offer',
                     'price' => number_format($price, 2, '.', ''),
-                    'priceCurrency' => 'EUR',
-                    'availability' => 'https://schema.org/InStock',
+                    'priceCurrency' => 'RUB',
+                    'availability' => (isset($row['stock']) && $row['stock'] !== null && (int)$row['stock'] < 1)
+                        ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
                     'url' => $origin . $path,
                 ],
             ];

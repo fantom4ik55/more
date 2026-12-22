@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { api, ApiError } from './api.js';
+import { rub } from '../lib/currency.js';
 
 const KIND = { plant: 'Растение', planter: 'Кашпо', care: 'Уход' };
 const STATUS = { active: 'Действует', expired: 'Истекла', released: 'Снята' };
 const TONE = { active: 'warn', expired: '', released: '' };
-const money = (n) => `${Number(n).toFixed(2).replace('.', ',')} ₽`;
+const money = rub;
 const left = (s) => (s >= 60 ? `${Math.ceil(s / 60)} мин` : `${s} сек`);
 
 export default function ReservationsPage({ onExpire }) {

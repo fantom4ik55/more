@@ -79,6 +79,7 @@ export default function Footer() {
             <Link to="/delivery">Доставка и оплата</Link>
             <Link to="/warranty">Гарантия</Link>
             <Link to="/care">Уход за растениями</Link>
+            <Link to="/account">Личный кабинет</Link>
           </div>
           <div>
             <h4>Контакты</h4>

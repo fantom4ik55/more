@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, ApiError } from './api.js';
 import { Plant } from '../components/Art.jsx';
 import ProductForm from './ProductForm.jsx';
+import { rub } from '../lib/currency.js';
 
-const money = (n) => `${Number(n).toFixed(2).replace('.', ',')}₽`;
+const money = rub;
 
 export default function ProductsPage({ onExpire }) {
   const [items, setItems] = useState(null);
@@ -126,7 +127,7 @@ export default function ProductsPage({ onExpire }) {
                 <th></th>
                 <th>Название</th>
                 <th>Категория</th>
-                <th>Цена</th>
+                <th>Цена</th><th>Остаток</th>
                 <th>На сайте</th>
                 <th title={filtering ? 'Очистите поиск, чтобы менять порядок' : ''}>Порядок</th>
                 <th></th>
@@ -149,6 +150,15 @@ export default function ProductsPage({ onExpire }) {
                   <td>
                     {money(p.price)}
                     {p.old_price != null && <s className="adm-old">{money(p.old_price)}</s>}
+                  </td>
+                  <td>
+                    {p.stock == null ? (
+                      <span className="adm-hint">без учёта</span>
+                    ) : (
+                      <span className={`adm-badge ${p.stock === 0 ? 'err' : p.stock <= 3 ? 'warn' : 'ok'}`}>
+                        {p.stock === 0 ? 'нет' : `${p.stock} шт.`}
+                      </span>
+                    )}
                   </td>
                   <td>
                     <button
@@ -175,7 +185,7 @@ export default function ProductsPage({ onExpire }) {
                 </tr>
               ))}
               {shown.length === 0 && (
-                <tr><td colSpan={7} className="adm-empty">Ничего не найдено</td></tr>
+                <tr><td colSpan={8} className="adm-empty">Ничего не найдено</td></tr>
               )}
             </tbody>
           </table>
