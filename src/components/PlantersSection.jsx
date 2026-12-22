@@ -95,15 +95,7 @@ export default function PlantersSection() {
         );
       });
 
-      // Чётные плитки едут быстрее нечётных
-      if (window.innerWidth > 640) {
-        const grid = root.current.querySelector('.planters__grid');
-        gsap.to(gsap.utils.toArray('.tile:nth-child(even)', root.current), {
-          y: -60,
-          ease: 'none',
-          scrollTrigger: { trigger: grid, start: 'top bottom', end: 'bottom top', scrub: true },
-        });
-      }
+       
     },
     { scope: root }
   );

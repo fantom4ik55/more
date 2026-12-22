@@ -13,7 +13,7 @@ export default function ReserveButton({ kind, item, size = 'sm' }) {
     return (
       <button
         type="button"
-        className={`rsv ${lg ? 'rsv--lg' : ''}`}
+        className={`rsv${lg ? ' rsv--lg' : ''}`}
         disabled
         aria-label={mine ? 'Это ваша бронь' : 'Товар забронирован'}
       >
@@ -26,7 +26,7 @@ export default function ReserveButton({ kind, item, size = 'sm' }) {
 
   if (typeof item.stock === 'number' && item.stock < 1) {
     return (
-      <button type="button" className={`rsv ${lg ? 'rsv--lg' : ''}`} disabled>
+      <button type="button" className={`rsv${lg ? ' rsv--lg' : ''}`} disabled>
         <LockIcon /> Нет в наличии
       </button>
     );
@@ -38,7 +38,7 @@ export default function ReserveButton({ kind, item, size = 'sm' }) {
       className={`rsv ${lg ? 'rsv--lg' : ''}`}
       onClick={() => open({ kind, id: item.id, name: item.name, price: item.price })}
     >
-      <LockIcon /> Забронировать
+      Бронь
     </button>
   );
 }
