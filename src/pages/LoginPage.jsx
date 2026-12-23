@@ -3,15 +3,10 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { gsap, useGSAP } from '../lib/gsap.js';
 import { accountApi } from '../lib/account.js';
 import { useAccount } from '../context/AccountContext.jsx';
-import { useCatalog } from '../context/CatalogContext.jsx';
 import { BRAND } from '../lib/brand.js';
 import usePageMeta from '../hooks/usePageMeta.js';
 import Title from '../components/Title.jsx';
-import Captcha from '../components/Captcha.jsx';
 import { ArrowIcon } from '../components/Icons.jsx';
-
-// Галочка рассылки по умолчанию. true = отмечена заранее: юридически слабое основание, не рекомендуется
-const NEWS_DEFAULT = false;
 
 // Возвращаем человека только на страницы этого же сайта
 const safeNext = (v) => (typeof v === 'string' && /^\/(?!\/)[^\\]*$/.test(v) ? v : '/account');
@@ -24,17 +19,11 @@ export default function LoginPage() {
   const [sp] = useSearchParams();
   const next = safeNext(sp.get('next'));
   const { status, signIn } = useAccount();
-  const { settings } = useCatalog();
-
-  const needCap = Boolean(settings.ts_key);
-  const capRef = useRef(null);
-  const [cap, setCap] = useState('');
 
   const [phase, setPhase] = useState('idle'); // idle | starting | waiting | error
   const [req, setReq] = useState(null);
   const [awaiting, setAwaiting] = useState(false);
   const [agree, setAgree] = useState(false);
-  const [news, setNews] = useState(NEWS_DEFAULT);
   const [msg, setMsg] = useState('');
 
   useGSAP(
@@ -86,22 +75,13 @@ export default function LoginPage() {
 
   const start = async () => {
     if (!agree || phase === 'starting') return;
-
-    if (needCap && !cap) {
-      setMsg('Идёт проверка, что вы не робот. Подождите секунду и нажмите кнопку ещё раз.');
-      setPhase('error');
-      return;
-    }
-
     setPhase('starting');
     setMsg('');
     setAwaiting(false);
     try {
-      setReq(await accountApi.loginStart({ captcha: cap, news }));
-      setCap('');
+      setReq(await accountApi.loginStart());
       setPhase('waiting');
     } catch (e) {
-      capRef.current?.reset();
       setMsg(e.message);
       setPhase('error');
     }
@@ -111,7 +91,6 @@ export default function LoginPage() {
     setReq(null);
     setAwaiting(false);
     setMsg('');
-    setCap('');
     setPhase('idle');
   };
 
@@ -119,7 +98,7 @@ export default function LoginPage() {
     <section className="infopage" ref={root}>
       <div className="container">
         <span className="eyebrow js-in">Личный кабинет</span>
-        <Title as="h1" className="info__title" lines={['Вход', { em: 'и регистрация' }]} />
+        <Title as="h1" className="info__title" lines={['Вход', { em: 'через Telegram' }]} />
 
         <div className="loginbox js-in">
           {(phase === 'idle' || phase === 'starting' || phase === 'error') && (
@@ -136,13 +115,6 @@ export default function LoginPage() {
                   <a href="/privacy" target="_blank" rel="noopener noreferrer">политикой конфиденциальности</a>
                 </span>
               </label>
-
-              <label className="consent">
-                <input type="checkbox" checked={news} onChange={(e) => setNews(e.target.checked)} />
-                <span>Хочу получать новости и скидки магазина в Telegram (необязательно, отписаться можно в любой момент)</span>
-              </label>
-
-              <Captcha ref={capRef} onToken={setCap} />
 
               {msg && <div className="form-error" role="alert">{msg}</div>}
 
