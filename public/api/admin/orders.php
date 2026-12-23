@@ -29,8 +29,9 @@ function cast_order(array $r): array {
     ];
 }
 
-// Остатки: $dir = 1 вернуть на склад, -1 снова забрать. Возвращает текст ошибки или null
-function stock_adjust(PDO $pdo, array $tables, array $items, int $dir): ?string {
+// Остатки: $dir = 1 вернуть на склад, -1 снова забрать. Возвращает текст ошибки или null.
+// В $restocked попадают товары, которые были «нет в наличии» и снова появились.
+function stock_adjust(PDO $pdo, array $tables, array $items, int $dir, array &$restocked = []): ?string {
     foreach ($items as $it) {
         $kind = (string)($it['kind'] ?? '');
         $id = (int)($it['id'] ?? 0);
@@ -49,6 +50,7 @@ function stock_adjust(PDO $pdo, array $tables, array $items, int $dir): ?string 
             }
             $pdo->prepare("UPDATE `{$t}` SET stock = stock - ? WHERE id = ?")->execute([$qty, $id]);
         } else {
+            if ((int)$r['stock'] < 1) $restocked[] = [$kind, $id];
             $pdo->prepare("UPDATE `{$t}` SET stock = stock + ? WHERE id = ?")->execute([$qty, $id]);
         }
     }
@@ -79,11 +81,12 @@ try {
         $old = (string)$row['status'];
         $state = (int)$row['stock_state']; // 0: остатки не списывались, 1: списаны, 2: возвращены
         $newState = $state;
+        $restocked = [];
         $items = json_decode((string)$row['items'], true);
         $items = is_array($items) ? $items : [];
 
         if ($status === 'cancelled' && $old !== 'cancelled' && $state === 1) {
-            stock_adjust($pdo, $TABLES, $items, 1);
+            stock_adjust($pdo, $TABLES, $items, 1, $restocked);
             $newState = 2;
         } elseif ($old === 'cancelled' && $status !== 'cancelled' && $state === 2) {
             $err = stock_adjust($pdo, $TABLES, $items, -1);
@@ -94,9 +97,11 @@ try {
             $newState = 1;
         }
 
-    $pdo->prepare('UPDATE orders SET status = ?, stock_state = ? WHERE id = ?')->execute([$status, $newState, $id]);
-     $pdo->commit();
+        $pdo->prepare('UPDATE orders SET status = ?, stock_state = ? WHERE id = ?')->execute([$status, $newState, $id]);
+        $pdo->commit();
 
+        // Отмена заказа вернула товар на склад: сообщаем тем, у кого он в избранном
+        foreach ($restocked as [$rk, $ri]) notify_back_in_stock($pdo, $rk, $ri, 8);
      // Сообщаем покупателю (только если он оформил заказ, будучи вошедшим в кабинет)
      $notify = 'skip';
      if ($old !== $status && in_array($status, ['confirmed', 'shipped', 'done', 'cancelled'], true)) {

@@ -100,7 +100,12 @@ export default function Footer() {
 
         <div className="footer__bottom">
           <span>© {new Date().getFullYear()} {BRAND}</span>
-          <Link to="/privacy">Политика конфиденциальности</Link>
+          <span className="footer__legal">
+            <Link to="/privacy">Политика конфиденциальности</Link>
+            <button type="button" className="linkbtn" onClick={() => window.dispatchEvent(new Event('greenery:cookies'))}>
+              Настройки cookie
+            </button>
+          </span>
         </div>
       </div>
     </footer>

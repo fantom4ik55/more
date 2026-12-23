@@ -37,7 +37,9 @@
 </IfModule>
 RewriteEngine On
 RewriteBase /
-
+RewriteCond %{HTTP_HOST} ^(www\.)?старый-домен\.ru$ [NC,OR]
+RewriteCond %{HTTP_HOST} ^www\.greenerys\.ru$ [NC]
+RewriteRule ^ https://greenerys.ru%{REQUEST_URI} [R=301,L]
 # ── Карта сайта и страницы с метатегами для превью ссылок ──
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 RewriteRule ^(plant|planter|fertilizer)/([0-9]+)/?$ seo.php?seg=$1&id=$2 [L,QSA]

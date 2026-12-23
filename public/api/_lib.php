@@ -515,3 +515,58 @@ function form_token_error(string $reason): array {
         'error' => $msg[$reason] ?? 'Страница устарела. Обновите её (Ctrl+F5) и повторите.',
     ];
 }
+
+// ── Капча Cloudflare Turnstile (если ключи не заданы в config.php, проверка отключена) ──
+
+function captcha_enabled(): bool {
+    $t = cfg()['turnstile'] ?? [];
+    return !empty($t['site_key']) && !empty($t['secret']);
+}
+
+// Возвращает текст ошибки или null, если проверка пройдена (или отключена)
+function captcha_verify($token): ?string {
+    if (!captcha_enabled()) return null;
+
+    $token = is_string($token) ? trim($token) : '';
+    if ($token === '' || strlen($token) > 2048) {
+        return 'Подтвердите, что вы не робот. Если проверка не появилась, подождите секунду.';
+    }
+    if (!function_exists('curl_init')) return null;
+
+    $ch = curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => http_build_query([
+            'secret' => (string)cfg()['turnstile']['secret'],
+            'response' => $token,
+            'remoteip' => client_ip(),
+        ]),
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 4,
+        CURLOPT_TIMEOUT => 8,
+    ]);
+    $raw = curl_exec($ch);
+    $err = curl_error($ch);
+    curl_close($ch);
+
+    if ($raw === false) {
+        error_log('turnstile: ' . $err);
+        return null; // нет связи с Cloudflare: покупателей не блокируем
+    }
+
+    $j = json_decode((string)$raw, true);
+    if (is_array($j) && !empty($j['success'])) return null;
+    return 'Проверка не пройдена. Обновите страницу и попробуйте ещё раз.';
+}
+
+// Сокращённый IP для журнала согласий: последняя часть обнуляется
+function mask_ip(string $ip): string {
+    $bin = @inet_pton($ip);
+    if ($bin === false) return '';
+    if (strlen($bin) === 4) {
+        $bin[3] = "\0";
+    } else {
+        $bin = substr($bin, 0, 6) . str_repeat("\0", 10);
+    }
+    return (string)inet_ntop($bin);
+}

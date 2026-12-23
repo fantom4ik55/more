@@ -375,6 +375,64 @@ function AntispamCard({ onExpire }) {
     </div>
   );
 }
+/* ───────── Согласия на cookie ───────── */
+function ConsentsCard({ onExpire }) {
+  const [d, setD] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api
+      .consents()
+      .then(setD)
+      .catch((e) => (e instanceof ApiError && e.status === 401 ? onExpire() : setError(e.message)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div className="adm-card">
+      <h2>Согласия на cookie</h2>
+      <p className="adm-hint">
+        Каждый выбор в плашке cookie записывается в базу: дата, случайный идентификатор браузера, сокращённый IP и браузер.
+        Записи хранятся 3 года, чтобы можно было подтвердить согласие.
+      </p>
+
+      {error && <div className="adm-alert" role="alert">{error}</div>}
+      {!d && !error && <p className="adm-hint">Считаем…</p>}
+
+      {d && (
+        <>
+          <div className="adm-badges">
+            <span className="adm-badge">Решений всего: {d.total}</span>
+            <span className="adm-badge">Браузеров: {d.visitors}</span>
+            <span className="adm-badge ok">Разрешили аналитику: {d.now.yes}</span>
+            <span className="adm-badge">Только необходимые: {d.now.no}</span>
+          </div>
+
+          {d.recent.length > 0 && (
+            <div className="adm-tablewrap adm-tablewrap--flat">
+              <table className="adm-table">
+                <thead>
+                  <tr><th>Дата</th><th>Браузер</th><th>Выбор</th><th>IP</th><th>Версия</th></tr>
+                </thead>
+                <tbody>
+                  {d.recent.map((r) => (
+                    <tr key={r.id}>
+                      <td>{r.created_at.slice(0, 16)}</td>
+                      <td title={r.ua}>{r.visitor}{r.user_id ? ` · пользователь ${r.user_id}` : ''}</td>
+                      <td>{r.analytics ? 'Принять все' : 'Только необходимые'}</td>
+                      <td>{r.ip}</td>
+                      <td>{r.version}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
 export default function ServicePage({ onExpire }) {
   return (
     <section>
@@ -390,6 +448,7 @@ export default function ServicePage({ onExpire }) {
       <UploadsCard onExpire={onExpire} />
       <SecurityCard onExpire={onExpire} />
       <AntispamCard onExpire={onExpire} />
+      <ConsentsCard onExpire={onExpire} />
     </section>
   );
 }

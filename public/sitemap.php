@@ -7,7 +7,8 @@ if (!preg_match('/^[a-z0-9.-]+(:\d+)?$/i', $host)) {
     http_response_code(400);
     exit;
 }
-$origin = 'https://' . $host;
+$cfgUrl = rtrim((string)(cfg()['site_url'] ?? ''), '/');
+$origin = $cfgUrl !== '' ? $cfgUrl : 'https://' . $host;
 
 header('Content-Type: application/xml; charset=utf-8');
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";

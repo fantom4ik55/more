@@ -14,6 +14,7 @@ import ReserveButton, { ReserveRibbon } from './ReserveButton.jsx';
 import { StockRibbon, StockNote, isSoldOut } from './StockBadge.jsx';
 import { ArrowIcon, PlusIcon } from './Icons.jsx';
 
+const HOME_LIMIT = 6; // сколько карточек показывать на главной, остальные в каталоге
 function Tile({ p }) {
   const media = useRef(null);
   const addToCart = useAddToCart();
@@ -116,7 +117,7 @@ export default function PlantersSection() {
         </div>
 
         <div className="planters__grid">
-          {planters.map((p) => (
+          {planters.slice(0, HOME_LIMIT).map((p) => (
             <Tile key={p.id} p={p} />
           ))}
         </div>

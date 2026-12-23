@@ -132,7 +132,7 @@ function Gallery({ item }) {
 function ProductView({ item, all }) {
   const root = useRef(null);
   const timer = useRef(null);
-  const { add } = useCart();
+  const { add, items } = useCart();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [shared, setShared] = useState('');
@@ -140,7 +140,14 @@ function ProductView({ item, all }) {
   const disc = discount(item);
   const stock = item.stock;
   const out = isSoldOut(stock);
-  const maxQty = typeof stock === 'number' ? Math.max(1, Math.min(20, stock)) : 20;
+    // Сколько штук ещё можно добавить: остаток минус то, что уже в корзине
+  const inCart = items.find((i) => i.key === item.key)?.qty || 0;
+  const left = typeof stock === 'number' ? Math.max(0, stock - inCart) : null;
+  const allIn = left === 0 && !out;
+  const maxQty = left === null ? 20 : Math.max(1, Math.min(20, left));
+  useEffect(() => {
+    setQty((q) => Math.min(q, maxQty));
+  }, [maxQty]);
 
   const desc = item.description
     ? plain(item.description, 170)
@@ -172,7 +179,8 @@ function ProductView({ item, all }) {
 
   const addAll = (e) => {
     const ci = toCartItem(item.kind, item.raw);
-    for (let n = 0; n < qty; n += 1) add(ci);
+    const times = left === null ? qty : Math.min(qty, left);
+    for (let n = 0; n < times; n += 1) add(ci);
     flyToCart(e.currentTarget);
     setAdded(true);
     clearTimeout(timer.current);
@@ -245,15 +253,15 @@ function ProductView({ item, all }) {
               <>
                 <div className="pinfo__buy">
                   <div className="qty">
-                    <button onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="Меньше"><MinusIcon /></button>
+                    <button onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1 || allIn} aria-label="Меньше"><MinusIcon /></button>
                     <span>{qty}</span>
-                    <button onClick={() => setQty((q) => Math.min(maxQty, q + 1))} disabled={qty >= maxQty} aria-label="Больше"><PlusIcon /></button>
+                    <button onClick={() => setQty((q) => Math.min(maxQty, q + 1))} disabled={qty >= maxQty || allIn} aria-label="Больше"><PlusIcon /></button>
                   </div>
-                  <button className="btn btn--accent pinfo__add" onClick={addAll} data-magnetic>
-                    {added ? 'Добавлено ✓' : `В корзину · ${fmtPrice(item.price * qty)}`}
+                  <button className="btn btn--accent pinfo__add" onClick={addAll} disabled={allIn} data-magnetic>
+                    {allIn ? 'Весь остаток в корзине' : added ? 'Добавлено ✓' : `В корзину · ${fmtPrice(item.price * qty)}`}
                   </button>
                 </div>
-                {added && <Link className="pinfo__cart" to="/cart">Перейти в корзину →</Link>}
+                {(added || allIn) && <Link className="pinfo__cart" to="/cart">Перейти в корзину →</Link>}
               </>
             )}
 

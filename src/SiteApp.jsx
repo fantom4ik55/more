@@ -23,6 +23,7 @@ import LoginPage from './pages/LoginPage.jsx';
 import AccountPage from './pages/AccountPage.jsx';
 import { PAGE_SLUGS } from './data/pages.js';
 import NotFoundPage from './pages/NotFoundPage.jsx';
+import CookieBanner from './components/CookieBanner.jsx';
 
 const reduce =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -91,7 +92,7 @@ export default function SiteApp() {
           <Header ready={ready} onSearch={() => setSearchOpen(true)} />
           <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
           <ReserveModal />
-
+          <CookieBanner ready={ready} />
           <Routes>
             <Route path="/" element={loaded ? <Home ready={ready} /> : null} />
             <Route path="/cart" element={<CartPage />} />

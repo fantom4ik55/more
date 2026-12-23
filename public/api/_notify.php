@@ -68,3 +68,60 @@ function notify_order_status(PDO $pdo, int $userId, string $number, string $stat
     $r = tg_call('sendMessage', $params, $timeout);
     return !empty($r['ok']) ? 'sent' : 'failed';
 }
+
+// Товар из избранного снова в наличии: сообщаем тем, у кого он в избранном.
+// Возвращает число отправленных сообщений.
+function notify_back_in_stock(PDO $pdo, string $kind, int $id, int $budget = 12): int {
+    $tables = ['plant' => 'products', 'planter' => 'planters', 'care' => 'fertilizers'];
+    $paths = ['plant' => 'plant', 'planter' => 'planter', 'care' => 'fertilizer'];
+    if (!isset($tables[$kind]) || $id < 1) return 0;
+
+    try {
+        $st = $pdo->prepare("SELECT name, price, stock, is_active FROM `{$tables[$kind]}` WHERE id = ?");
+        $st->execute([$id]);
+        $it = $st->fetch();
+        if (!$it || !(int)$it['is_active'] || $it['stock'] === null || (int)$it['stock'] < 1) return 0;
+
+        $st = $pdo->prepare(
+            'SELECT u.id, u.tg_chat_id FROM favorites f JOIN users u ON u.id = f.user_id
+             WHERE f.kind = ? AND f.item_id = ? AND u.is_blocked = 0 AND u.notify_stock = 1 AND u.tg_chat_id IS NOT NULL
+             LIMIT 300'
+        );
+        $st->execute([$kind, $id]);
+        $users = $st->fetchAll();
+    } catch (Throwable $e) {
+        error_log('back_in_stock: ' . $e->getMessage());
+        return 0;
+    }
+    if (!$users) return 0;
+
+    $origin = site_origin();
+    $url = $origin ? "{$origin}/{$paths[$kind]}/{$id}" : '';
+    $text = notify_setting($pdo, 'company') ?: 'Магазин';
+    $text .= "\n\nТовар из вашего избранного снова в наличии:\n" . $it['name'] . "\nЦена: " . notify_money($it['price']);
+    if ($url !== '') $text .= "\n\n" . $url;
+    $text .= "\n\nОтключить такие сообщения можно в личном кабинете, раздел «Данные».";
+
+    $sent = 0;
+    $started = microtime(true);
+    foreach ($users as $u) {
+        if (microtime(true) - $started > $budget) break;
+
+        // Не чаще одного сообщения об одном товаре одному человеку в 6 часов
+        $key = (int)$u['id'] . '-' . $kind . '-' . $id;
+        if (rate_count($pdo, 'stk', $key, 6 * 3600) > 0) continue;
+
+        $params = ['chat_id' => (int)$u['tg_chat_id'], 'text' => $text, 'disable_web_page_preview' => true];
+        if ($url !== '') {
+            $params['reply_markup'] = ['inline_keyboard' => [[['text' => 'Открыть товар', 'url' => $url]]]];
+        }
+
+        $r = tg_call('sendMessage', $params, 5);
+        if (!empty($r['ok'])) {
+            rate_add($pdo, 'stk', $key);
+            $sent++;
+        }
+        usleep(50000);
+    }
+    return $sent;
+}

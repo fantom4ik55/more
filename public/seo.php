@@ -13,7 +13,8 @@ if (!is_file($tplFile)) {
 $html = (string)file_get_contents($tplFile);
 
 $host = (string)($_SERVER['HTTP_HOST'] ?? '');
-$origin = preg_match('/^[a-z0-9.-]+(:\d+)?$/i', $host) ? 'https://' . $host : '';
+$cfgUrl = rtrim((string)(cfg()['site_url'] ?? ''), '/');
+$origin = $cfgUrl !== '' ? $cfgUrl : (preg_match('/^[a-z0-9.-]+(:\d+)?$/i', $host) ? 'https://' . $host : '');
 
 function attr(string $s): string {
     return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');

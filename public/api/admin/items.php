@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/../_lib.php';
+require __DIR__ . '/../_notify.php';
 require_admin();
 
 $S = schema();
@@ -50,11 +50,27 @@ try {
         $vals = array_values($data);
         $vals[] = $id;
 
+                // Был ли товар «нет в наличии» до этого изменения
+        $wasOut = false;
+        if (array_key_exists('stock', $data) && in_array($type, ['products', 'planters', 'fertilizers'], true)) {
+            $o = $pdo->prepare("SELECT stock FROM `{$table}` WHERE id = ?");
+            $o->execute([$id]);
+            $oldStock = $o->fetchColumn();
+            $wasOut = $oldStock !== false && $oldStock !== null && (int)$oldStock < 1;
+        }
+
         $pdo->prepare("UPDATE `{$table}` SET " . implode(', ', $sets) . ' WHERE id = ?')->execute($vals);
+
+        // Товар появился: сообщаем тем, у кого он в избранном
+        $notified = 0;
+        if ($wasOut && isset($data['stock']) && (int)$data['stock'] >= 1) {
+            $kindMap = ['products' => 'plant', 'planters' => 'planter', 'fertilizers' => 'care'];
+            $notified = notify_back_in_stock($pdo, $kindMap[$type], $id);
+        }
 
         $item = fetch_item($pdo, $table, $spec, $id);
         if (!$item) json_out(404, ['ok' => false, 'error' => 'Запись не найдена']);
-        json_out(200, ['ok' => true, 'item' => $item]);
+        json_out(200, ['ok' => true, 'item' => $item, 'notified' => $notified]);
     }
 
     // Создание

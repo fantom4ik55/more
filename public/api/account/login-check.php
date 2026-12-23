@@ -46,7 +46,7 @@ try {
             if (!$user) json_out(200, ['ok' => true, 'status' => 'denied']);
 
             $csrf = user_login($pdo, (int)$user['id']);
-            json_out(200, ['ok' => true, 'status' => 'ok', 'user' => user_public($user), 'csrf' => $csrf]);
+            json_out(200, ['ok' => true, 'status' => 'ok', 'user' => user_full($pdo, $user), 'csrf' => $csrf]);
         case 'pending':
             json_out(200, ['ok' => true, 'status' => 'pending']);
         default:

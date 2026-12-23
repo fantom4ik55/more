@@ -119,4 +119,5 @@ export const api = {
   comments: () => request('/admin/comments.php'),
   commentAction: (id, action) => post(`/admin/comments.php?action=${action}&id=${id}`),
   antispam: () => request('/admin/antispam.php'),
+  consents: () => request('/admin/consents.php'),
 };

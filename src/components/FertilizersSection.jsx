@@ -12,6 +12,7 @@ import ReserveButton, { ReserveRibbon } from './ReserveButton.jsx';
 import { StockRibbon, StockNote, isSoldOut } from './StockBadge.jsx';
 import { ArrowIcon, PlusIcon } from './Icons.jsx';
 
+const HOME_LIMIT = 6; // сколько карточек показывать на главной, остальные в каталоге
 function FertCard({ f, onAdd }) {
   const key = `care-${f.id}`;
   const to = `/fertilizer/${f.id}`;
@@ -117,7 +118,7 @@ export default function FertilizersSection() {
         </div>
 
         <div className="fert__grid">
-          {fertilizers.map((f) => (
+          {fertilizers.slice(0, HOME_LIMIT).map((f) => (
             <FertCard key={f.id} f={f} onAdd={addToCart} />
           ))}
         </div>

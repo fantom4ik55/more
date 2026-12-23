@@ -90,3 +90,20 @@ export async function fetchFormToken() {
   if (!d?.ok || !d.token) throw new Error('token');
   return d.token;
 }
+
+// Запись выбора в плашке cookie. Возвращает true, если сервер сохранил запись
+export async function sendConsent(payload) {
+  try {
+    const res = await fetch(`${API}/consent.php`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+      credentials: 'same-origin',
+      signal: AbortSignal.timeout(8000),
+    });
+    const d = await res.json().catch(() => null);
+    return Boolean(res.ok && d?.ok);
+  } catch {
+    return false;
+  }
+}

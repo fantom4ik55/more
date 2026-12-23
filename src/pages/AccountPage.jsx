@@ -127,6 +127,9 @@ function FavoritesTab() {
   return (
     <>
       <p className="cat__count">{list.length} {plural(list.length, ['товар', 'товара', 'товаров'])}</p>
+      <p className="field__hint" style={{ marginTop: -14, marginBottom: 20 }}>
+        Если товар из избранного закончился, мы напишем вам в Telegram, когда он снова появится.
+      </p>
       <div className="cat__grid">
         {list.map((it, i) => <CatalogCard key={it.key} item={it} index={i} />)}
       </div>
@@ -140,6 +143,8 @@ function ProfileTab() {
   const [name, setName] = useState(user.name || '');
   const [email, setEmail] = useState(user.email || '');
   const [notify, setNotify] = useState(user.notify_orders !== false);
+  const [notifyStock, setNotifyStock] = useState(user.notify_stock !== false);
+  const [news, setNews] = useState(Boolean(user.subscribed));
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
@@ -160,7 +165,13 @@ function ProfileTab() {
 
     setBusy(true);
     try {
-      const d = await accountApi.saveProfile({ name: n, email: email.trim(), notify_orders: notify });
+      const d = await accountApi.saveProfile({
+        name: n,
+        email: email.trim(),
+        notify_orders: notify,
+        notify_stock: notifyStock,
+        news,
+      });
       update(d.user);
       setName(d.user.name);
       setEmail(d.user.email);
@@ -230,6 +241,15 @@ function ProfileTab() {
           <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
           <span>Присылать в Telegram сообщения о статусе моих заказов</span>
         </label>
+        <label className="consent">
+            <input type="checkbox" checked={notifyStock} onChange={(e) => setNotifyStock(e.target.checked)} />
+            <span>Сообщать в Telegram, когда товар из избранного снова появится в наличии</span>
+          </label>
+
+          <label className="consent">
+            <input type="checkbox" checked={news} onChange={(e) => setNews(e.target.checked)} />
+            <span>Получать новости и скидки магазина в Telegram</span>
+          </label>
         {error && <div className="form-error" role="alert">{error}</div>}
         {note && <div className="paynote">{note}</div>}
 

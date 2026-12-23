@@ -28,8 +28,21 @@ function user_public(array $u): array {
         'email' => (string)$u['email'],
         'tg_username' => (string)$u['tg_username'],
         'notify_orders' => !isset($u['notify_orders']) || (int)$u['notify_orders'] === 1,
+        'notify_stock' => !isset($u['notify_stock']) || (int)$u['notify_stock'] === 1,
+        'subscribed' => (int)($u['subscribed'] ?? 0) === 1,
         'created_at' => (string)$u['created_at'],
     ];
+}
+
+// То же, но с признаком подписки на рассылку (для строк, выбранных прямо из таблицы users)
+function user_full(PDO $pdo, array $u): array {
+    $sub = 0;
+    if (!empty($u['tg_chat_id'])) {
+        $st = $pdo->prepare('SELECT COALESCE(MAX(is_active), 0) FROM subscribers WHERE chat_id = ?');
+        $st->execute([(int)$u['tg_chat_id']]);
+        $sub = (int)$st->fetchColumn();
+    }
+    return user_public($u + ['subscribed' => $sub]);
 }
 
 // Текущий вошедший покупатель или null (заблокированный считается вышедшим)
@@ -47,7 +60,8 @@ function current_user(): ?array {
     try {
         $st = $pdo->prepare(
             'SELECT u.*, s.id AS sid, s.csrf,
-                    (s.last_seen < (NOW() - INTERVAL 1 HOUR)) AS stale
+                    (s.last_seen < (NOW() - INTERVAL 1 HOUR)) AS stale,
+                    (SELECT COALESCE(MAX(sb.is_active), 0) FROM subscribers sb WHERE sb.chat_id = u.tg_chat_id) AS subscribed
              FROM user_sessions s JOIN users u ON u.id = s.user_id
              WHERE s.token_hash = ? AND s.expires_at > NOW() AND u.is_blocked = 0'
         );
@@ -156,12 +170,14 @@ function account_bot_contact(PDO $pdo, array $from, array $contact): array {
         return ['ok' => false, 'text' => 'Нужно отправить свой номер кнопкой «Поделиться номером», а не чужой контакт.'];
     }
 
-    $st = $pdo->prepare("SELECT id FROM login_requests WHERE tg_user_id = ? AND status = 'awaiting' AND expires_at > NOW() ORDER BY id DESC LIMIT 1");
+    $st = $pdo->prepare("SELECT id, news FROM login_requests WHERE tg_user_id = ? AND status = 'awaiting' AND expires_at > NOW() ORDER BY id DESC LIMIT 1");
     $st->execute([$tgId]);
-    $reqId = (int)$st->fetchColumn();
-    if (!$reqId) {
+    $req = $st->fetch();
+    if (!$req) {
         return ['ok' => false, 'text' => 'Сейчас нет активного входа. Откройте сайт и нажмите «Войти через Telegram».'];
     }
+    $reqId = (int)$req['id'];
+    $news = (int)$req['news'] === 1;
 
     $digits = (string)preg_replace('/\D+/', '', (string)($contact['phone_number'] ?? ''));
     $phone = phone_normalize('+' . $digits);
@@ -188,5 +204,17 @@ function account_bot_contact(PDO $pdo, array $from, array $contact): array {
 
     $pdo->prepare("UPDATE login_requests SET status = 'approved', user_id = ? WHERE id = ? AND status = 'awaiting'")
         ->execute([(int)$u['id'], $reqId]);
-    return ['ok' => true, 'text' => 'Готово! Вернитесь на сайт: вход выполнится автоматически.'];
+
+    $text = 'Готово! Вернитесь на сайт: вход выполнится автоматически.';
+
+    // Человек сам поставил галочку «Новости и скидки» на странице входа
+    if ($news) {
+        $pdo->prepare(
+            'INSERT INTO subscribers (chat_id, username, first_name, is_active) VALUES (?, ?, ?, 1)
+             ON DUPLICATE KEY UPDATE username = VALUES(username), first_name = VALUES(first_name), is_active = 1'
+        )->execute([$tgId, $uname, mb_substr((string)($from['first_name'] ?? ''), 0, 120)]);
+        $text .= "\n\nВы подписаны на новости и скидки магазина. Отписаться можно командой /stop или в личном кабинете.";
+    }
+
+    return ['ok' => true, 'text' => $text];
 }
