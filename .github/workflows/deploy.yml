@@ -28,4 +28,4 @@ jobs:
           local-dir: ./dist/
           protocol: ftps
           port: 21 
-          server-dir: /www/www.greenerys.ru/
+          server-dir: /www/xn----dtbajc2boeny5b.shop/
