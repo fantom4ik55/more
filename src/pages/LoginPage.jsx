@@ -138,7 +138,7 @@ export default function LoginPage() {
 
               <label className="consent">
                 <input type="checkbox" checked={news} onChange={(e) => setNews(e.target.checked)} />
-                <span>Хочу получать новости и скидки магазина в Telegram (необязательно, отписаться можно в любой момент)</span>
+                <span>Хочу получать новости и скидки магазина в Telegram</span>
               </label>
 
                
