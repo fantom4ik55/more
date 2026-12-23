@@ -7,4 +7,4 @@ Disallow: /account
 Disallow: /catalog?*
 Disallow: /order.php
 
-Sitemap: https://море-цветов.shop/sitemap.xml
+Sitemap: https://greenerys.ru/sitemap.xml
