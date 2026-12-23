@@ -6,8 +6,7 @@ import { useAccount } from '../context/AccountContext.jsx';
 import { useCatalog } from '../context/CatalogContext.jsx';
 import { BRAND } from '../lib/brand.js';
 import usePageMeta from '../hooks/usePageMeta.js';
-import Title from '../components/Title.jsx';
-import Captcha from '../components/Captcha.jsx';
+import Title from '../components/Title.jsx'; 
 import { ArrowIcon } from '../components/Icons.jsx';
 
 // Галочка рассылки по умолчанию. true = отмечена заранее: юридически слабое основание, не рекомендуется
@@ -142,7 +141,7 @@ export default function LoginPage() {
                 <span>Хочу получать новости и скидки магазина в Telegram (необязательно, отписаться можно в любой момент)</span>
               </label>
 
-              <Captcha ref={capRef} onToken={setCap} />
+               
 
               {msg && <div className="form-error" role="alert">{msg}</div>}
 
