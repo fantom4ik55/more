@@ -80,3 +80,52 @@ function site_origin(): ?string {
     if (!$https || !preg_match('/^[a-z0-9.-]+(:\d+)?$/i', $host)) return null;
     return 'https://' . $host;
 }
+
+// Отправка фото файлом с диска (не зависит от доступности сайта для Telegram)
+function tg_send_photo_file(string $chatId, string $path, string $caption, ?array $markup = null, int $timeout = 30): array {
+    $c = tg_cfg();
+    if ($c['token'] === '') return ['ok' => false, 'code' => 0, 'description' => 'Токен бота не задан в config.php'];
+    if (!function_exists('curl_init') || !class_exists('CURLFile')) {
+        return ['ok' => false, 'code' => 0, 'description' => 'На хостинге не включено расширение curl'];
+    }
+    if (!is_file($path)) return ['ok' => false, 'code' => 400, 'description' => 'Файл картинки не найден на сервере'];
+
+    $mime = 'image/jpeg';
+    $info = @getimagesize($path);
+    if ($info && !empty($info['mime'])) $mime = (string)$info['mime'];
+
+    $post = [
+        'chat_id' => $chatId,
+        'photo' => new CURLFile($path, $mime, basename($path)),
+        'caption' => $caption,
+    ];
+    if ($markup) $post['reply_markup'] = json_encode($markup, JSON_UNESCAPED_UNICODE);
+
+    $ch = curl_init("{$c['api']}/bot{$c['token']}/sendPhoto");
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => $post,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_TIMEOUT => $timeout,
+    ]);
+    $raw = curl_exec($ch);
+    $err = curl_error($ch);
+    curl_close($ch);
+
+    if ($raw === false) {
+        error_log('Telegram sendPhoto: ' . $err);
+        return ['ok' => false, 'code' => 0, 'description' => 'Нет связи с Telegram'];
+    }
+
+    $j = json_decode((string)$raw, true);
+    if (!is_array($j)) return ['ok' => false, 'code' => 0, 'description' => 'Некорректный ответ Telegram'];
+    if (!empty($j['ok'])) return ['ok' => true, 'result' => $j['result'] ?? null, 'code' => 200, 'description' => ''];
+
+    return [
+        'ok' => false,
+        'code' => (int)($j['error_code'] ?? 0),
+        'description' => (string)($j['description'] ?? 'Ошибка Telegram'),
+        'retry_after' => (int)($j['parameters']['retry_after'] ?? 0),
+    ];
+}

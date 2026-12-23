@@ -39,21 +39,35 @@ function parse_message(array $in): array {
     return [['text' => $text, 'photo' => $photo, 'button_text' => $bt, 'button_url' => $bu], $err];
 }
 
-// Какой метод Telegram вызвать и с какими параметрами
-function build_payload(string $chatId, array $m, ?string $origin): array {
+function bc_photo_path(string $photo): string {
+    return uploads_dir() . '/' . basename($photo);
+}
+
+// Отправка одного сообщения. Фото загружается файлом с диска; после первой
+// успешной отправки берём готовый идентификатор файла (быстрее и без повторной загрузки)
+function bc_send(string $chatId, array $m, ?string &$fileId, int $timeout = 15): array {
     $markup = ($m['button_text'] !== '' && $m['button_url'] !== '')
         ? ['inline_keyboard' => [[['text' => $m['button_text'], 'url' => $m['button_url']]]]]
         : null;
 
-    if ($m['photo'] !== '') {
-        $p = ['chat_id' => $chatId, 'photo' => $origin . $m['photo'], 'caption' => $m['text']];
+    if ($m['photo'] === '') {
+        $p = ['chat_id' => $chatId, 'text' => $m['text'], 'disable_web_page_preview' => true];
         if ($markup) $p['reply_markup'] = $markup;
-        return ['sendPhoto', $p];
+        return tg_call('sendMessage', $p, $timeout);
     }
 
-    $p = ['chat_id' => $chatId, 'text' => $m['text'], 'disable_web_page_preview' => true];
-    if ($markup) $p['reply_markup'] = $markup;
-    return ['sendMessage', $p];
+    if ($fileId !== null) {
+        $p = ['chat_id' => $chatId, 'photo' => $fileId, 'caption' => $m['text']];
+        if ($markup) $p['reply_markup'] = $markup;
+        return tg_call('sendPhoto', $p, $timeout);
+    }
+
+    $r = tg_send_photo_file($chatId, bc_photo_path($m['photo']), $m['text'], $markup, max($timeout, 30));
+    if (!empty($r['ok']) && isset($r['result']['photo']) && is_array($r['result']['photo'])) {
+        $last = end($r['result']['photo']);
+        if (is_array($last) && !empty($last['file_id'])) $fileId = (string)$last['file_id'];
+    }
+    return $r;
 }
 
 function progress(array $b, array $extra = []): array {
@@ -101,11 +115,12 @@ try {
         $c = tg_cfg();
         if ($c['chat_id'] === '') json_out(422, ['ok' => false, 'error' => 'В config.php не задан chat_id владельца']);
 
-        $origin = site_origin();
-        if ($m['photo'] !== '' && !$origin) json_out(422, ['ok' => false, 'error' => 'Для рассылки с фото нужен сайт по HTTPS']);
+        if ($m['photo'] !== '' && !is_file(bc_photo_path($m['photo']))) {
+            json_out(422, ['ok' => false, 'error' => 'Картинка не найдена на сервере. Загрузите её заново.']);
+        }
 
-        [$tgMethod, $params] = build_payload($c['chat_id'], $m, $origin);
-        $r = tg_call($tgMethod, $params, 15);
+        $fileId = null;
+        $r = bc_send($c['chat_id'], $m, $fileId, 30);
         if (!$r['ok']) json_out(502, ['ok' => false, 'error' => 'Telegram: ' . $r['description']]);
 
         json_out(200, ['ok' => true]);
@@ -116,8 +131,8 @@ try {
         [$m, $err] = parse_message(read_json());
         if ($err) json_out(422, ['ok' => false, 'error' => 'Проверьте поля формы', 'fields' => $err]);
 
-        if ($m['photo'] !== '' && !site_origin()) {
-            json_out(422, ['ok' => false, 'error' => 'Для рассылки с фото нужен сайт по HTTPS']);
+        if ($m['photo'] !== '' && !is_file(bc_photo_path($m['photo']))) {
+            json_out(422, ['ok' => false, 'error' => 'Картинка не найдена на сервере. Загрузите её заново.']);
         }
 
         $n = active_count($pdo);
@@ -149,12 +164,12 @@ try {
     if ($action === 'send') {
         if ($b['status'] !== 'sending') json_out(200, progress($b));
 
-        @set_time_limit(60);
+        @set_time_limit(90);
         ignore_user_abort(true);
 
         // Защита от двух одновременных отправок одной рассылки
         $lock = $pdo->prepare(
-            'UPDATE broadcasts SET locked_until = (NOW() + INTERVAL 40 SECOND)
+            'UPDATE broadcasts SET locked_until = (NOW() + INTERVAL 60 SECOND)
              WHERE id = ? AND (locked_until IS NULL OR locked_until < NOW())'
         );
         $lock->execute([$id]);
@@ -163,8 +178,8 @@ try {
         }
 
         $m = ['text' => (string)$b['body'], 'photo' => $b['photo'], 'button_text' => $b['button_text'], 'button_url' => $b['button_url']];
-        $origin = site_origin();
         $cursor = (int)$b['cursor_id'];
+        $fileId = null;
 
         $q = $pdo->prepare('SELECT id, chat_id FROM subscribers WHERE is_active = 1 AND id > ? ORDER BY id LIMIT 25');
         $q->execute([$cursor]);
@@ -179,10 +194,9 @@ try {
         $deactivate = $pdo->prepare('UPDATE subscribers SET is_active = 0 WHERE id = ?');
 
         foreach ($rows as $r) {
-            if (microtime(true) - $started > 20) break;
+            if (microtime(true) - $started > 25) break;
 
-            [$tgMethod, $params] = build_payload((string)$r['chat_id'], $m, $origin);
-            $res = tg_call($tgMethod, $params, 15);
+            $res = bc_send((string)$r['chat_id'], $m, $fileId, 15);
 
             if ($res['ok']) {
                 $sent++;
@@ -201,7 +215,7 @@ try {
                 $error = $res['description'] ?: 'Сбой Telegram';
                 break;
             } else {
-                // Ошибка самого сообщения (плохая ссылка, фото недоступно): так не отправится никому
+                // Ошибка самого сообщения (плохая ссылка кнопки, картинка): так не отправится никому
                 $error = $res['description'];
                 $fatal = true;
                 break;

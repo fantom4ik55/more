@@ -430,14 +430,14 @@ html.has-cursor input {
   font-weight: 700;
   letter-spacing: -0.04em;
 }
-.logo::after {
+/* .logo::after {
   content: "";
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--accent);
   margin-top: 9px;
-}
+} */
 .header__actions {
   display: flex;
   justify-content: flex-end;
