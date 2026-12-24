@@ -144,7 +144,7 @@ export default function ProductForm({ item, categories, onClose, onSaved, onExpi
           </Field>
 
           <div className="adm-row">
-            <Field label="Латинское название" error={errors.latin}>
+            <Field label="Высота" error={errors.latin}>
               <input className="adm-input" value={f.latin} onChange={set('latin')} maxLength={160} />
             </Field>
             <Field label="Категория" error={errors.category}>

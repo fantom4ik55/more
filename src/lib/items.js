@@ -62,7 +62,7 @@ export function normalizeCatalog({ products = [], planters = [], fertilizers = [
       sub: p.latin || '',
       group: p.category || 'Растения',
       art: 'plant',
-      specs: [['Латинское название', p.latin], ['Категория', p.category]],
+      specs: [['Высота', p.latin], ['Категория', p.category]],
     })
   );
 
