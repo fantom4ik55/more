@@ -32,7 +32,7 @@ function notify_order_status(PDO $pdo, int $userId, string $number, string $stat
     }
     if (!$u || (int)$u['is_blocked'] === 1 || (int)$u['notify_orders'] !== 1 || empty($u['tg_chat_id'])) return 'none';
 
-    $shop = notify_setting($pdo, 'company') ?: 'Магазин';
+    $shop = !notify_setting($pdo, 'company') ?: 'Статус Вашего заказа изменен';
     $pickup = $delivery === 'pickup';
     $n = '№' . $number;
 
