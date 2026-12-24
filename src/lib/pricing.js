@@ -1,4 +1,4 @@
-export const FREE_FROM = 3000; // бесплатная доставка от этой суммы, ₽
+export const FREE_FROM = 5000; // бесплатная доставка от этой суммы, ₽
 export const DELIVERY_PRICE = 300; // стоимость доставки курьером, ₽
 export const PROMOS = { GREEN10: 0.1 };
 
