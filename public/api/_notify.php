@@ -97,8 +97,8 @@ function notify_back_in_stock(PDO $pdo, string $kind, int $id, int $budget = 12)
 
     $origin = site_origin();
     $url = $origin ? "{$origin}/{$paths[$kind]}/{$id}" : '';
-    $text = !notify_setting($pdo, 'company') ?: 'Ваш товар в избраном снова в наличии';
-    $text .= "\n\nТовар из вашего избранного снова в наличии:\n" . $it['name'] . "\nЦена: " . notify_money($it['price']);
+    // $text = !notify_setting($pdo, 'company') ?: 'Ваш товар в избраном снова в наличии';
+    $text .= "Товар из вашего избранного снова в наличии:\n" . $it['name'] . "\nЦена: " . notify_money($it['price']);
     if ($url !== '') $text .= "\n\n" . $url;
     $text .= "\n\nОтключить такие сообщения можно в личном кабинете, раздел «Данные».";
 
