@@ -2270,6 +2270,7 @@ html.has-cursor input {
     transform: none;
   }
 }
+.fcard,
 .gcard {
   position: relative;
   display: flex;
@@ -2954,11 +2955,13 @@ html.has-cursor input {
   .pview {
     padding: 116px 0 90px;
   }
+  .fert__grid,
   .cat__grid {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
   }
+  .fcard,
   .gcard {
     border-radius: 22px;
     padding: 8px;
