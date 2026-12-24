@@ -2989,6 +2989,8 @@ html.has-cursor input {
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
+  height: 48px;
+  min-width: 48px;
   transition:
     background 0.25s,
     color 0.25s;
@@ -3166,8 +3168,10 @@ html.has-cursor input {
 
 @media (max-width: 640px) {
   .rsv {
-    padding: 5px 9px;
+    padding: 8px 9px;
     font-size: 11px;
+    height: 40px;
+    min-width: 40px;
   }
   .rmodal {
     padding: 12px;

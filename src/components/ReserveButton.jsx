@@ -27,7 +27,7 @@ export default function ReserveButton({ kind, item, size = 'sm' }) {
   if (typeof item.stock === 'number' && item.stock < 1) {
     return (
       <button type="button" className={`rsv${lg ? ' rsv--lg' : ''}`} disabled>
-        <LockIcon /> Нет в наличии
+        <LockIcon />
       </button>
     );
   }
