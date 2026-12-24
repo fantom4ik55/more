@@ -2248,7 +2248,7 @@ html.has-cursor input {
 }
 .cat__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
   gap: 24px;
 }
 .cat__empty {
@@ -3266,9 +3266,10 @@ html.has-cursor input {
   gap: 10px;
 }
 .mmenu__row a {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 6px;
   padding: 16px;
   border-radius: 18px;
@@ -3287,6 +3288,9 @@ html.has-cursor input {
   font-size: 11px;
   display: inline-grid;
   place-items: center;
+  position: absolute;
+  top: -5px;
+  right: -5px;
 }
 .mmenu__foot {
   display: grid;
@@ -3321,8 +3325,6 @@ html.has-cursor input {
 .captcha:empty {
   display: none;
 }
-
-/* ───────── Единые медиазапросы ───────── */
 
 @media (max-width: 1100px) {
   .header__nav {
