@@ -83,7 +83,7 @@ export default function CookieBanner({ ready }) {
     <div className="cookie" role="dialog" aria-label="Настройки cookie">
       {!detail ? (
         <>
-          <h3>Cookie и память браузера</h3>
+          <h3>Cookie</h3>
           <p>
             Мы используем только необходимое: вход в кабинет, корзину, избранное и защиту форм от ботов.
             Рекламы и сторонней аналитики на сайте нет.{' '}
