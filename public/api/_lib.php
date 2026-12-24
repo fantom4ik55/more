@@ -11,10 +11,25 @@ function cfg(): array {
 }
 
 function json_out(int $code, array $data): void {
+    $flags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
+    if (defined('JSON_INVALID_UTF8_SUBSTITUTE')) $flags |= JSON_INVALID_UTF8_SUBSTITUTE;
+
+    $json = json_encode($data, $flags);
+    if ($json === false) {
+        error_log('json_out: ' . json_last_error_msg());
+        $json = '{"ok":false,"error":"Не удалось сформировать ответ сервера"}';
+        $code = 500;
+    }
+
+    // Если до ответа в вывод попало предупреждение PHP или лишний пробел, убираем его
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+
     http_response_code($code);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
-    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    echo $json;
     exit;
 }
 

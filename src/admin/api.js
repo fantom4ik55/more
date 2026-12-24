@@ -30,15 +30,20 @@ async function request(path, { method = 'GET', body, form } = {}) {
     throw new ApiError('Нет соединения с сервером', 0);
   }
 
-  let data = null;
+    let data = null;
+  let raw = '';
   try {
-    data = await res.json();
+    raw = await res.text();
+    data = JSON.parse(raw);
   } catch {
     /* ответ не JSON */
   }
 
   if (!res.ok || !data?.ok) {
-    throw new ApiError(data?.error || `Ошибка сервера (${res.status})`, res.status, data?.fields || {});
+    // Если сервер ответил не JSON, показываем начало его ответа: так видно настоящую причину
+    const peek = !data && raw ? raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) : '';
+    const text = data?.error || `Ошибка сервера (${res.status})`;
+    throw new ApiError(peek ? `${text}. Ответ сервера: «${peek}»` : text, res.status, data?.fields || {});
   }
   return data;
 }

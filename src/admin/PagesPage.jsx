@@ -9,6 +9,7 @@ export default function PagesPage({ onExpire }) {
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
   const fail = (e) => {
     if (e instanceof ApiError && e.status === 401) onExpire();
@@ -25,7 +26,10 @@ export default function PagesPage({ onExpire }) {
         });
         setSaved(m);
       })
-      .catch(fail);
+      .catch((e) => {
+        fail(e);
+        setLoadError(e.message);
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -107,7 +111,8 @@ export default function PagesPage({ onExpire }) {
 
       {error && <div className="adm-alert" role="alert">{error}</div>}
       {!saved && !error && <p className="adm-hint">Загрузка…</p>}
-
+      {!saved && loadError && <div className="adm-alert" role="alert">{loadError}</div>}
+      {!saved && !loadError && <p className="adm-hint">Загрузка…</p>}  
       {saved && (
         <div className="adm-card">
           <div className="adm-badges">
