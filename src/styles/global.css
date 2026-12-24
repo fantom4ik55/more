@@ -738,7 +738,8 @@ html.has-cursor input {
 }
 .card__title {
   font-size: 22px;
-  margin: 12px 0 26px;
+  margin-top: 12px;
+  margin-bottom: 28px;
   display: -webkit-box;
   -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
@@ -753,8 +754,8 @@ html.has-cursor input {
   text-overflow: ellipsis;
   overflow: hidden;
 }
-.card__title + .card__latin {
-  margin: 12px 0; 
+.card__title:has(+ .card__latin) {
+  margin-bottom: 0;
 }
 .card__foot {
   display: flex;
