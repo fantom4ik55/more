@@ -267,37 +267,38 @@ function ProductView({ item, all }) {
 
             <ul className="pinfo__perks">
               <li><b>Оплата при получении</b><span>Платите курьеру или в магазине после осмотра. <Link to="/delivery">Подробнее</Link></span></li>
-              <li><b>Курьер или самовывоз</b><span>Доставка бесплатная от определённой суммы заказа. <Link to="/delivery">Условия</Link></span></li> 
             </ul>
+             <>
+                    {(item.description || item.specs.length > 0) && (
+                  <div className="pview__more">
+                    {item.description && (
+                      <div className="pdesc">
+                        <h2>Описание</h2>
+                        <RichText text={item.description} />
+                      </div>
+                    )}
 
-            <div className="pinfo__share">
-              <button onClick={share}>Поделиться</button>
-              {shared && <span>{shared}</span>}
-            </div>
+                    {item.specs.length > 0 && (
+                      <div className="pspecs">
+                        <h2>Характеристики</h2>
+                        <dl>
+                          {item.specs.map(([k, v]) => (
+                            <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+                          ))}
+                        </dl>
+                      </div>
+                    )}
+                    <div className="pinfo__share">
+                      <button onClick={share}>Поделиться</button>
+                      {shared && <span>{shared}</span>}
+                    </div>
+                  </div>
+                )}
+             </>
           </div>
         </div>
 
-        {(item.description || item.specs.length > 0) && (
-          <div className="pview__more">
-            {item.description && (
-              <div className="pdesc">
-                <h2>Описание</h2>
-                <RichText text={item.description} />
-              </div>
-            )}
-
-            {item.specs.length > 0 && (
-              <div className="pspecs">
-                <h2>Характеристики</h2>
-                <dl>
-                  {item.specs.map(([k, v]) => (
-                    <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
-                  ))}
-                </dl>
-              </div>
-            )}
-          </div>
-        )}
+        
 
         <Comments kind={item.kind} id={item.id} />
 
@@ -305,10 +306,12 @@ function ProductView({ item, all }) {
           <div className="prelated">
             <div className="prelated__head">
               <h2>Вам может понравиться</h2>
-              <Link className="link" to={`/catalog?type=${item.kind}`}>Все: {KIND_LABEL_PL[item.kind].toLowerCase()} →</Link>
             </div>
             <div className="cat__grid">
               {related.map((r, n) => <CatalogCard key={r.key} item={r} index={n} />)}
+            </div>
+            <div className='prelated_bottom'>
+              <Link className="btn" to={`/catalog?type=${item.kind}`}>Все {KIND_LABEL_PL[item.kind].toLowerCase()} →</Link>
             </div>
           </div>
         )}
