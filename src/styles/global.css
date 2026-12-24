@@ -2040,7 +2040,7 @@ html.has-cursor input {
   display: block;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  border-radius: 22px 22px 0 0;
+  border-radius: 22px;
   color: inherit;
 }
 .gcard__art {
