@@ -147,7 +147,7 @@ if ($tokenErr !== null) {
 }
 
 // Правила доставки и промокоды (из catalog.json, который создаётся при сборке)
-$settings = ['freeFrom' => 3000, 'delivery' => 300, 'promos' => ['GREEN10' => 0.1]];
+$settings = ['freeFrom' => 5000, 'delivery' => 300, 'promos' => ['GREEN10' => 0.1]];
 $cf = __DIR__ . '/catalog.json';
 if (is_file($cf)) {
     $j = json_decode(file_get_contents($cf), true);
