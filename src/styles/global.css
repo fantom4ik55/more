@@ -815,6 +815,9 @@ html.has-cursor input {
   gap: 90px;
   align-items: start;
 }
+.planters__all {
+  grid-column: 2;
+}
 .planters__intro {
   position: sticky;
   top: 140px;
@@ -907,6 +910,9 @@ html.has-cursor input {
 .fert__intro {
   position: sticky;
   top: 140px;
+}
+.fert__all{ 
+  grid-column: 2;
 }
 .fert__intro p {
   margin: 26px 0 38px;
@@ -1655,7 +1661,13 @@ html.has-cursor input {
   .planters,
   .fert {
     grid-template-columns: 1fr;
-    gap: 56px;
+    gap: 20px;
+  }
+  .fert__all,
+  .planters__all {
+    grid-column: inherit;
+    display: flex;
+    justify-content: center;
   }
   .fert__intro,
   .planters__intro {
@@ -1664,6 +1676,10 @@ html.has-cursor input {
 }
 
 @media (max-width: 860px) {
+  .fert__intro p,
+  .planters__intro p {
+    margin: 26px 0 0;
+  }
   .header__nav {
     display: none;
   }
@@ -2365,7 +2381,7 @@ html.has-cursor input {
 .cat__aside {
   position: sticky;
   top: 110px;
-  display: grid; 
+  display: grid;
 }
 .cat__asidehead,
 .cat__apply,
@@ -2861,7 +2877,7 @@ html.has-cursor input {
     transform: none;
     gap: 20px;
   }
-  .fopt{
+  .fopt {
     padding: 0;
   }
   .cat__asidehead {

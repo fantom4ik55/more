@@ -111,16 +111,18 @@ export default function FertilizersSection() {
           <p className="js-fade">
             Профессиональные составы без резкого запаха. Безопасны для
             домашних животных и просты в дозировке.
-          </p>
-          <Link to="/catalog?type=care" className="btn btn--light js-fade" data-magnetic>
-            Все средства <ArrowIcon />
-          </Link>
+          </p> 
         </div>
 
         <div className="fert__grid">
           {fertilizers.slice(0, HOME_LIMIT).map((f) => (
             <FertCard key={f.id} f={f} onAdd={addToCart} />
           ))}
+        </div>
+        <div className='fert__all'>
+          <Link to="/catalog?type=care" className="btn btn--light js-fade" data-magnetic>
+              Все средства <ArrowIcon />
+            </Link>
         </div>
       </div>
     </section>

@@ -111,15 +111,18 @@ export default function PlantersSection() {
             Керамика, обожжённая глина и архитектурный бетон. Каждое кашпо
             продумано до мелочей: дренаж, поддон и устойчивое основание.
           </p>
-          <Link to="/catalog?type=planter" className="btn js-fade" data-magnetic>
-            Вся коллекция <ArrowIcon />
-          </Link>
+          
         </div>
 
         <div className="planters__grid">
           {planters.slice(0, HOME_LIMIT).map((p) => (
             <Tile key={p.id} p={p} />
           ))}
+        </div>
+        <div className='planters__all'>
+        <Link to="/catalog?type=planter" className="btn js-fade" data-magnetic>
+            Вся коллекция <ArrowIcon />
+          </Link>
         </div>
       </div>
     </section>
