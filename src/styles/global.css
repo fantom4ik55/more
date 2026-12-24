@@ -753,6 +753,9 @@ html.has-cursor input {
   text-overflow: ellipsis;
   overflow: hidden;
 }
+.card__title + .card__latin{
+  margin: 12px 0 25px 0;
+}
 .card__foot {
   display: flex;
   justify-content: space-between;

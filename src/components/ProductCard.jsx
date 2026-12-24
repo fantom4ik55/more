@@ -20,6 +20,7 @@ export default function ProductCard({ item }) {
   const out = isSoldOut(item.stock);
   useTilt(media);
   const chip = category ? <span className="chip">{category}</span> : null;
+  const latins = latin ? <p className="card__latin">{latin}</p> : null;
   return (
     <article
       className={`card ${reserved ? 'is-reserved' : ''} ${out ? 'is-soldout' : ''}`}
@@ -39,7 +40,7 @@ export default function ProductCard({ item }) {
       <div className="card__body">
         {chip}
         <h3 className="card__title"><Link to={to}>{name}</Link></h3>
-        <p className="card__latin">{latin}</p>
+        {latins}
         <StockNote stock={item.stock} />
 
         <div className="card__foot">
