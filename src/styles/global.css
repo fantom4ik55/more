@@ -2365,8 +2365,7 @@ html.has-cursor input {
 .cat__aside {
   position: sticky;
   top: 110px;
-  display: grid;
-  gap: 26px;
+  display: grid; 
 }
 .cat__asidehead,
 .cat__apply,
@@ -2860,6 +2859,10 @@ html.has-cursor input {
   }
   .cat__aside.is-open {
     transform: none;
+    gap: 20px;
+  }
+  .fopt{
+    padding: 0;
   }
   .cat__asidehead {
     display: flex;
@@ -2982,7 +2985,7 @@ html.has-cursor input {
   justify-content: center;
   gap: 8px;
   flex: none;
-  padding: 11px 18px;
+  padding: 16px;
   border-radius: 999px;
   background: var(--ink);
   color: #fff;
