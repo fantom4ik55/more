@@ -3798,7 +3798,10 @@ html.has-cursor input {
     order: 3;
   }
   .ord__items li {
-    grid-template-columns: 1fr auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
   }
   .ord__items span {
     grid-column: 1;
@@ -3910,7 +3913,7 @@ html.has-cursor input {
   }
   .card__title a:hover,
   .tile__text h3 a:hover,
-  .fcard__body h3 a:hover  {
+  .fcard__body h3 a:hover {
     background-size: 100% 1px;
   }
   .gcard:hover {
@@ -4050,7 +4053,7 @@ html.has-cursor input {
   height: 20px;
   margin-top: 2px;
   accent-color: var(--accent);
-} 
+}
 .ord--review {
   box-shadow:
     0 0 0 2px var(--accent),
