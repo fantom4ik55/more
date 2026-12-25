@@ -6,6 +6,7 @@ header('Cache-Control: no-store');
 
 require_once __DIR__ . '/api/_account.php';
 require_once __DIR__ . '/api/_notify.php';
+require_once __DIR__ . '/api/_promo.php';
 
 function out($code, $data) {
     http_response_code($code);
@@ -206,13 +207,14 @@ try {
     foreach ($wanted as $kind => $idSet) {
         $ids = array_keys($idSet);
         $marks = implode(',', array_fill(0, count($ids), '?'));
-        $st = $pdo->prepare("SELECT id, name, price, stock FROM {$TABLES[$kind]} WHERE is_active = 1 AND reservable = 0 AND id IN ({$marks})");
+        $st = $pdo->prepare("SELECT id, name, price, stock, promo_ok FROM {$TABLES[$kind]} WHERE is_active = 1 AND reservable = 0 AND id IN ({$marks})");
         $st->execute($ids);
         foreach ($st as $r) {
             $prices[$kind][(int)$r['id']] = [
                 'name' => $r['name'],
                 'price' => (float)$r['price'],
                 'stock' => $r['stock'] === null ? null : (int)$r['stock'],
+                'promo' => (int)$r['promo_ok'] === 1,
             ];
         }
     }
@@ -224,6 +226,7 @@ try {
 $rows = [];
 $take = []; // товары, у которых ведётся учёт остатка: [вид, id, количество]
 $subtotal = 0;
+$eligible = 0; // сумма товаров, на которые действует промокод
 $count = 0;
 foreach ($lines as [$kind, $pid, $qty]) {
     $p = $prices[$kind][$pid] ?? null;
@@ -237,14 +240,24 @@ foreach ($lines as [$kind, $pid, $qty]) {
 
     $rows[] = ['kind' => $kind, 'id' => $pid, 'name' => $p['name'], 'price' => $p['price'], 'qty' => $qty];
     $subtotal += $p['price'] * $qty;
+    if ($p['promo']) $eligible += $p['price'] * $qty;
     $count += $qty;
 }
 
-$promo = strtoupper((string)($body['promo'] ?? ''));
-$rate = ($promo !== '' && isset($settings['promos'][$promo])) ? (float)$settings['promos'][$promo] : 0;
-$promoCode = $rate ? $promo : '';
-
-$discount = round($subtotal * $rate, 2);
+// ── Промокод: проверяем заново по базе ──
+$promoRow = null;
+$promoCode = '';
+$discount = 0.0;
+$promoIn = promo_norm($body['promo'] ?? '');
+if ($promoIn !== '') {
+    $cu = current_user();
+    $promoRow = promo_find($pdo, $promoIn);
+    if ($e = promo_check($promoRow, (float)$subtotal, (float)$eligible, $pdo, $cu ? (int)$cu['id'] : 0)) {
+        out(422, ['ok' => false, 'code' => 'promo', 'error' => $e . ' Уберите промокод или измените корзину.']);
+    }
+    $promoCode = $promoRow['code'];
+    $discount = promo_discount($promoRow, (float)$eligible);
+}
 $after = round($subtotal - $discount, 2);
 $shipping = ($delivery === 'pickup' || $after >= $settings['freeFrom']) ? 0 : (float)$settings['delivery'];
 $total = round($after + $shipping, 2);
@@ -284,7 +297,15 @@ try {
         }
         $stockTaken = true;
     }
-
+        // Промокод: счётчик использований растёт одним запросом (защита от лимита при одновременных заказах)
+    if ($promoRow) {
+        $up = $pdo->prepare('UPDATE promos SET used_count = used_count + 1 WHERE id = ? AND (max_uses IS NULL OR used_count < max_uses)');
+        $up->execute([(int)$promoRow['id']]);
+        if ($up->rowCount() !== 1) {
+            $pdo->rollBack();
+            out(409, ['ok' => false, 'code' => 'promo', 'error' => 'Лимит использований промокода только что исчерпан. Уберите промокод и оформите заказ снова.']);
+        }
+    }
     $pdo->prepare(
         'INSERT INTO orders (number, name, phone, email, delivery, address, comment, promo, subtotal, discount, delivery_price, total, items, user_id, stock_state)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'

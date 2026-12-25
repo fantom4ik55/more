@@ -12,6 +12,7 @@ import { Link } from 'react-router-dom';
 import { ArrowIcon } from './Icons.jsx';
 
 export default function ProductCarousel() {
+  const CAROUSEL_LIMIT = 8; // сколько карточек в карусели, остальные в каталоге
   const { products } = useCatalog();
   const root = useRef(null);
   const [swiper, setSwiper] = useState(null);
@@ -86,7 +87,7 @@ export default function ProductCarousel() {
             1200: { slidesPerView: 4 },
           }}
         >
-          {products.map((p) => (
+          {products.slice(0, CAROUSEL_LIMIT).map((p) => (
             <SwiperSlide key={p.id}>
               <ProductCard item={p} />
             </SwiperSlide>

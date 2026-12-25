@@ -31,6 +31,7 @@ function rsv(array $r): array {
         'reservable' => $on,
         'reservedLeft' => $on ? max(0, (int)($r['reserved_left'] ?? 0)) : 0,
         'stock' => (array_key_exists('stock', $r) && $r['stock'] !== null) ? (int)$r['stock'] : null,
+        'promoOk' => (bool)(int)($r['promo_ok'] ?? 0),
     ];
 }
 

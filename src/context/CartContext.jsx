@@ -25,7 +25,7 @@ function reducer(state, a) {
       if (exists) {
         return state.map((i) =>
           i.key === a.item.key
-            ? { ...i, stock: a.item.stock, qty: Math.min(i.qty + 1, limitOf(a.item.stock)) }
+            ? { ...i, stock: a.item.stock, promo: a.item.promo, qty: Math.min(i.qty + 1, limitOf(a.item.stock)) }
             : i
         );
       }
@@ -44,7 +44,7 @@ function reducer(state, a) {
         const live = a.map[i.key];
         if (!live) return { ...i, gone: true };
         const qty = typeof live.stock === 'number' && live.stock > 0 ? Math.min(i.qty, live.stock) : i.qty;
-        return { ...i, gone: false, name: live.name, price: live.price, stock: live.stock, qty };
+        return { ...i, gone: false, name: live.name, price: live.price, stock: live.stock, promo: live.promo, qty };
       });
     default:
       return state;
@@ -75,6 +75,7 @@ export function CartProvider({ children }) {
           name: p.name,
           price: Number(p.price),
           stock: typeof p.stock === 'number' ? p.stock : null,
+          promo: Boolean(p.promoOk),
         };
       });
     put('plant', products);

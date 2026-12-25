@@ -62,7 +62,7 @@ export const accountApi = {
   saveProfile: (values) => post('/account/profile.php?action=save', values),
   deleteAccount: () => post('/account/profile.php?action=delete'),
   orders: () => req('/account/orders.php'),
-
+  orderReply: (id, reply) => post('/account/order-reply.php', { id, reply }),
   favorites: () => req('/account/favorites.php'),
   favToggle: (key) => post('/account/favorites.php?action=toggle', { key }),
   favMerge: (keys) => post('/account/favorites.php?action=merge', { keys }),

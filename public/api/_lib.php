@@ -135,6 +135,7 @@ function schema(): array {
         'specs' => ['text', ['max' => 2000]],
         'gallery' => ['gallery'],
         'reservable' => ['bool'],
+        'promo_ok' => ['bool'],
         'stock' => ['int_null', ['min' => 0, 'max' => 100000]],
     ];
 

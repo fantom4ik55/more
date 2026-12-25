@@ -125,3 +125,40 @@ function notify_back_in_stock(PDO $pdo, string $kind, int $id, int $budget = 12)
     }
     return $sent;
 }
+
+// Из заказа убрали позиции: просим покупателя подтвердить заказ или отменить его.
+// Возвращает: sent, failed, no_account, blocked, no_chat, error
+function notify_order_changed(PDO $pdo, int $userId, string $number, array $removed, array $kept, float $oldTotal, float $newTotal, string $reason, int $timeout = 8): string {
+    if ($userId < 1) return 'no_account';
+
+    try {
+        $st = $pdo->prepare('SELECT tg_chat_id, is_blocked FROM users WHERE id = ?');
+        $st->execute([$userId]);
+        $u = $st->fetch();
+    } catch (Throwable $e) {
+        error_log('notify changed: ' . $e->getMessage());
+        return 'error';
+    }
+    if (!$u) return 'no_account';
+    if ((int)$u['is_blocked'] === 1) return 'blocked';
+    if (empty($u['tg_chat_id'])) return 'no_chat';
+
+    $line = function ($it) {
+        return '• ' . $it['name'] . ' × ' . (int)$it['qty'] . ' — ' . notify_money((float)$it['price'] * (int)$it['qty']);
+    };
+
+    $text = (notify_setting($pdo, 'company') ?: 'Магазин') . "\n\nЗаказ №{$number}: изменился состав.\n\n"
+        . 'Убрано из заказа (' . $reason . "):\n" . implode("\n", array_map($line, $removed))
+        . "\n\nОстальные позиции есть и остаются в заказе:\n" . implode("\n", array_map($line, $kept))
+        . "\n\nСумма заказа: было " . notify_money($oldTotal) . ', стало ' . notify_money($newTotal) . '.'
+        . "\n\nОткройте заказ и подтвердите его с новым составом или отмените.";
+
+    $params = ['chat_id' => (int)$u['tg_chat_id'], 'text' => $text, 'disable_web_page_preview' => true];
+    $origin = site_origin();
+    if ($origin) {
+        $params['reply_markup'] = ['inline_keyboard' => [[['text' => 'Подтвердить или отменить', 'url' => $origin . '/account?tab=orders&order=' . rawurlencode($number)]]]];
+    }
+
+    $r = tg_call('sendMessage', $params, $timeout);
+    return !empty($r['ok']) ? 'sent' : 'failed';
+}

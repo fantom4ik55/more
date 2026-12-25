@@ -3,16 +3,17 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { gsap, useGSAP } from '../lib/gsap.js';
 import { scrollToTop } from '../lib/scroll.js';
 import { useCart } from '../context/CartContext.jsx';
+import { useAccount } from '../context/AccountContext.jsx';
 import { fmtMoney, kindLabel, plural } from '../lib/cart.js';
-import { FREE_FROM, PROMOS, calcTotals } from '../lib/pricing.js';
+import { FREE_FROM, calcTotals } from '../lib/pricing.js';
 import { cleanPromo } from '../lib/validate.js';
+import { promoCheck } from '../lib/api.js';
 import Title from '../components/Title.jsx';
 import Money from '../components/Money.jsx';
 import Thumb from '../components/Thumb.jsx';
 import { Plant } from '../components/Art.jsx';
 import { ArrowIcon, PlusIcon, MinusIcon, CloseIcon, CheckIcon } from '../components/Icons.jsx';
 import Checkout from './Checkout.jsx';
-import { useAccount } from '../context/AccountContext.jsx';
 
 /* ───────── Пустая корзина ───────── */
 function EmptyCart() {
@@ -20,20 +21,9 @@ function EmptyCart() {
 
   useGSAP(
     () => {
-      gsap.from('.line__inner', {
-        yPercent: 115,
-        rotate: 3,
-        transformOrigin: '0% 100%',
-        duration: 1.3,
-        ease: 'expo.out',
-        stagger: 0.1,
-      });
+      gsap.from('.line__inner', { yPercent: 115, rotate: 3, transformOrigin: '0% 100%', duration: 1.3, ease: 'expo.out', stagger: 0.1 });
       gsap.from('.js-in', { y: 30, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.1, delay: 0.4 });
-      gsap.fromTo(
-        '.empty__art',
-        { yPercent: 12, opacity: 0 },
-        { yPercent: 0, opacity: 1, duration: 1.8, ease: 'expo.out' }
-      );
+      gsap.fromTo('.empty__art', { yPercent: 12, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.8, ease: 'expo.out' });
       gsap.to('.empty__art .leaf', {
         rotation: (i) => (i % 2 ? 1 : -1) * gsap.utils.random(1.5, 3.5),
         svgOrigin: '0 0',
@@ -55,9 +45,7 @@ function EmptyCart() {
         </div>
         <span className="eyebrow js-in">Корзина</span>
         <Title as="h1" className="page__title" lines={['Здесь пока', { em: 'пусто' }]} />
-        <p className="js-in">
-          Добавьте растения, кашпо или удобрения. Всё выбранное появится здесь.
-        </p>
+        <p className="js-in">Добавьте растения, кашпо или удобрения. Всё выбранное появится здесь.</p>
         <Link to="/catalog" className="btn js-in" data-magnetic>
           Перейти в каталог <ArrowIcon />
         </Link>
@@ -72,14 +60,7 @@ function OrderDone({ order }) {
 
   useGSAP(
     () => {
-      gsap.from('.line__inner', {
-        yPercent: 115,
-        rotate: 3,
-        transformOrigin: '0% 100%',
-        duration: 1.3,
-        ease: 'expo.out',
-        stagger: 0.1,
-      });
+      gsap.from('.line__inner', { yPercent: 115, rotate: 3, transformOrigin: '0% 100%', duration: 1.3, ease: 'expo.out', stagger: 0.1 });
       gsap.from('.js-in', { y: 30, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.1, delay: 0.3 });
       gsap.from('.done__icon', { scale: 0, duration: 1.2, ease: 'elastic.out(1, 0.5)' });
     },
@@ -93,9 +74,7 @@ function OrderDone({ order }) {
           <CheckIcon />
         </div>
         <Title as="h1" className="page__title" lines={['Спасибо', { em: 'за заказ' }]} />
-        <p className="js-in">
-          Мы получили ваш заказ и скоро свяжемся, чтобы подтвердить доставку.
-        </p>
+        <p className="js-in">Мы получили ваш заказ и скоро свяжемся, чтобы подтвердить доставку.</p>
         <div className="done__meta js-in">
           <div><span>Номер заказа</span><strong>№ {order.number}</strong></div>
           <div><span>Товаров</span><strong>{order.count}</strong></div>
@@ -119,20 +98,29 @@ const stateOf = (it) => {
   return { gone, out, atMax };
 };
 
+const promoLabel = (p) => (p.type === 'fixed' ? `−${fmtMoney(p.value)}` : `−${p.value}%`);
+
 /* ───────── Корзина с товарами ───────── */
-function CartContent({ promo, setPromo, onCheckout }) {
+function CartContent({ promo, setPromo, flash, onCheckout }) {
   const root = useRef(null);
   const bar = useRef(null);
   const { items, count, subtotal, inc, dec, remove } = useCart();
   const { status } = useAccount();
-  const [code, setCode] = useState('');
-  const [promoError, setPromoError] = useState(false);
 
-  const t = calcTotals(subtotal, promo?.code, 'courier');
+  const [code, setCode] = useState('');
+  const [promoMsg, setPromoMsg] = useState(flash || '');
+  const [checking, setChecking] = useState(false);
+
+  const eligible = items.reduce((s, it) => s + (it.promo ? it.qty * it.price : 0), 0);
+  const t = calcTotals(subtotal, promo, 'courier', eligible);
   const blocked = items.filter((it) => {
     const s = stateOf(it);
     return s.gone || s.out;
   });
+
+  useEffect(() => {
+    if (flash) setPromoMsg(flash);
+  }, [flash]);
 
   // Появление страницы
   useGSAP(
@@ -149,12 +137,30 @@ function CartContent({ promo, setPromo, onCheckout }) {
 
   // Шкала бесплатной доставки
   useEffect(() => {
-    gsap.to(bar.current, {
-      scaleX: Math.min(t.afterDiscount / FREE_FROM, 1),
-      duration: 1.2,
-      ease: 'expo.out',
-    });
+    gsap.to(bar.current, { scaleX: Math.min(t.afterDiscount / FREE_FROM, 1), duration: 1.2, ease: 'expo.out' });
   }, [t.afterDiscount]);
+
+  // Промокод проверяется заново, когда меняется корзина (условия могли перестать выполняться)
+  useEffect(() => {
+    if (!promo) return undefined;
+    let alive = true;
+    const timer = setTimeout(async () => {
+      try {
+        const d = await promoCheck(promo.code, items);
+        if (alive) setPromo(d.promo);
+      } catch (err) {
+        if (alive) {
+          setPromo(null);
+          setPromoMsg(err.message);
+        }
+      }
+    }, 600);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [promo?.code, items]);
 
   // Удаление: строка схлопывается, потом товар уходит из состояния
   const onRemove = (key, e) => {
@@ -171,18 +177,22 @@ function CartContent({ promo, setPromo, onCheckout }) {
     });
   };
 
-  const applyPromo = (e) => {
+  const applyPromo = async (e) => {
     e.preventDefault();
-    const c = code.trim().toUpperCase();
-    const rate = PROMOS[c];
+    const c = cleanPromo(code).trim();
+    if (!c || checking) return;
 
-    if (rate) {
-      setPromo({ code: c, rate });
-      setPromoError(false);
+    setChecking(true);
+    setPromoMsg('');
+    try {
+      const d = await promoCheck(c, items);
+      setPromo(d.promo);
       setCode('');
-    } else {
-      setPromoError(true);
+    } catch (err) {
+      setPromoMsg(err.message);
       gsap.fromTo('.promo input', { x: -8 }, { x: 0, duration: 0.7, ease: 'elastic.out(1, 0.3)' });
+    } finally {
+      setChecking(false);
     }
   };
 
@@ -218,6 +228,11 @@ function CartContent({ promo, setPromo, onCheckout }) {
                     {s.gone && <p className="citem__warn">Больше недоступен для заказа. Удалите его из корзины.</p>}
                     {s.out && <p className="citem__warn">Нет в наличии. Удалите его из корзины.</p>}
                     {s.atMax && <p className="citem__warn">Это весь остаток: {it.stock} шт.</p>}
+                    {promo && !dead && (
+                      <p className={`citem__promo ${it.promo ? '' : 'is-off'}`}>
+                        {it.promo ? 'Промокод действует на этот товар' : 'Промокод на этот товар не действует'}
+                      </p>
+                    )}
                   </div>
 
                   <div className="qty">
@@ -281,7 +296,7 @@ function CartContent({ promo, setPromo, onCheckout }) {
 
             {promo ? (
               <div className="promo promo--on">
-                <span>{promo.code} · −{Math.round(promo.rate * 100)}%</span>
+                <span>{promo.code} · {promoLabel(promo)}</span>
                 <button type="button" onClick={() => setPromo(null)}>Убрать</button>
               </div>
             ) : (
@@ -294,16 +309,16 @@ function CartContent({ promo, setPromo, onCheckout }) {
                   spellCheck={false}
                   onChange={(e) => {
                     setCode(cleanPromo(e.target.value));
-                    setPromoError(false);
+                    setPromoMsg('');
                   }}
                   placeholder="Промокод"
                   aria-label="Промокод"
                 />
-                <button type="submit">Применить</button>
+                <button type="submit" disabled={checking}>{checking ? '…' : 'Применить'}</button>
               </form>
             )}
-            <p className={`promo__hint ${promoError ? 'is-error' : ''}`}>
-              {promoError ? 'Такого промокода нет' : promo ? 'Скидка применена' : 'Попробуйте GREEN10'}
+            <p className={`promo__hint ${promoMsg ? 'is-error' : ''}`}>
+              {promoMsg || (promo ? 'Скидка применена к подходящим товарам' : 'Есть промокод? Введите его выше')}
             </p>
 
             {blocked.length > 0 && (
@@ -312,7 +327,7 @@ function CartContent({ promo, setPromo, onCheckout }) {
               </div>
             )}
 
-                        <button
+            <button
               className="btn btn--accent btn--block"
               data-magnetic
               onClick={onCheckout}
@@ -335,20 +350,20 @@ function CartContent({ promo, setPromo, onCheckout }) {
 }
 
 /* ───────── Страница ───────── */
-const PROMO_KEY = 'greenery-promo-v1';
+const PROMO_KEY = 'greenery-promo-v2';
 
-// Промокод сохраняется на время сессии, чтобы пережить вход в кабинет
+// Промокод хранится на время сессии, чтобы пережить вход в кабинет
 const readPromo = () => {
   try {
-    const c = String(sessionStorage.getItem(PROMO_KEY) || '').toUpperCase();
-    return PROMOS[c] ? { code: c, rate: PROMOS[c] } : null;
+    const p = JSON.parse(sessionStorage.getItem(PROMO_KEY) || 'null');
+    return p && typeof p.code === 'string' ? p : null;
   } catch {
     return null;
   }
 };
 const writePromo = (p) => {
   try {
-    if (p) sessionStorage.setItem(PROMO_KEY, p.code);
+    if (p) sessionStorage.setItem(PROMO_KEY, JSON.stringify(p));
     else sessionStorage.removeItem(PROMO_KEY);
   } catch {
     /* хранилище недоступно */
@@ -362,6 +377,7 @@ export default function CartPage() {
   const [sp, setSp] = useSearchParams();
   const [step, setStep] = useState(sp.get('checkout') === '1' ? 'checkout' : 'cart'); // 'cart' | 'checkout'
   const [promo, setPromoState] = useState(readPromo);
+  const [flash, setFlash] = useState('');
   const [order, setOrder] = useState(null);
 
   const setPromo = (p) => {
@@ -402,6 +418,11 @@ export default function CartPage() {
       <Checkout
         promo={promo}
         onBack={() => setStep('cart')}
+        onPromoInvalid={(msg) => {
+          setPromo(null);
+          setFlash(msg);
+          setStep('cart');
+        }}
         onDone={(o) => {
           setOrder(o);
           writePromo(null);
@@ -411,5 +432,5 @@ export default function CartPage() {
     );
   }
 
-  return <CartContent promo={promo} setPromo={setPromo} onCheckout={goCheckout} />;
+  return <CartContent promo={promo} setPromo={setPromo} flash={flash} onCheckout={goCheckout} />;
 }

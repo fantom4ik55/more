@@ -23,6 +23,7 @@ export function toCartItem(kind, p) {
     price: p.price,
     image: p.image || '',
     stock: typeof p.stock === 'number' ? p.stock : null,
+    promo: Boolean(p.promoOk),
   };
 
   if (kind === 'plant') {

@@ -125,4 +125,11 @@ export const api = {
   commentAction: (id, action) => post(`/admin/comments.php?action=${action}&id=${id}`),
   antispam: () => request('/admin/antispam.php'),
   consents: () => request('/admin/consents.php'),
+  counts: () => request('/admin/counts.php'),
+  orderRemove: (id, keys, reason) => post(`/admin/orders.php?action=remove&id=${id}`, { keys, reason }),
+  promos: () => request('/admin/promos.php'),
+  promoSave: (v) => post('/admin/promos.php?action=save', v),
+  promoToggle: (id) => post(`/admin/promos.php?action=toggle&id=${id}`),
+  promoDelete: (id) => post(`/admin/promos.php?action=delete&id=${id}`),
+  promoBulk: (on) => post('/admin/promos.php?action=bulk', { on }),
 };

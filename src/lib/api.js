@@ -107,3 +107,28 @@ export async function sendConsent(payload) {
     return false;
   }
 }
+
+// Проверка промокода для корзины. Возвращает { promo, discount } или бросает ошибку с текстом
+export async function promoCheck(code, items) {
+  let res;
+  try {
+    res = await fetch(`${API}/promo.php`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ code, items: items.map((i) => ({ key: i.key, qty: i.qty })) }),
+      credentials: 'same-origin',
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch {
+    throw new Error('Нет соединения с сервером. Попробуйте ещё раз.');
+  }
+
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    /* ответ не JSON */
+  }
+  if (!res.ok || !data?.ok) throw new Error(data?.error || 'Не удалось проверить промокод');
+  return data;
+}

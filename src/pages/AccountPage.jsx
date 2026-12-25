@@ -16,8 +16,8 @@ import CatalogCard from '../components/CatalogCard.jsx';
 import { rub } from '../lib/currency.js';
 
 const TABS = [['orders', 'Заказы'], ['favorites', 'Избранное'], ['profile', 'Данные']];
-const STATUS = { new: 'Принят', confirmed: 'Подтверждён', shipped: 'Передан в доставку', done: 'Выполнен', cancelled: 'Отменён' };
-const ACTIVE = ['new', 'confirmed', 'shipped'];
+const STATUS = { new: 'Принят', review: 'Ждёт вашего ответа', confirmed: 'Подтверждён', shipped: 'Передан в доставку', done: 'Выполнен', cancelled: 'Отменён' };
+const ACTIVE = ['new', 'review', 'confirmed', 'shipped'];
 const money = rub;
 const date = (s) => {
   const [y, m, d] = String(s).slice(0, 10).split('-');
@@ -25,9 +25,46 @@ const date = (s) => {
 };
 
 /* ───────── Заказы ───────── */
-function OrderCard({ o, open }) {
+function OrderCard({ o, open, hl, onReply }) {
+  const ref = useRef(null);
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+  const review = o.status === 'review';
+  const removed = Array.isArray(o.removed) ? o.removed : [];
+
+  useEffect(() => {
+    if (!hl) return undefined;
+    const t = setTimeout(() => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 500);
+    return () => clearTimeout(t);
+  }, [hl]);
+
+  const answer = async (r) => {
+    const q = r === 'accept' ? 'Подтвердить заказ с новым составом?' : 'Отменить заказ? Это нельзя будет вернуть.';
+    if (!window.confirm(q)) return;
+    setBusy(r);
+    setError('');
+    try {
+      await onReply(o.id, r);
+    } catch (e) {
+      setError(e.message);
+      setBusy('');
+    }
+  };
+
+  const removedList = (
+    <ul className="ord__items">
+      {removed.map((it, i) => (
+        <li key={i}>
+          <span>{it.name}</span>
+          <span>{it.qty} × {money(it.price)}</span>
+          <b>{money(it.qty * it.price)}</b>
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
-    <details className="ord" open={open}>
+    <details ref={ref} className={`ord ${review ? 'ord--review' : ''} ${hl ? 'is-hit' : ''}`} open={open || hl}>
       <summary>
         <span className="ord__num">№ {o.number}</span>
         <span className="ord__date">{date(o.created_at)}</span>
@@ -36,6 +73,28 @@ function OrderCard({ o, open }) {
       </summary>
 
       <div className="ord__body">
+        {review && (
+          <div className="ord__review">
+            <h3>В заказе изменился состав</h3>
+            <p>Этих позиций нет{o.review_note ? ` (${o.review_note})` : ''}, мы убрали их из заказа:</p>
+            {removedList}
+            <p>
+              Остальные позиции есть и остаются в заказе.
+              {o.prev_total != null ? ` Сумма: было ${money(o.prev_total)}, стало ` : ' Сумма: '}
+              <b>{money(o.total)}</b>.
+            </p>
+            {error && <div className="form-error" role="alert">{error}</div>}
+            <div className="ord__reviewbtns">
+              <button className="btn btn--accent" disabled={!!busy} onClick={() => answer('accept')}>
+                {busy === 'accept' ? 'Подтверждаем…' : 'Подтвердить заказ'}
+              </button>
+              <button className="btn" disabled={!!busy} onClick={() => answer('decline')}>
+                {busy === 'decline' ? 'Отменяем…' : 'Отменить заказ'}
+              </button>
+            </div>
+          </div>
+        )}
+
         <ul className="ord__items">
           {o.items.map((it, i) => (
             <li key={i}>
@@ -45,6 +104,15 @@ function OrderCard({ o, open }) {
             </li>
           ))}
         </ul>
+
+        {!review && removed.length > 0 && (
+          <div className="ord__removed">
+            <b>Убрано из заказа{o.review_note ? ` (${o.review_note})` : ''}:</b>
+            {removedList}
+            {o.review_reply === 'accepted' && <p>Вы подтвердили заказ с новым составом.</p>}
+            {o.review_reply === 'declined' && <p>Вы отменили заказ после изменения состава.</p>}
+          </div>
+        )}
 
         <dl className="ord__sums">
           <div><dt>Товары</dt><dd>{money(o.subtotal)}</dd></div>
@@ -61,6 +129,8 @@ function OrderCard({ o, open }) {
 function OrdersTab() {
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState('');
+  const [sp] = useSearchParams();
+  const focus = sp.get('order') || '';
 
   useEffect(() => {
     accountApi
@@ -68,6 +138,11 @@ function OrdersTab() {
       .then((d) => setOrders(d.items))
       .catch((e) => setError(e.message));
   }, []);
+
+  const reply = async (id, r) => {
+    const d = await accountApi.orderReply(id, r);
+    setOrders((list) => list.map((x) => (x.id === id ? d.item : x)));
+  };
 
   if (error) return <div className="form-error" role="alert">{error}</div>;
   if (!orders) return <p className="cat__count">Загрузка…</p>;
@@ -90,13 +165,13 @@ function OrdersTab() {
       {current.length > 0 && (
         <>
           <h2>Текущие заказы</h2>
-          {current.map((o) => <OrderCard key={o.id} o={o} open />)}
+          {current.map((o) => <OrderCard key={o.id} o={o} open hl={focus === o.number} onReply={reply} />)}
         </>
       )}
       {past.length > 0 && (
         <>
           <h2>История заказов</h2>
-          {past.map((o) => <OrderCard key={o.id} o={o} />)}
+          {past.map((o) => <OrderCard key={o.id} o={o} hl={focus === o.number} onReply={reply} />)}
         </>
       )}
     </div>

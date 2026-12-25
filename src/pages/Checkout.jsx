@@ -47,7 +47,7 @@ function Field({ id, label, error, hint, full, extra, children }) {
   );
 }
 
-export default function Checkout({ promo, onBack, onDone }) {
+export default function Checkout({ promo, onBack, onDone, onPromoInvalid }) {
   const root = useRef(null);
   const { items, count, subtotal } = useCart();
    const { user, refresh } = useAccount();
@@ -66,7 +66,8 @@ export default function Checkout({ promo, onBack, onDone }) {
   const [sending, setSending] = useState(false);
   const [serverError, setServerError] = useState('');
 
-  const t = calcTotals(subtotal, promo?.code, form.delivery);
+  const eligible = items.reduce((s, it) => s + (it.promo ? it.qty * it.price : 0), 0);
+  const t = calcTotals(subtotal, promo, form.delivery, eligible);
   const sugg = !errors.email ? emailSuggestion(form.email) : '';
 
   useGSAP(
@@ -162,6 +163,7 @@ export default function Checkout({ promo, onBack, onDone }) {
     } catch (err) {
       if (err.code === 'form_token') ftoken.renew();
       if (err.code === 'auth_required') refresh();
+      if (err.code === 'promo') onPromoInvalid?.(err.message);
       if (err.fields) setErrors(err.fields);
       setServerError(err.message);
       setSending(false);
