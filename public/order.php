@@ -238,7 +238,7 @@ foreach ($lines as [$kind, $pid, $qty]) {
         $take[] = [$kind, $pid, $qty];
     }
 
-    $rows[] = ['kind' => $kind, 'id' => $pid, 'name' => $p['name'], 'price' => $p['price'], 'qty' => $qty];
+        $rows[] = ['kind' => $kind, 'id' => $pid, 'name' => $p['name'], 'price' => $p['price'], 'qty' => $qty, 'promo' => (bool)$p['promo']];
     $subtotal += $p['price'] * $qty;
     if ($p['promo']) $eligible += $p['price'] * $qty;
     $count += $qty;

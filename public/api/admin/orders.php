@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/../_orders.php';
+require __DIR__ . '/../_promo.php';
 require_admin();
 
 $pdo = db();
@@ -34,7 +35,21 @@ function cast_order(array $r): array {
         'has_account' => !empty($r['user_id']),
     ];
 }
+// Действует ли промокод на позицию: берём отметку из заказа, а у старых заказов текущую отметку товара
+function item_promo_flag(PDO $pdo, array $it): bool {
+    if (array_key_exists('promo', $it)) return (bool)$it['promo'];
 
+    $tables = order_tables();
+    $kind = (string)($it['kind'] ?? '');
+    if (!isset($tables[$kind])) return false;
+    try {
+        $st = $pdo->prepare("SELECT promo_ok FROM `{$tables[$kind]}` WHERE id = ?");
+        $st->execute([(int)($it['id'] ?? 0)]);
+        return (int)$st->fetchColumn() === 1;
+    } catch (Throwable $e) {
+        return false;
+    }
+}
 try {
     if ($method === 'GET') {
         $rows = $pdo->query('SELECT * FROM orders ORDER BY id DESC LIMIT 200')->fetchAll();
@@ -141,13 +156,40 @@ try {
         }
 
         // Сумма пересчитывается по ценам на момент заказа; скидка сохраняет прежнюю долю, доставка остаётся прежней
+                // Суммы считаются по ценам на момент заказа. Промокод действовал только на позиции с отметкой,
+        // поэтому скидка пересчитывается только по оставшимся таким позициям. Доставка остаётся прежней.
+        $oldEligible = 0.0;
+        foreach ($items as $it) {
+            if (item_promo_flag($pdo, $it)) $oldEligible += (float)$it['price'] * (int)$it['qty'];
+        }
+
         $subtotal = 0.0;
-        foreach ($kept as $it) $subtotal += (float)$it['price'] * (int)$it['qty'];
+        $newEligible = 0.0;
+        foreach ($kept as $i => $it) {
+            $flag = item_promo_flag($pdo, $it);
+            $kept[$i]['promo'] = $flag; // запоминаем отметку в заказе
+            $line = (float)$it['price'] * (int)$it['qty'];
+            $subtotal += $line;
+            if ($flag) $newEligible += $line;
+        }
         $subtotal = round($subtotal, 2);
 
-        $oldSub = (float)$row['subtotal'];
-        $ratio = $oldSub > 0 ? (float)$row['discount'] / $oldSub : 0.0;
-        $discount = round($subtotal * $ratio, 2);
+        $oldDiscount = (float)$row['discount'];
+        $discount = 0.0;
+        if ($oldDiscount > 0) {
+            if ($oldEligible > 0) {
+                $p = promo_find($pdo, (string)$row['promo']);
+                $discount = ($p && $p['type'] === 'fixed')
+                    ? min($oldDiscount, $newEligible)              // фиксированная скидка: не больше суммы подходящих товаров
+                    : $newEligible * $oldDiscount / $oldEligible;  // процент: прежняя доля от подходящих товаров
+            } else {
+                // отметок нет вообще: сохраняем прежнюю долю скидки от всей суммы
+                $oldSub = (float)$row['subtotal'];
+                $discount = $oldSub > 0 ? $subtotal * $oldDiscount / $oldSub : 0.0;
+            }
+            $discount = round(min($discount, $subtotal), 2);
+        }
+
         $total = round($subtotal - $discount + (float)$row['delivery_price'], 2);
         $oldTotal = (float)$row['total'];
 
@@ -163,7 +205,7 @@ try {
         ]);
         $pdo->commit();
 
-        $notify = notify_order_changed($pdo, (int)($row['user_id'] ?? 0), (string)$row['number'], $removed, $kept, $oldTotal, $total, $reason);
+                $notify = notify_order_changed($pdo, (int)($row['user_id'] ?? 0), (string)$row['number'], $removed, $kept, $oldTotal, $total, $reason, (string)$row['promo'], $discount);
 
         $st = $pdo->prepare('SELECT * FROM orders WHERE id = ?');
         $st->execute([$id]);

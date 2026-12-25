@@ -128,7 +128,7 @@ function notify_back_in_stock(PDO $pdo, string $kind, int $id, int $budget = 12)
 
 // Из заказа убрали позиции: просим покупателя подтвердить заказ или отменить его.
 // Возвращает: sent, failed, no_account, blocked, no_chat, error
-function notify_order_changed(PDO $pdo, int $userId, string $number, array $removed, array $kept, float $oldTotal, float $newTotal, string $reason, int $timeout = 8): string {
+function notify_order_changed(PDO $pdo, int $userId, string $number, array $removed, array $kept, float $oldTotal, float $newTotal, string $reason, string $promoCode = '', float $discount = 0.0, int $timeout = 8): string {
     if ($userId < 1) return 'no_account';
 
     try {
@@ -143,14 +143,23 @@ function notify_order_changed(PDO $pdo, int $userId, string $number, array $remo
     if ((int)$u['is_blocked'] === 1) return 'blocked';
     if (empty($u['tg_chat_id'])) return 'no_chat';
 
-    $line = function ($it) {
-        return '• ' . $it['name'] . ' × ' . (int)$it['qty'] . ' — ' . notify_money((float)$it['price'] * (int)$it['qty']);
+    $line = function (array $it, bool $mark = false) use ($promoCode) {
+        $s = '• ' . $it['name'] . ' × ' . (int)$it['qty'] . ' — ' . notify_money((float)$it['price'] * (int)$it['qty']);
+        if ($mark && $promoCode !== '' && !empty($it['promo'])) $s .= ' (на товар действует промокод)';
+        return $s;
     };
+    $plain = function ($it) use ($line) { return $line($it); };
+    $marked = function ($it) use ($line) { return $line($it, true); };
 
     $text = (notify_setting($pdo, 'company') ?: 'Магазин') . "\n\nЗаказ №{$number}: изменился состав.\n\n"
-        . 'Убрано из заказа (' . $reason . "):\n" . implode("\n", array_map($line, $removed))
-        . "\n\nОстальные позиции есть и остаются в заказе:\n" . implode("\n", array_map($line, $kept))
-        . "\n\nСумма заказа: было " . notify_money($oldTotal) . ', стало ' . notify_money($newTotal) . '.'
+        . 'Убрано из заказа (' . $reason . "):\n" . implode("\n", array_map($plain, $removed))
+        . "\n\nОстальные позиции есть и остаются в заказе:\n" . implode("\n", array_map($marked, $kept));
+
+    if ($promoCode !== '' && $discount > 0) {
+        $text .= "\nСкидка по промокоду {$promoCode}: −" . notify_money($discount);
+    }
+
+    $text .= "\n\nСумма заказа: было " . notify_money($oldTotal) . ', стало ' . notify_money($newTotal) . '.'
         . "\n\nОткройте заказ и подтвердите его с новым составом или отмените.";
 
     $params = ['chat_id' => (int)$u['tg_chat_id'], 'text' => $text, 'disable_web_page_preview' => true];
