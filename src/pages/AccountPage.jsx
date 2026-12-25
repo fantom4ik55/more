@@ -57,7 +57,7 @@ function OrderCard({ o, open, hl, onReply }) {
         <li key={i}>
           <span>{it.name}</span>
           <span>{it.qty} × {money(it.price)}</span>
-          <b>{money(it.qty * it.price)}</b>
+          <b>Сумма: {money(it.qty * it.price)}</b>
         </li>
       ))}
     </ul>
