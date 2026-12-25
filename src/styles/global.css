@@ -3910,8 +3910,7 @@ html.has-cursor input {
   }
   .card__title a:hover,
   .tile__text h3 a:hover,
-  .fcard__body h3 a:hover,
-  .gcard__body h3 a:hover {
+  .fcard__body h3 a:hover  {
     background-size: 100% 1px;
   }
   .gcard:hover {
