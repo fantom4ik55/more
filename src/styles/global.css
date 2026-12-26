@@ -887,6 +887,11 @@ html.has-cursor input {
   height: 100%;
   object-fit: cover;
 }
+.tile__text{
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
 .tile__info {
   display: flex;
   justify-content: space-between;
@@ -3524,6 +3529,9 @@ html.has-cursor input {
     width: 40px;
     height: 40px;
   }
+  .tile__price{
+    margin-top: auto;
+  }
   .card__price strong {
     font-size: 17px;
   }
@@ -3549,6 +3557,7 @@ html.has-cursor input {
     border-radius: 22px;
     padding: 8px;
   }
+  
   .tile__info {
     padding: 14px 8px 8px;
   }
