@@ -972,6 +972,9 @@ html.has-cursor input {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 .fcard__body {
   padding: 18px 12px 8px;
@@ -3508,6 +3511,9 @@ html.has-cursor input {
 }
 
 @media (max-width: 640px) {
+  .fcard__media{
+    border-radius: 17px;
+  }
   .container {
     width: min(100% - 32px, var(--container));
   }
