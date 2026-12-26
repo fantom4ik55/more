@@ -3182,7 +3182,7 @@ html.has-cursor input {
   margin-top: 6px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--red-300);
+  color: var(--red-300) !important;
   position: absolute;
   top: 0;
 }
@@ -3515,7 +3515,9 @@ html.has-cursor input {
   .nav-btns {
     display: none;
   }
-
+  .tile__media{
+    border-radius: 15px;
+  }
   .round-add {
     margin-top: auto;
     width: 40px;
@@ -3530,6 +3532,10 @@ html.has-cursor input {
   .chip {
     padding: 3px 7px;
   }
+  .fcard .chip {
+    top: 15px;
+    right: 15px;
+}
   .card__badge {
     top: 12px;
   }
@@ -3626,7 +3632,9 @@ html.has-cursor input {
   .done__meta {
     gap: 28px;
   }
-
+  .tile .stock-note{
+    right: 13px;
+  }
   .fields,
   .choice {
     grid-template-columns: 1fr;

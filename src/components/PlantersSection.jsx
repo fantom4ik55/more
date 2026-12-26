@@ -40,7 +40,7 @@ function Tile({ p }) {
       <div className="tile__info">
         <div className="tile__text">
           <h3><Link to={to}>{p.name}</Link></h3>
-          <p>{p.material} · {p.size}</p>
+          <p>{p.material} {p.size}</p>
           <StockNote stock={p.stock} />
           <strong className="tile__price">{fmtPrice(p.price)}</strong>
         </div>
