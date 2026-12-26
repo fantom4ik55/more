@@ -39,7 +39,7 @@ export default function Preloader({ onReveal, onDone }) {
   return (
     <div className="pre" ref={root}>
       <div className="pre__word" aria-label="Greenery">
-        {'Море цветов'.split('').map((c, i) => (
+        {'Море  цветов'.split('').map((c, i) => (
           <span className="pre__mask" key={i}>
             <span className="pre__letter">{c}</span>
           </span>
