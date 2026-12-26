@@ -27,9 +27,9 @@ function FertCard({ f, onAdd }) {
         <ReserveRibbon k={key} on={f.reservable} />
         <StockRibbon stock={f.stock} hide={reserved} />
       </Link>
-
+      <span className="chip">{f.volume}</span>
       <div className="fcard__body">
-        <span className="chip">{f.volume}</span>
+        
         <h3><Link to={to}>{f.name}</Link></h3>
         <p>{f.note}</p>
         <StockNote stock={f.stock} />
