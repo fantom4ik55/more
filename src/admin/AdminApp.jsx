@@ -147,7 +147,7 @@ export default function AdminApp() {
       <div className="adm-shell">
         <aside className={`adm-side ${menu ? 'is-open' : ''}`}>
           <div className="adm-side__logo">
-            Greenery
+            Море цветов
             <span>админка</span>
           </div>
 
