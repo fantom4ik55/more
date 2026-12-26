@@ -23,6 +23,7 @@ import LoginPage from './pages/LoginPage.jsx';
 import AccountPage from './pages/AccountPage.jsx';
 import { PAGE_SLUGS } from './data/pages.js';
 import NotFoundPage from './pages/NotFoundPage.jsx';
+import FairPage from './pages/FairPage.jsx';
 import CookieBanner from './components/CookieBanner.jsx';
 
 const reduce =
@@ -102,6 +103,7 @@ export default function SiteApp() {
             <Route path="/fertilizer/:id" element={loaded ? <ProductPage kind="care" /> : null} />
             <Route path="/account/login" element={<LoginPage />} />
             <Route path="/account" element={loaded ? <AccountPage /> : null} />
+             <Route path="/fair" element={loaded ? <FairPage /> : null} />
             {PAGE_SLUGS.map((s) => (
               <Route key={s} path={`/${s}`} element={loaded ? <InfoPage key={s} slug={s} /> : null} />
             ))}

@@ -586,3 +586,64 @@ function mask_ip(string $ip): string {
     }
     return (string)inet_ntop($bin);
 }
+
+// ── Блок «Ярмарка»: настройки хранятся в таблице settings (ключ fair) ──
+
+function fair_default(): array {
+    return ['on' => false, 'title' => 'Ярмарка', 'subtitle' => '', 'cover' => '', 'text' => '', 'media' => []];
+}
+
+function fair_load(?PDO $pdo): array {
+    $f = fair_default();
+    if (!$pdo) return $f;
+
+    try {
+        $st = $pdo->prepare("SELECT v FROM settings WHERE k = 'fair'");
+        $st->execute();
+        $j = json_decode((string)$st->fetchColumn(), true);
+    } catch (Throwable $e) {
+        return $f;
+    }
+    if (!is_array($j)) return $f;
+
+    foreach (['title', 'subtitle', 'cover', 'text'] as $k) {
+        if (isset($j[$k]) && is_string($j[$k])) $f[$k] = $j[$k];
+    }
+    $f['on'] = !empty($j['on']);
+    if (isset($j['media']) && is_array($j['media'])) {
+        $f['media'] = array_values(array_filter($j['media'], 'is_array'));
+    }
+    return $f;
+}
+
+// Ссылка на видео → адрес для встраивания. Поддерживаются YouTube, RuTube и VK Видео, остальное null
+function fair_embed_url(string $u): ?string {
+    $u = trim($u);
+    if ($u === '' || strlen($u) > 300) return null;
+
+    if (preg_match('~^https?://(?:www\.|m\.)?youtube\.com/watch\?(?:[^#]*&)?v=([A-Za-z0-9_-]{11})~i', $u, $m)
+        || preg_match('~^https?://youtu\.be/([A-Za-z0-9_-]{11})~i', $u, $m)
+        || preg_match('~^https?://(?:www\.)?youtube(?:-nocookie)?\.com/(?:shorts|embed)/([A-Za-z0-9_-]{11})~i', $u, $m)) {
+        return 'https://www.youtube-nocookie.com/embed/' . $m[1];
+    }
+
+    if (preg_match('~^https?://rutube\.ru/(?:video|play/embed)/([a-f0-9]{32})~i', $u, $m)) {
+        return 'https://rutube.ru/play/embed/' . strtolower($m[1]);
+    }
+
+    if (preg_match('~^https?://(?:vk\.com|vkvideo\.ru)/video_ext\.php\?([^#]+)~i', $u, $m)) {
+        parse_str($m[1], $q);
+        $oid = (string)($q['oid'] ?? '');
+        $vid = (string)($q['id'] ?? '');
+        $hash = (string)($q['hash'] ?? '');
+        if (!preg_match('/^-?\d{1,12}$/', $oid) || !preg_match('/^\d{1,12}$/', $vid)) return null;
+        $out = 'https://vk.com/video_ext.php?oid=' . $oid . '&id=' . $vid;
+        if ($hash !== '' && preg_match('/^[a-f0-9]{8,32}$/i', $hash)) $out .= '&hash=' . $hash;
+        return $out;
+    }
+    if (preg_match('~^https?://(?:vk\.com|vkvideo\.ru)/video(-?\d{1,12})_(\d{1,12})~i', $u, $m)) {
+        return 'https://vk.com/video_ext.php?oid=' . $m[1] . '&id=' . $m[2];
+    }
+
+    return null;
+}

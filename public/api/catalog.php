@@ -117,12 +117,22 @@ try {
         error_log('catalog settings: ' . $e->getMessage());
     }
 
+    $fair = fair_load($pdo);
+    $fairPublic = $fair['on'] ? [
+        'title' => $fair['title'],
+        'subtitle' => $fair['subtitle'],
+        'cover' => $fair['cover'],
+        'text' => $fair['text'],
+        'media' => $fair['media'],
+    ] : null;
+
     json_out(200, [
         'ok' => true,
         'products' => $products,
         'planters' => $planters,
         'fertilizers' => $fertilizers,
         'banners' => $banners,
+        'fair' => $fairPublic,
         'settings' => (object)($settings + ['tg_bot' => ltrim((string)(cfg()['telegram']['bot_username'] ?? ''), '@')]),
     ]);
 } catch (Throwable $e) {

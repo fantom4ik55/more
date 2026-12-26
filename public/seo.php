@@ -160,6 +160,34 @@ if (isset($tables[$seg]) && $id > 0) {
         $desc = 'Растения, кашпо и средства для ухода. Выбирайте по категории и цене, оплата при получении.';
         $path = '/catalog';
     }
+} elseif ($pageName === 'fair') {
+    $pdoF = db_or_null();
+    if (!$pdoF) {
+        $skip = true; // база недоступна: не ломаем страницу
+    } else {
+        $fair = fair_load($pdoF);
+        if (!$fair['on']) {
+            $status = 404;
+            $noindex = true;
+            $title = 'Страница не найдена — ' . $brand;
+            $desc = 'Такой страницы нет.';
+        } else {
+            $title = $fair['title'] . ' — ' . $brand;
+            $base = $fair['subtitle'] !== '' ? $fair['subtitle'] : (string)preg_replace('/^(##\s+|-\s+)/mu', '', (string)$fair['text']);
+            $desc = cut($base !== '' ? $base : 'Фото и видео с ярмарки.', 180);
+            $path = '/fair';
+            if (preg_match('/^\/uploads\/[A-Za-z0-9._-]+$/', $fair['cover'])) {
+                $image = $origin . $fair['cover'];
+                $imgAlt = $fair['title'];
+                $cf = __DIR__ . $fair['cover'];
+                $size = is_file($cf) ? @getimagesize($cf) : false;
+                if ($size) {
+                    $imgW = (int)$size[0];
+                    $imgH = (int)$size[1];
+                }
+            }
+        }
+    }
 } else {
     $skip = true;
 }

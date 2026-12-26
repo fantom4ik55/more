@@ -9,6 +9,7 @@ import SubscribersPage from './SubscribersPage.jsx';
 import OrdersPage from './OrdersPage.jsx';
 import ReservationsPage from './ReservationsPage.jsx';
 import PromoPage from './PromoPage.jsx';
+import FairCard from './FairCard.jsx';
 import UsersPage from './UsersPage.jsx';
 import CommentsPage from './CommentsPage.jsx';
 import PagesPage from './PagesPage.jsx';
@@ -20,7 +21,7 @@ const GROUPS = [
   { title: 'Каталог', items: [['products', 'Товары'], ['planters', 'Кашпо'], ['fertilizers', 'Удобрения']] },
   { title: 'Продажи', items: [['orders', 'Заказы'], ['reservations', 'Брони'], ['promos', 'Промокоды'], ['comments', 'Отзывы']] },
   { title: 'Клиенты', items: [['users', 'Пользователи'], ['subscribers', 'Подписчики'], ['mailing', 'Рассылка']] },
-  { title: 'Сайт', items: [['banners', 'Баннеры'], ['pages', 'Страницы'], ['settings', 'Контакты']] },
+  { title: 'Сайт', items: [['banners', 'Баннеры и ярмарка'], ['pages', 'Страницы'], ['settings', 'Контакты']] },
   { title: 'Система', items: [['service', 'Сервис']] },
 ];
 const IDS = GROUPS.flatMap((g) => g.items.map(([id]) => id));
@@ -180,6 +181,7 @@ export default function AdminApp() {
 
           <main className="adm-main">
             {tab === 'products' && <ProductsPage onExpire={expire} />}
+            {tab === 'banners' && <FairCard onExpire={expire} />}
             {SECTIONS[tab] && <SectionPage key={tab} type={tab} onExpire={expire} />}
             {tab === 'orders' && <OrdersPage onExpire={expire} />}
             {tab === 'reservations' && <ReservationsPage onExpire={expire} />}

@@ -7,6 +7,7 @@ const FALLBACK = {
   planters: fallback.planters,
   fertilizers: fallback.fertilizers,
   banners: fallback.heroSlides,
+  fair: null,
   settings: {
     phone: '+79787184929',
     tg_bot: 'fantom4ik55bot',

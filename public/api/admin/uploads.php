@@ -8,7 +8,6 @@ $MIN_AGE = 7200;
 $method = $_SERVER['REQUEST_METHOD'];
 $action = (string)($_GET['action'] ?? '');
 
-// Если что-то пойдёт не так, бросаем исключение, и ничего не удаляется
 function scan_uploads(PDO $pdo, string $dir): array {
     $refs = [];
 
@@ -29,11 +28,18 @@ function scan_uploads(PDO $pdo, string $dir): array {
         }
     }
 
+    // Блок «Ярмарка»: главная картинка, фото и видео
+    $fair = fair_load($pdo);
+    if ($fair['cover'] !== '') $refs[basename($fair['cover'])] = true;
+    foreach ($fair['media'] as $mi) {
+        if (!empty($mi['src'])) $refs[basename((string)$mi['src'])] = true;
+    }
+
     $files = [];
     if (is_dir($dir)) {
         foreach (scandir($dir) as $name) {
             // Только файлы, которые создаёт загрузка из админки
-            if (!preg_match('/^[a-f0-9]{16}\.(jpg|png|webp)$/', $name)) continue;
+            if (!preg_match('/^[a-f0-9]{16}\.(jpg|png|webp|mp4|webm)$/', $name)) continue;
             $p = $dir . '/' . $name;
             if (!is_file($p)) continue;
             $files[$name] = ['size' => (int)filesize($p), 'mtime' => (int)filemtime($p)];

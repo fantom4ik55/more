@@ -1,5 +1,7 @@
 import HeroSlider from '../components/HeroSlider.jsx';
-import ProductCarousel from '../components/ProductCarousel.jsx'; 
+import ProductCarousel from '../components/ProductCarousel.jsx';
+import FairBanner from '../components/FairBanner.jsx';
+import Marquee from '../components/Marquee.jsx';
 import PlantersSection from '../components/PlantersSection.jsx';
 import FertilizersSection from '../components/FertilizersSection.jsx';
 
@@ -7,7 +9,9 @@ export default function Home({ ready }) {
   return (
     <main>
       <HeroSlider ready={ready} />
-      <ProductCarousel /> 
+      <ProductCarousel />
+      <FairBanner />
+      <Marquee />
       <PlantersSection />
       <FertilizersSection />
     </main>

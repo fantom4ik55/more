@@ -25,6 +25,7 @@ foreach (['/', '/catalog', '/delivery', '/warranty', '/care', '/privacy'] as $p)
 }
 
 $pdo = db_or_null();
+if ($pdo && fair_load($pdo)['on']) url_line($origin . '/fair');
 if ($pdo) {
     $map = ['plant' => 'products', 'planter' => 'planters', 'fertilizer' => 'fertilizers'];
     foreach ($map as $seg => $table) {

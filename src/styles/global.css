@@ -887,11 +887,11 @@ html.has-cursor input {
   height: 100%;
   object-fit: cover;
 }
-.tile__text{
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-  }
+.tile__text {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
 .tile__info {
   display: flex;
   justify-content: space-between;
@@ -3521,7 +3521,7 @@ html.has-cursor input {
   .nav-btns {
     display: none;
   }
-  .tile__media{
+  .tile__media {
     border-radius: 15px;
   }
   .round-add {
@@ -3529,7 +3529,7 @@ html.has-cursor input {
     width: 40px;
     height: 40px;
   }
-  .tile__price{
+  .tile__price {
     margin-top: auto;
   }
   .card__price strong {
@@ -3544,7 +3544,7 @@ html.has-cursor input {
   .fcard .chip {
     top: 15px;
     right: 15px;
-}
+  }
   .card__badge {
     top: 12px;
   }
@@ -3557,7 +3557,7 @@ html.has-cursor input {
     border-radius: 22px;
     padding: 8px;
   }
-  
+
   .tile__info {
     padding: 14px 8px 8px;
   }
@@ -3642,7 +3642,7 @@ html.has-cursor input {
   .done__meta {
     gap: 28px;
   }
-  .tile .stock-note{
+  .tile .stock-note {
     right: 13px;
   }
   .fields,
@@ -4128,4 +4128,183 @@ html.has-cursor input {
 }
 .promo button:disabled {
   opacity: 0.5;
+}
+/* ───────── Этап 15: ярмарка ───────── */
+.fairb {
+  position: relative;
+}
+.fairb__link {
+  position: relative;
+  display: block;
+  height: clamp(380px, 72vh, 700px);
+  overflow: hidden;
+  color: #fff;
+}
+.fairb__bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--deep), #15221b);
+}
+.fairb__img {
+  position: absolute;
+  left: 0;
+  top: -8%;
+  width: 100%;
+  height: 116%;
+  object-fit: cover;
+  transition: transform 1.4s var(--ease);
+}
+.fairb__link:hover .fairb__img {
+  transform: scale(1.04);
+}
+.fairb__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(10, 16, 13, 0.62), rgba(10, 16, 13, 0.1) 65%),
+    linear-gradient(0deg, rgba(10, 16, 13, 0.5), transparent 48%);
+}
+.fairb__content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 18px;
+  padding-bottom: 64px;
+}
+.fairb__title {
+  font-size: clamp(56px, 12vw, 176px);
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: #fff;
+}
+.fairb__content p {
+  max-width: 520px;
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.fairp {
+  padding: 150px 0 120px;
+  min-height: 80svh;
+}
+.fairp__sub {
+  max-width: 720px;
+  margin: -24px 0 32px;
+  font-size: 20px;
+  color: var(--muted);
+}
+.fairp__cover {
+  margin-bottom: 40px;
+  aspect-ratio: 21 / 9;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--sand);
+}
+.fairp__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fairp__text {
+  margin-bottom: 56px;
+}
+
+.fgrid {
+  columns: 3 300px;
+  column-gap: 16px;
+}
+.fgrid > * {
+  break-inside: avoid;
+  margin: 0 0 16px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--sand);
+  animation: gin 0.7s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+.fgrid__img {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+}
+.fgrid__img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 1s var(--ease);
+}
+.fgrid__img:hover img {
+  transform: scale(1.04);
+}
+.fgrid__video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #000;
+}
+.fgrid__embed {
+  aspect-ratio: 16 / 9;
+}
+.fgrid__embed iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.fgrid__embedbtn {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, var(--deep), #15221b);
+  color: #fff;
+  transition: filter 0.3s;
+}
+.fgrid__embedbtn:hover {
+  filter: brightness(1.15);
+}
+.fgrid__embedbtn small {
+  color: rgba(255, 255, 255, 0.6);
+}
+.fgrid__play {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  padding-left: 4px;
+  font-size: 20px;
+}
+
+@media (max-width: 640px) {
+  .fairb__link {
+    height: clamp(320px, 64vh, 520px);
+  }
+  .fairb__content {
+    padding-bottom: 36px;
+  }
+  .fairp {
+    padding: 124px 0 90px;
+  }
+  .fairp__cover {
+    aspect-ratio: 4 / 3;
+    border-radius: 20px;
+  }
+  .fgrid {
+    columns: 2 150px;
+    column-gap: 10px;
+  }
+  .fgrid > * {
+    margin-bottom: 10px;
+    border-radius: 16px;
+  }
 }

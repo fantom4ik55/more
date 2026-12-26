@@ -18,6 +18,7 @@ export async function fetchCatalog() {
     fertilizers: d.fertilizers || [],
     banners: d.banners || [],
     settings: d.settings || {},
+    fair: d.fair || null,
   };
 }
 
