@@ -29,7 +29,7 @@ export default function Login({ onLogin }) {
   return (
     <div className="adm adm-center">
       <form className="adm-login" onSubmit={submit} noValidate>
-        <div className="adm-logo">Greenery<span>админка</span></div>
+        <div className="adm-logo">Море цветов<span>админка</span></div>
 
         <div className="adm-field">
           <label htmlFor="adm-login">Логин</label>

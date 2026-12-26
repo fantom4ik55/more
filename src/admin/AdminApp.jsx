@@ -41,7 +41,7 @@ export default function AdminApp() {
   // Админку не должны индексировать поисковики
   useEffect(() => {
     const prev = document.title;
-    document.title = 'Админка · Greenery';
+    document.title = 'Админка · Море цветов';
     const meta = document.createElement('meta');
     meta.name = 'robots';
     meta.content = 'noindex,nofollow';

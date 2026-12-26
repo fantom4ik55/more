@@ -31,7 +31,7 @@ header('Content-Type: application/sql; charset=utf-8');
 header('Content-Disposition: attachment; filename="greenery-backup-' . date('Y-m-d-His') . '.sql"');
 header('Cache-Control: no-store');
 
-echo "-- Greenery: копия базы данных\n";
+echo "-- Море цветов: копия базы данных\n";
 echo '-- Создана: ' . date('Y-m-d H:i:s') . "\n";
 echo "-- Восстановление: phpMyAdmin, вкладка «Импорт»\n\n";
 echo "SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS = 0;\n\n";

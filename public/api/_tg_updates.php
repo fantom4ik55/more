@@ -89,13 +89,13 @@ function tg_process_update(PDO $pdo, array $u): void {
         )->execute([$chatId, $username, $first]);
 
         tg_send_text((string)$chatId,
-            "Вы подписаны на новости Greenery 🌿\nБудем присылать новинки и скидки, без спама.\n\nОтписаться можно в любой момент командой /stop");
+            "Вы подписаны на новости Море цветов 🌿\nБудем присылать новинки и скидки, без спама.\n\nОтписаться можно в любой момент командой /stop");
     } elseif ($cmd === '/stop' || $cmd === '/unsubscribe') {
         $pdo->prepare('UPDATE subscribers SET is_active = 0 WHERE chat_id = ?')->execute([$chatId]);
         tg_send_text((string)$chatId, "Вы отписались от рассылки. Вернуться можно командой /start");
     } else {
         tg_send_text((string)$chatId,
-            "Я присылаю новости магазина Greenery.\n/start — подписаться\n/stop — отписаться");
+            "Я присылаю новости магазина Море цветов.\n/start — подписаться\n/stop — отписаться");
     }
 }
 
@@ -112,7 +112,7 @@ function tg_poll_run(PDO $pdo, int $budget = 20): array {
     }
 
     // Не даём двум опросам работать одновременно
-    $got = $pdo->query("SELECT GET_LOCK('greenery_tg_poll', 0)")->fetchColumn();
+    $got = $pdo->query("SELECT GET_LOCK('Море цветов_tg_poll', 0)")->fetchColumn();
     if ((int)$got !== 1) return ['ok' => true, 'busy' => true, 'processed' => 0];
 
     $processed = 0;
@@ -165,7 +165,7 @@ function tg_poll_run(PDO $pdo, int $budget = 20): array {
         if ($offset > 0) tg_state_set($pdo, 'offset', (string)$offset);
         tg_state_set($pdo, 'last_poll', (string)time());
     } finally {
-        $pdo->query("SELECT RELEASE_LOCK('greenery_tg_poll')");
+        $pdo->query("SELECT RELEASE_LOCK('Море цветов_tg_poll')");
     }
 
     return ['ok' => $error === '', 'error' => $error, 'processed' => $processed];

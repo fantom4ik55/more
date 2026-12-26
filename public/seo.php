@@ -34,7 +34,7 @@ function money(float $n): string {
 }
 
 // Название сайта и картинка по умолчанию берём из index.html
-$brand = 'Greenery';
+$brand = 'Море цветов';
 if (preg_match('/<meta\s+property="og:site_name"\s+content="([^"]*)"/i', $html, $m)) {
     $brand = html_entity_decode($m[1], ENT_QUOTES, 'UTF-8');
 }

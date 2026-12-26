@@ -133,7 +133,7 @@ export default function Header({ ready, onSearch }) {
           )}
         </nav>
 
-        <a href="/" className="logo" onClick={onLogo}>Greenery</a>
+        <a href="/" className="logo" onClick={onLogo}>Море цветов</a>
 
         <div className="header__actions">
           <button className="icon-btn" aria-label="Поиск" data-magnetic onClick={onSearch}><SearchIcon /></button>
