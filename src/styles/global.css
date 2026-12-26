@@ -985,7 +985,8 @@ html.has-cursor input {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 18px;
+  margin-top: auto;
+  padding: 0 8px;
 }
 .fcard__price {
   font-size: 20px;

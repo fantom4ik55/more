@@ -33,7 +33,7 @@ function FertCard({ f, onAdd }) {
         <h3><Link to={to}>{f.name}</Link></h3>
         <p>{f.note}</p>
         <StockNote stock={f.stock} />
-
+        </div>
         <div className="fcard__foot">
           <strong className="fcard__price">
             <span data-count={f.price}>{Number(f.price).toLocaleString('ru-RU')}</span> ₽
@@ -51,7 +51,7 @@ function FertCard({ f, onAdd }) {
             </button>
           )}
         </div>
-      </div>
+     
     </article>
   );
 }
