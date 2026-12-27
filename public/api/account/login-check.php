@@ -4,16 +4,16 @@ require_once __DIR__ . '/../_tg_updates.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') json_out(405, ['ok' => false, 'error' => 'Метод не поддерживается']);
 
 $in = read_json();
-$id = (int)($in['id'] ?? 0);
 $token = (string)($in['token'] ?? '');
-if ($id < 1 || !preg_match('/^[a-f0-9]{32}$/', $token)) json_out(400, ['ok' => false, 'error' => 'Некорректный запрос']);
+if (!preg_match('/^[a-f0-9]{32}$/', $token)) json_out(400, ['ok' => false, 'error' => 'Некорректный запрос']);
 
 $pdo = db();
-$sql = 'SELECT id, status, user_id, (expires_at > NOW()) AS alive FROM login_requests WHERE id = ? AND token_hash = ?';
+$hash = lr_hash($token);
+$sql = 'SELECT id, code, status, user_id, (expires_at > NOW()) AS alive FROM login_requests WHERE token_hash = ?';
 
 try {
     $st = $pdo->prepare($sql);
-    $st->execute([$id, lr_hash($token)]);
+    $st->execute([$hash]);
     $r = $st->fetch();
     if (!$r || !(int)$r['alive']) json_out(200, ['ok' => true, 'status' => 'expired']);
 
@@ -24,21 +24,21 @@ try {
         } catch (Throwable $e) {
             error_log('login poll: ' . $e->getMessage());
         }
-        $st->execute([$id, lr_hash($token)]);
+        $st->execute([$hash]);
         $r = $st->fetch();
         if (!$r || !(int)$r['alive']) json_out(200, ['ok' => true, 'status' => 'expired']);
     }
 
     switch ($r['status']) {
         case 'awaiting':
-            json_out(200, ['ok' => true, 'status' => 'awaiting']);
+            json_out(200, ['ok' => true, 'status' => 'awaiting', 'code' => (string)$r['code']]);
         case 'denied':
             json_out(200, ['ok' => true, 'status' => 'denied']);
         case 'approved':
             // Забираем вход один раз
             $claim = $pdo->prepare("UPDATE login_requests SET status = 'used' WHERE id = ? AND status = 'approved'");
-            $claim->execute([$id]);
-            if ($claim->rowCount() !== 1) json_out(200, ['ok' => true, 'status' => 'pending']);
+            $claim->execute([(int)$r['id']]);
+            if ($claim->rowCount() !== 1) json_out(200, ['ok' => true, 'status' => 'pending', 'code' => (string)$r['code']]);
 
             $us = $pdo->prepare('SELECT * FROM users WHERE id = ? AND is_blocked = 0');
             $us->execute([(int)$r['user_id']]);
@@ -48,7 +48,7 @@ try {
             $csrf = user_login($pdo, (int)$user['id']);
             json_out(200, ['ok' => true, 'status' => 'ok', 'user' => user_full($pdo, $user), 'csrf' => $csrf]);
         case 'pending':
-            json_out(200, ['ok' => true, 'status' => 'pending']);
+            json_out(200, ['ok' => true, 'status' => 'pending', 'code' => (string)$r['code']]);
         default:
             json_out(200, ['ok' => true, 'status' => 'expired']);
     }

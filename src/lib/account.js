@@ -15,7 +15,8 @@ export class AccountError extends Error {
   }
 }
 
-async function req(path, { method = 'GET', body } = {}) {
+// keepalive: запрос дойдёт до сервера, даже если страница в этот момент перейдёт по ссылке
+async function req(path, { method = 'GET', body, keepalive = false } = {}) {
   const headers = { Accept: 'application/json' };
   if (csrf) headers['X-CSRF-Token'] = csrf;
 
@@ -31,6 +32,7 @@ async function req(path, { method = 'GET', body } = {}) {
       method,
       headers,
       body: payload,
+      keepalive,
       credentials: 'same-origin',
       signal: AbortSignal.timeout(20000),
     });
@@ -51,18 +53,19 @@ async function req(path, { method = 'GET', body } = {}) {
   return data;
 }
 
-const post = (path, body = {}) => req(path, { method: 'POST', body });
+const post = (path, body = {}, opts = {}) => req(path, { method: 'POST', body, ...opts });
 
 export const accountApi = {
   me: () => req('/account/me.php'),
-  loginStart: (body = {}) => post('/account/login-start.php', body),
-  loginCheck: (id, token) => post('/account/login-check.php', { id, token }),
+  loginStart: (body = {}) => post('/account/login-start.php', body, { keepalive: true }),
+  loginCheck: (token) => post('/account/login-check.php', { token }),
   logout: () => post('/account/logout.php'),
 
   saveProfile: (values) => post('/account/profile.php?action=save', values),
   deleteAccount: () => post('/account/profile.php?action=delete'),
   orders: () => req('/account/orders.php'),
   orderReply: (id, reply) => post('/account/order-reply.php', { id, reply }),
+
   favorites: () => req('/account/favorites.php'),
   favToggle: (key) => post('/account/favorites.php?action=toggle', { key }),
   favMerge: (keys) => post('/account/favorites.php?action=merge', { keys }),

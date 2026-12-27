@@ -29,7 +29,9 @@ try {
         json_out(429, ['ok' => false, 'error' => 'Слишком много попыток входа. Попробуйте позже.']);
     }
 
-    $token = bin2hex(random_bytes(16));
+        // Токен может прийти с сайта: так ссылка на бота открывается за один клик, не дожидаясь ответа сервера
+    $given = is_string($in['token'] ?? null) ? $in['token'] : '';
+    $token = preg_match('/^[a-f0-9]{32}$/', $given) ? $given : bin2hex(random_bytes(16));
     $code = str_pad((string)random_int(0, 9999), 4, '0', STR_PAD_LEFT);
 
     $pdo->prepare(

@@ -6,34 +6,71 @@ import { useAccount } from '../context/AccountContext.jsx';
 import { useCatalog } from '../context/CatalogContext.jsx';
 import { BRAND } from '../lib/brand.js';
 import usePageMeta from '../hooks/usePageMeta.js';
-import Title from '../components/Title.jsx'; 
+import Title from '../components/Title.jsx';
+import Captcha from '../components/Captcha.jsx';
 import { ArrowIcon } from '../components/Icons.jsx';
 
 // Галочка рассылки по умолчанию. true = отмечена заранее: юридически слабое основание, не рекомендуется
 const NEWS_DEFAULT = false;
 
+const KEY = 'greenery-login-v1';
+const TTL = 9 * 60 * 1000;
+
 // Возвращаем человека только на страницы этого же сайта
 const safeNext = (v) => (typeof v === 'string' && /^\/(?!\/)[^\\]*$/.test(v) ? v : '/account');
+
+const newToken = () =>
+  Array.from(window.crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+
+// Начатый вход запоминается: если страница перезагрузится, ожидание продолжится
+const readPending = () => {
+  try {
+    const o = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+    return o && /^[a-f0-9]{32}$/.test(o.token) && Date.now() - o.at < TTL ? o : null;
+  } catch {
+    return null;
+  }
+};
+const writePending = (o) => {
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify(o));
+  } catch {
+    /* хранилище недоступно */
+  }
+};
+const clearPending = () => {
+  try {
+    sessionStorage.removeItem(KEY);
+  } catch {
+    /* хранилище недоступно */
+  }
+};
 
 export default function LoginPage() {
   usePageMeta(`Вход · ${BRAND}`);
 
   const root = useRef(null);
+  const capRef = useRef(null);
   const navigate = useNavigate();
   const [sp] = useSearchParams();
   const next = safeNext(sp.get('next'));
   const { status, signIn } = useAccount();
   const { settings } = useCatalog();
 
+  const bot = String(settings.tg_bot || '').replace(/^@/, '');
   const needCap = Boolean(settings.ts_key);
-  const capRef = useRef(null);
-  const [cap, setCap] = useState('');
+  const linkFor = (t) => `https://t.me/${bot}?start=login_${t}`;
 
-  const [phase, setPhase] = useState('idle'); // idle | starting | waiting | error
-  const [req, setReq] = useState(null);
-  const [awaiting, setAwaiting] = useState(false);
+  // Токен готов заранее, поэтому кнопка сразу является настоящей ссылкой на бота
+  const [token, setToken] = useState(newToken);
+  const [session, setSession] = useState(() => {
+    const p = readPending();
+    return p ? { token: p.token, ready: true, code: '' } : null;
+  });
+  const [cap, setCap] = useState('');
   const [agree, setAgree] = useState(false);
   const [news, setNews] = useState(NEWS_DEFAULT);
+  const [awaiting, setAwaiting] = useState(false);
   const [msg, setMsg] = useState('');
 
   useGSAP(
@@ -51,23 +88,28 @@ export default function LoginPage() {
 
   // Пока человек в Telegram, спрашиваем сервер, подтвердил ли он номер
   useEffect(() => {
-    if (phase !== 'waiting' || !req) return undefined;
+    if (!session?.ready) return undefined;
     let alive = true;
     let timer;
 
     const tick = async () => {
       try {
-        const d = await accountApi.loginCheck(req.id, req.token);
+        const d = await accountApi.loginCheck(session.token);
         if (!alive) return;
 
         if (d.status === 'ok') {
+          clearPending();
           signIn(d.user, d.csrf);
           return;
         }
+        if (d.code) setSession((s) => (s && s.token === session.token && s.code !== d.code ? { ...s, code: d.code } : s));
         if (d.status === 'awaiting') setAwaiting(true);
         if (d.status === 'expired' || d.status === 'denied') {
+          clearPending();
+          setSession(null);
+          setAwaiting(false);
+          setToken(newToken());
           setMsg(d.status === 'denied' ? 'Вход для этого номера недоступен. Свяжитесь с магазином.' : 'Время входа истекло. Попробуйте ещё раз.');
-          setPhase('error');
           return;
         }
       } catch {
@@ -81,51 +123,62 @@ export default function LoginPage() {
       alive = false;
       clearTimeout(timer);
     };
-  }, [phase, req, signIn]);
+  }, [session?.token, session?.ready, signIn]);
 
-  const start = async () => {
-    if (!agree || phase === 'starting') return;
-
+  // Один клик: ссылка на бота открывается сама, а запрос входа регистрируется параллельно
+  const go = (e) => {
+    if (!agree) {
+      e.preventDefault();
+      setMsg('Поставьте галочку согласия на обработку данных.');
+      return;
+    }
     if (needCap && !cap) {
+      e.preventDefault();
       setMsg('Идёт проверка, что вы не робот. Подождите секунду и нажмите кнопку ещё раз.');
-      setPhase('error');
       return;
     }
 
-    setPhase('starting');
+    const t = token;
     setMsg('');
     setAwaiting(false);
-    try {
-      setReq(await accountApi.loginStart({ captcha: cap, news }));
-      setCap('');
-      setPhase('waiting');
-    } catch (e) {
-      capRef.current?.reset();
-      setMsg(e.message);
-      setPhase('error');
-    }
+    setSession({ token: t, ready: false, code: '' });
+    writePending({ token: t, at: Date.now() });
+
+    accountApi
+      .loginStart({ token: t, captcha: cap, news })
+      .then((d) => setSession((s) => (s && s.token === t ? { ...s, ready: true, code: d.code || s.code } : s)))
+      .catch((err) => {
+        clearPending();
+        setSession(null);
+        setToken(newToken());
+        setCap('');
+        capRef.current?.reset();
+        setMsg(err.message);
+      });
   };
 
-  const reset = () => {
-    setReq(null);
+  const cancel = () => {
+    clearPending();
+    setSession(null);
     setAwaiting(false);
     setMsg('');
     setCap('');
-    setPhase('idle');
+    capRef.current?.reset();
+    setToken(newToken());
   };
 
   return (
     <section className="infopage" ref={root}>
       <div className="container">
         <span className="eyebrow js-in">Личный кабинет</span>
-        <Title as="h1" className="info__title" lines={['Вход', { em: 'через Telegram' }]} />
+        <Title as="h1" className="info__title" lines={['Вход', { em: 'и регистрация' }]} />
 
         <div className="loginbox js-in">
-          {(phase === 'idle' || phase === 'starting' || phase === 'error') && (
+          {!session && (
             <>
               <p>
-                Пароли и SMS не нужны: номер телефона подтверждается через Telegram. Нажмите кнопку, откройте бота
-                и поделитесь номером. Аккаунт создаётся автоматически при первом входе.
+                Пароли и SMS не нужны: номер телефона подтверждается через Telegram. Нажмите кнопку, и откроется бот.
+                В нём нажмите «Начать» и поделитесь номером. Аккаунт создаётся автоматически при первом входе.
               </p>
 
               <label className="consent">
@@ -138,16 +191,28 @@ export default function LoginPage() {
 
               <label className="consent">
                 <input type="checkbox" checked={news} onChange={(e) => setNews(e.target.checked)} />
-                <span>Хочу получать новости и скидки магазина в Telegram</span>
+                <span>Хочу получать новости и скидки магазина в Telegram (необязательно, отписаться можно в любой момент)</span>
               </label>
 
-               
+              <Captcha ref={capRef} onToken={setCap} />
 
               {msg && <div className="form-error" role="alert">{msg}</div>}
 
-              <button className="btn btn--accent" onClick={start} disabled={!agree || phase === 'starting'} data-magnetic>
-                {phase === 'starting' ? 'Готовим вход…' : 'Войти через Telegram'} <ArrowIcon />
-              </button>
+              {bot ? (
+                <a
+                  className={`btn btn--accent ${agree ? '' : 'is-disabled'}`}
+                  href={linkFor(token)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-disabled={!agree}
+                  onClick={go}
+                  data-magnetic
+                >
+                  Войти через Telegram <ArrowIcon />
+                </a>
+              ) : (
+                <div className="form-error" role="alert">Вход через Telegram ещё не настроен.</div>
+              )}
 
               <p className="loginbox__note">
                 Заказы оформляются только вошедшим покупателям. Telegram нужен для входа. Если его нет, свяжитесь с нами по телефону из подвала сайта.
@@ -155,29 +220,28 @@ export default function LoginPage() {
             </>
           )}
 
-          {phase === 'waiting' && req && (
+          {session && (
             <>
               <div className="lcode">
                 <span>Код входа</span>
-                <b>{req.code}</b>
+                <b>{session.code || '····'}</b>
               </div>
 
               <ol className="lsteps">
-                <li>Нажмите кнопку и откройте Telegram.</li>
-                <li>В боте нажмите «Начать» и проверьте, что код тот же, что здесь.</li>
+                <li>В открывшемся Telegram нажмите «Начать» и проверьте, что код тот же, что здесь.</li>
                 <li>Нажмите «Поделиться номером». Вернитесь сюда: вход выполнится сам.</li>
               </ol>
 
-              <a className="btn btn--accent" href={req.link} target="_blank" rel="noopener noreferrer">
-                Открыть Telegram <ArrowIcon />
-              </a>
-
               <div className="lwait" role="status">
                 <i className="spin" />
-                {awaiting ? 'Бот открыт, ждём ваш номер…' : 'Ждём, когда вы откроете бота…'}
+                {!session.ready ? 'Готовим вход…' : awaiting ? 'Бот открыт, ждём ваш номер…' : 'Ждём, когда вы откроете бота…'}
               </div>
 
-              <button className="loginbox__link" onClick={reset}>Отменить</button>
+              <a className="btn" href={linkFor(session.token)} target="_blank" rel="noopener noreferrer">
+                Telegram не открылся? Открыть бота <ArrowIcon />
+              </a>
+
+              <button className="loginbox__link" onClick={cancel}>Отменить</button>
               <p className="loginbox__note">Ссылка действует 10 минут. Не пересылайте её никому.</p>
             </>
           )}

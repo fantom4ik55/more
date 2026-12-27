@@ -4290,7 +4290,7 @@ html.has-cursor input {
   padding-left: 4px;
   font-size: 20px;
 }
-
+.btn.is-disabled { opacity: .5; }
 @media (max-width: 640px) {
   .fairb__link {
     height: clamp(320px, 64vh, 520px);
