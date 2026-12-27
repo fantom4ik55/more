@@ -16,18 +16,7 @@ export default function FairBanner() {
       if (!root.current) return;
       titleReveal(root.current);
 
-      const img = root.current.querySelector('.fairb__img');
-      if (img) {
-        gsap.fromTo(
-          img,
-          { yPercent: -6 },
-          {
-            yPercent: 6,
-            ease: 'none',
-            scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true },
-          }
-        );
-      }
+     
 
       gsap.from(root.current.querySelectorAll('.js-fb'), {
         y: 30,
