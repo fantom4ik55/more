@@ -18,7 +18,7 @@ import { SECTIONS } from './sections.jsx';
 import './admin.css';
 
 const GROUPS = [
-  { title: 'Каталог', items: [['products', 'Товары'], ['planters', 'Кашпо'], ['fertilizers', 'Удобрения']] },
+  { title: 'Каталог', items: [['products', 'Растения'], ['orcha', 'Орхидея'], ['planters', 'Кашпо'], ['fertilizers', 'Удобрения']] },
   { title: 'Продажи', items: [['orders', 'Заказы'], ['reservations', 'Брони'], ['promos', 'Промокоды'], ['comments', 'Отзывы']] },
   { title: 'Клиенты', items: [['users', 'Пользователи'], ['subscribers', 'Подписчики'], ['mailing', 'Рассылка']] },
   { title: 'Сайт', items: [['banners', 'Баннеры и ярмарка'], ['pages', 'Страницы'], ['settings', 'Контакты']] },
