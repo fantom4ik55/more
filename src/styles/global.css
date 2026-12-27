@@ -1073,7 +1073,7 @@ html.has-cursor input {
   font-family: var(--font-head);
   font-weight: 700;
   user-select: none;
-  font-size: clamp(80px, 20vw, 300px);
+  font-size: clamp(47px, 15vw, 300px);
   line-height: 1;
   color: rgba(255, 255, 255, 0.06);
   letter-spacing: -0.06em;

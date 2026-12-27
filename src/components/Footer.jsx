@@ -35,8 +35,8 @@ export default function Footer() {
         stagger: 0.05,
         scrollTrigger: {
           trigger: root.current.querySelector('.footer__brand'),
-          start: 'top 105%',
-          end: 'top 55%',
+          start: 'top 135%',
+          end: 'top 70%',
           scrub: 1,
         },
       });
