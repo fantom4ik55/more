@@ -433,6 +433,35 @@ function ConsentsCard({ onExpire }) {
     </div>
   );
 }
+/* ───────── Почта сайта ───────── */
+function MailCard({ onExpire }) {
+  const [st, setSt] = useState({ busy: false, ok: '', error: '' });
+
+  const run = async () => {
+    setSt({ busy: true, ok: '', error: '' });
+    try {
+      const d = await api.mailTest();
+      setSt({ busy: false, ok: `Письмо отправлено на ${d.to} (${d.method}). Проверьте почту и папку «Спам».`, error: '' });
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) return onExpire();
+      setSt({ busy: false, ok: '', error: e.message });
+    }
+  };
+
+  return (
+    <div className="adm-card">
+      <h2>Почта сайта</h2>
+      <p className="adm-hint">
+        Через почту работают коды входа и уведомления покупателей, вошедших по почте. Если тестовое письмо не доходит, проверьте блок mail в api/config.php (адрес SMTP, логин и пароль ящика).
+      </p>
+      {st.error && <div className="adm-alert" role="alert">{st.error}</div>}
+      {st.ok && <div className="adm-ok">{st.ok}</div>}
+      <div className="adm-actionsrow">
+        <button className="adm-btn" disabled={st.busy} onClick={run}>{st.busy ? 'Отправляем…' : 'Отправить тестовое письмо'}</button>
+      </div>
+    </div>
+  );
+}
 export default function ServicePage({ onExpire }) {
   return (
     <section>
@@ -446,6 +475,7 @@ export default function ServicePage({ onExpire }) {
       <PasswordCard onExpire={onExpire} />
       <BackupCard onExpire={onExpire} />
       <UploadsCard onExpire={onExpire} />
+      <MailCard onExpire={onExpire} />
       <SecurityCard onExpire={onExpire} />
       <AntispamCard onExpire={onExpire} />
       <ConsentsCard onExpire={onExpire} />

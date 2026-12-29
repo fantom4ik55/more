@@ -27,6 +27,8 @@ function user_public(array $u): array {
         'name' => (string)$u['name'],
         'email' => (string)$u['email'],
         'tg_username' => (string)$u['tg_username'],
+        'email_login' => (string)($u['email_login'] ?? ''),
+        'has_tg' => !empty($u['tg_chat_id']),
         'notify_orders' => !isset($u['notify_orders']) || (int)$u['notify_orders'] === 1,
         'notify_stock' => !isset($u['notify_stock']) || (int)$u['notify_stock'] === 1,
         'subscribed' => (int)($u['subscribed'] ?? 0) === 1,

@@ -4314,3 +4314,11 @@ html.has-cursor input {
     border-radius: 16px;
   }
 }
+/* ───────── Этап 16: вход по почте ───────── */
+.lmodes { margin: 0; }
+.lmail { display: grid; gap: 16px; }
+.lmail__sent { padding: 14px 16px; border-radius: 14px; background: var(--sand); font-size: 14px; }
+.lmail__sent b { word-break: break-all; }
+.lmail__links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.lcodein { text-align: center; font-size: 28px !important; font-weight: 700; letter-spacing: .5em; text-indent: .5em; }
+.loginbox__link:disabled { opacity: .5; cursor: default; text-decoration: none; }

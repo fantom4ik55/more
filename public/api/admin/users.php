@@ -9,7 +9,8 @@ $action = (string)($_GET['action'] ?? '');
 function cast_user(array $r): array {
     return [
         'id' => (int)$r['id'],
-        'phone' => $r['phone'],
+        'phone' => (string)($r['phone'] ?? ''),
+        'email_login' => (string)($r['email_login'] ?? ''),
         'name' => $r['name'],
         'email' => $r['email'],
         'tg_username' => $r['tg_username'],

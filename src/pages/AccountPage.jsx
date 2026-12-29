@@ -275,9 +275,13 @@ function ProfileTab() {
     <div className="acct__profile">
       <form className="loginbox" onSubmit={save} noValidate>
         <div className="field">
-          <label>Телефон</label>
-          <input value={formatPhone(user.phone)} readOnly />
-          <span className="field__hint">Подтверждён через Telegram{user.tg_username ? ` (@${user.tg_username})` : ''}. Изменить нельзя.</span>
+          <label>{user.phone ? 'Телефон' : 'Вход по почте'}</label>
+          <input value={user.phone ? formatPhone(user.phone) : user.email_login} readOnly />
+          <span className="field__hint">
+            {user.phone
+              ? `Подтверждён через Telegram${user.tg_username ? ` (@${user.tg_username})` : ''}. Изменить нельзя.`
+              : 'Почта подтверждена кодом из письма. Изменить нельзя.'}
+          </span>
         </div>
 
         <div className="field">
@@ -314,17 +318,19 @@ function ProfileTab() {
         </div>
         <label className="consent">
           <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
-          <span>Присылать в Telegram сообщения о статусе моих заказов</span>
+            <span>Присылать {user.has_tg ? 'в Telegram' : 'на почту'} сообщения о статусе моих заказов</span>
         </label>
         <label className="consent">
             <input type="checkbox" checked={notifyStock} onChange={(e) => setNotifyStock(e.target.checked)} />
-            <span>Сообщать в Telegram, когда товар из избранного снова появится в наличии</span>
+            <span>Сообщать {user.has_tg ? 'в Telegram' : 'на почту'}, когда товар из избранного снова появится в наличии</span>
           </label>
 
-          <label className="consent">
-            <input type="checkbox" checked={news} onChange={(e) => setNews(e.target.checked)} />
-            <span>Получать новости и скидки магазина в Telegram</span>
-          </label>
+          {user.has_tg && (
+            <label className="consent">
+              <input type="checkbox" checked={news} onChange={(e) => setNews(e.target.checked)} />
+              <span>Получать новости и скидки магазина в Telegram</span>
+            </label>
+          )}
         {error && <div className="form-error" role="alert">{error}</div>}
         {note && <div className="paynote">{note}</div>}
 

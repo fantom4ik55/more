@@ -7,11 +7,12 @@ export const setUserCsrf = (t) => {
 };
 
 export class AccountError extends Error {
-  constructor(message, status = 0, fields = {}, code = null) {
+  constructor(message, status = 0, fields = {}, code = null, data = null) {
     super(message);
     this.status = status;
     this.fields = fields;
     this.code = code;
+    this.data = data;
   }
 }
 
@@ -48,7 +49,7 @@ async function req(path, { method = 'GET', body, keepalive = false } = {}) {
   }
 
   if (!res.ok || !data?.ok) {
-    throw new AccountError(data?.error || `Ошибка сервера (${res.status})`, res.status, data?.fields || {}, data?.code || null);
+    throw new AccountError(data?.error || `Ошибка сервера (${res.status})`, res.status, data?.fields || {}, data?.code || null, data);
   }
   return data;
 }
@@ -59,6 +60,8 @@ export const accountApi = {
   me: () => req('/account/me.php'),
   loginStart: (body = {}) => post('/account/login-start.php', body, { keepalive: true }),
   loginCheck: (token) => post('/account/login-check.php', { token }),
+  emailStart: (body) => post('/account/email-start.php', body),
+  emailVerify: (email, code) => post('/account/email-verify.php', { email, code }),
   logout: () => post('/account/logout.php'),
 
   saveProfile: (values) => post('/account/profile.php?action=save', values),

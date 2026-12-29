@@ -132,6 +132,7 @@ export const api = {
   promoToggle: (id) => post(`/admin/promos.php?action=toggle&id=${id}`),
   promoDelete: (id) => post(`/admin/promos.php?action=delete&id=${id}`),
   promoBulk: (on) => post('/admin/promos.php?action=bulk', { on }),
+  mailTest: () => post('/admin/mail-test.php'),
     fair: () => request('/admin/fair.php'),
   fairSave: (v) => post('/admin/fair.php?action=save', v),
   fairToggle: (on) => post('/admin/fair.php?action=toggle', { on }),

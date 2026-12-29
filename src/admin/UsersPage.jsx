@@ -32,7 +32,7 @@ export default function UsersPage({ onExpire }) {
 
   const toggleBlock = async (u) => {
     const block = !u.is_blocked;
-    if (block && !window.confirm(`Заблокировать ${u.name || u.phone}? Он потеряет вход в кабинет и не сможет оставлять отзывы.`)) return;
+    if (block && !window.confirm(`Заблокировать ${u.name || u.phone || u.email_login}? Он потеряет вход в кабинет и не сможет оставлять отзывы.`)) return;
     setBusyId(u.id);
     try {
       const res = await api.userAction(u.id, block ? 'block' : 'unblock');
@@ -45,7 +45,7 @@ export default function UsersPage({ onExpire }) {
   };
 
   const remove = async (u) => {
-    if (!window.confirm(`Удалить аккаунт ${u.name || u.phone}? Его избранное и отзывы будут удалены, заказы останутся. Это нельзя отменить.`)) return;
+    if (!window.confirm(`Удалить аккаунт ${u.name || u.phone || u.email_login}? Его избранное и отзывы будут удалены, заказы останутся. Это нельзя отменить.`)) return;
     setBusyId(u.id);
     try {
       await api.userAction(u.id, 'delete');
@@ -89,7 +89,7 @@ export default function UsersPage({ onExpire }) {
                     {u.tg_username && <div className="adm-hint">@{u.tg_username}</div>}
                   </td>
                   <td>
-                    <a className="adm-link" href={`tel:${u.phone}`}>{u.phone}</a>
+                    {u.phone ? <a className="adm-link" href={`tel:${u.phone}`}>{u.phone}</a> : <span>Вход по почте</span>}
                     {u.email && <div className="adm-hint">{u.email}</div>}
                   </td>
                   <td>

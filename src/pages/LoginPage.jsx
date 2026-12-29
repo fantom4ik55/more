@@ -5,6 +5,7 @@ import { accountApi } from '../lib/account.js';
 import { useAccount } from '../context/AccountContext.jsx';
 import { useCatalog } from '../context/CatalogContext.jsx';
 import { BRAND } from '../lib/brand.js';
+import { cleanEmail, validateEmail } from '../lib/validate.js';
 import usePageMeta from '../hooks/usePageMeta.js';
 import Title from '../components/Title.jsx';
 import Captcha from '../components/Captcha.jsx';
@@ -14,6 +15,7 @@ import { ArrowIcon } from '../components/Icons.jsx';
 const NEWS_DEFAULT = false;
 
 const KEY = 'greenery-login-v1';
+const MODE_KEY = 'greenery-login-mode';
 const TTL = 9 * 60 * 1000;
 
 // Возвращаем человека только на страницы этого же сайта
@@ -22,7 +24,7 @@ const safeNext = (v) => (typeof v === 'string' && /^\/(?!\/)[^\\]*$/.test(v) ? v
 const newToken = () =>
   Array.from(window.crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 
-// Начатый вход запоминается: если страница перезагрузится, ожидание продолжится
+// Начатый вход через Telegram запоминается: если страница перезагрузится, ожидание продолжится
 const readPending = () => {
   try {
     const o = JSON.parse(sessionStorage.getItem(KEY) || 'null');
@@ -46,6 +48,200 @@ const clearPending = () => {
   }
 };
 
+const readMode = () => {
+  try {
+    return sessionStorage.getItem(MODE_KEY) === 'mail' ? 'mail' : 'tg';
+  } catch {
+    return 'tg';
+  }
+};
+
+/* ───────── Вход по почте ───────── */
+function EmailLogin({ signIn }) {
+  const { settings } = useCatalog();
+  const needCap = Boolean(settings.ts_key);
+  const capRef = useRef(null);
+  const codeRef = useRef(null);
+
+  const [cap, setCap] = useState('');
+  const [email, setEmail] = useState('');
+  const [agree, setAgree] = useState(false);
+  const [step, setStep] = useState('email'); // email | code
+  const [code, setCode] = useState('');
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [wait, setWait] = useState(0);
+
+  // Таймер повторной отправки кода
+  useEffect(() => {
+    if (wait <= 0) return undefined;
+    const t = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
+
+  const toCode = () => {
+    setStep('code');
+    setCode('');
+    setTimeout(() => codeRef.current?.focus(), 80);
+  };
+
+  const send = async (e) => {
+    if (e) e.preventDefault();
+    if (busy) return;
+
+    const mail = cleanEmail(email).trim();
+    const problem = !mail ? 'Введите e-mail' : validateEmail(mail);
+    if (problem) {
+      setMsg(problem);
+      return;
+    }
+    if (!agree) {
+      setMsg('Поставьте галочку согласия на обработку данных.');
+      return;
+    }
+    if (needCap && !cap) {
+      setMsg('Идёт проверка, что вы не робот. Подождите секунду и нажмите кнопку ещё раз.');
+      return;
+    }
+
+    setBusy(true);
+    setMsg('');
+    try {
+      const d = await accountApi.emailStart({ email: mail, captcha: cap, consent: true });
+      setEmail(mail);
+      setWait(d.wait || 60);
+      toCode();
+    } catch (err) {
+      if (err.status === 429 && err.data?.wait) {
+        // Код только что отправляли: сразу предлагаем ввести его
+        setEmail(mail);
+        setWait(err.data.wait);
+        toCode();
+        setMsg('Код уже отправлен на эту почту, введите его.');
+      } else {
+        setMsg(err.message);
+      }
+    } finally {
+      setCap('');
+      capRef.current?.reset();
+      setBusy(false);
+    }
+  };
+
+  const verify = async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    if (!/^\d{6}$/.test(code)) {
+      setMsg('Введите 6 цифр из письма');
+      return;
+    }
+
+    setBusy(true);
+    setMsg('');
+    try {
+      const d = await accountApi.emailVerify(email, code);
+      signIn(d.user, d.csrf);
+    } catch (err) {
+      setMsg(err.message);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      {step === 'email' ? (
+        <form className="lmail" onSubmit={send} noValidate>
+          <p>
+            Введите почту, и мы пришлём на неё код из 6 цифр. Пароль не нужен: аккаунт создаётся автоматически при первом входе.
+          </p>
+
+          <div className="field">
+            <label htmlFor="login-email">E-mail</label>
+            <input
+              id="login-email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={120}
+              value={email}
+              onChange={(e) => {
+                setEmail(cleanEmail(e.target.value));
+                setMsg('');
+              }}
+            />
+          </div>
+
+          <label className="consent">
+            <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+            <span>
+              Я согласен на обработку персональных данных и ознакомился с{' '}
+              <a href="/privacy" target="_blank" rel="noopener noreferrer">политикой конфиденциальности</a>
+            </span>
+          </label>
+
+          <Captcha ref={capRef} onToken={setCap} />
+          {msg && <div className="form-error" role="alert">{msg}</div>}
+
+          <button className="btn btn--accent" disabled={busy} data-magnetic>
+            {busy ? 'Отправляем…' : 'Получить код'} <ArrowIcon />
+          </button>
+        </form>
+      ) : (
+        <form className="lmail" onSubmit={verify} noValidate>
+          <div className="lmail__sent">
+            Код отправлен на <b>{email}</b>. Письмо может прийти не сразу, загляните и в папку «Спам».
+          </div>
+
+          <div className="field">
+            <label htmlFor="login-code">Код из письма</label>
+            <input
+              id="login-code"
+              ref={codeRef}
+              className="lcodein"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              placeholder="······"
+              value={code}
+              onChange={(e) => {
+                setCode(e.target.value.replace(/\D/g, '').slice(0, 6));
+                setMsg('');
+              }}
+            />
+          </div>
+
+          <Captcha ref={capRef} onToken={setCap} />
+          {msg && <div className="form-error" role="alert">{msg}</div>}
+
+          <button className="btn btn--accent" disabled={busy || code.length !== 6} data-magnetic>
+            {busy ? 'Проверяем…' : 'Войти'} <ArrowIcon />
+          </button>
+
+          <div className="lmail__links">
+            <button type="button" className="loginbox__link" onClick={() => send()} disabled={wait > 0 || busy}>
+              {wait > 0 ? `Отправить код ещё раз через ${wait} с` : 'Отправить код ещё раз'}
+            </button>
+            <button
+              type="button"
+              className="loginbox__link"
+              onClick={() => {
+                setStep('email');
+                setMsg('');
+                setCode('');
+              }}
+            >
+              Изменить почту
+            </button>
+          </div>
+        </form>
+      )}
+    </>
+  );
+}
+
+/* ───────── Страница входа ───────── */
 export default function LoginPage() {
   usePageMeta(`Вход · ${BRAND}`);
 
@@ -61,6 +257,7 @@ export default function LoginPage() {
   const needCap = Boolean(settings.ts_key);
   const linkFor = (t) => `https://t.me/${bot}?start=login_${t}`;
 
+  const [mode, setMode] = useState(readMode);
   // Токен готов заранее, поэтому кнопка сразу является настоящей ссылкой на бота
   const [token, setToken] = useState(newToken);
   const [session, setSession] = useState(() => {
@@ -125,6 +322,17 @@ export default function LoginPage() {
     };
   }, [session?.token, session?.ready, signIn]);
 
+  const choose = (m) => {
+    setMode(m);
+    setMsg('');
+    setCap('');
+    try {
+      sessionStorage.setItem(MODE_KEY, m);
+    } catch {
+      /* хранилище недоступно */
+    }
+  };
+
   // Один клик: ссылка на бота открывается сама, а запрос входа регистрируется параллельно
   const go = (e) => {
     if (!agree) {
@@ -175,6 +383,24 @@ export default function LoginPage() {
 
         <div className="loginbox js-in">
           {!session && (
+            <div className="cat__tabs lmodes" role="tablist" aria-label="Способ входа">
+              {[['tg', 'Через Telegram'], ['mail', 'По почте']].map(([v, label]) => (
+                <button
+                  key={v}
+                  role="tab"
+                  aria-selected={mode === v}
+                  className={`cat__tab ${mode === v ? 'is-on' : ''}`}
+                  onClick={() => choose(v)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {!session && mode === 'mail' && <EmailLogin signIn={signIn} />}
+
+          {!session && mode === 'tg' && (
             <>
               <p>
                 Пароли и SMS не нужны: номер телефона подтверждается через Telegram. Нажмите кнопку, и откроется бот.
@@ -213,11 +439,13 @@ export default function LoginPage() {
               ) : (
                 <div className="form-error" role="alert">Вход через Telegram ещё не настроен.</div>
               )}
-
-              <p className="loginbox__note">
-                Заказы оформляются только вошедшим покупателям. Telegram нужен для входа. Если его нет, свяжитесь с нами по телефону из подвала сайта.
-              </p>
             </>
+          )}
+
+          {!session && (
+            <p className="loginbox__note">
+              Заказы оформляются только вошедшим покупателям. Если не получается войти, свяжитесь с нами по телефону из подвала сайта.
+            </p>
           )}
 
           {session && (
