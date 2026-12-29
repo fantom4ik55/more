@@ -50,7 +50,7 @@ try {
     )->execute([$email, $hash, $ip]);
     $id = (int)$pdo->lastInsertId();
 
-    $shop = !notify_setting($pdo, 'company') ?: 'Магазин';
+    $shop = !notify_setting($pdo, 'company') ?: 'Магазин Море цветов';
     $text = "{$shop}\n\nКод для входа на сайт: {$code}\n\nКод действует 10 минут. Никому его не сообщайте.\nЕсли вы не запрашивали вход, просто проигнорируйте это письмо.";
 
     if (!send_mail($email, "Код входа: {$code}", $text)) {
