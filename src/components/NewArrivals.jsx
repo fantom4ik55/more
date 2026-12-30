@@ -38,7 +38,7 @@ export default function NewArrivals() {
   if (list.length === 0) return null;
 
   return (
-    <section className="section" id="new" ref={root}>
+    <section className="section new" id="new" ref={root}>
       <div className="container">
         <div className="section__head">
           <div>
