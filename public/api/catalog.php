@@ -13,7 +13,13 @@ function rows(PDO $pdo, string $sql): array {
 function item_rows(PDO $pdo, string $table): array {
     $tail = 'WHERE is_active = 1 ORDER BY sort_order, id';
     try {
-        return rows($pdo, "SELECT *, IF(reserved_until > NOW(), TIMESTAMPDIFF(SECOND, NOW(), reserved_until), 0) AS reserved_left FROM `{$table}` {$tail}");
+        return rows(
+            $pdo,
+            "SELECT *, IF(reserved_until > NOW(), TIMESTAMPDIFF(SECOND, NOW(), reserved_until), 0) AS reserved_left,
+                    IF(is_new = 1 AND (new_until IS NULL OR new_until > NOW()), 1, 0) AS new_live,
+                    COALESCE(UNIX_TIMESTAMP(new_until), 0) AS new_rank
+             FROM `{$table}` {$tail}"
+        );
     } catch (Throwable $e) {
         return rows($pdo, "SELECT * FROM `{$table}` {$tail}");
     }
@@ -32,12 +38,14 @@ function rsv(array $r): array {
         'reservedLeft' => $on ? max(0, (int)($r['reserved_left'] ?? 0)) : 0,
         'stock' => (array_key_exists('stock', $r) && $r['stock'] !== null) ? (int)$r['stock'] : null,
         'promoOk' => (bool)(int)($r['promo_ok'] ?? 0),
+        'isNew' => (bool)(int)($r['new_live'] ?? 0),
+        'newRank' => (int)($r['new_rank'] ?? 0),
     ];
 }
 
 try {
     $pdo = db();
-
+    new_expire($pdo); // просроченные отметки «Новинка» снимаются
     $products = array_map(function ($r) {
         return [
             'id' => (int)$r['id'],

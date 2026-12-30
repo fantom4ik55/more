@@ -11,7 +11,8 @@ import ReserveButton, { ReserveRibbon } from './ReserveButton.jsx';
 import { StockRibbon, StockNote, isSoldOut } from './StockBadge.jsx';
 
 export default function ProductCard({ item }) {
-  const { name, latin, category, price, oldPrice, badge, variant, tone, color, image } = item;
+  const { name, latin, category, price, oldPrice, variant, tone, color, image } = item;
+  const badge = item.badge || (item.isNew ? 'Новинка' : '');
   const media = useRef(null);
   const addToCart = useAddToCart();
   const to = `/plant/${item.id}`;

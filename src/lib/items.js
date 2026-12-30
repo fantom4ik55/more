@@ -44,7 +44,7 @@ export function normalizeCatalog({ products = [], planters = [], fertilizers = [
       group: base.group,
       price: Number(p.price),
       oldPrice: p.oldPrice ? Number(p.oldPrice) : null,
-      badge: p.badge || '',
+      badge: p.badge || (p.isNew ? 'Новинка' : ''),
       stock: typeof p.stock === 'number' ? p.stock : null,
       tone: p.tone,
       color: p.color,

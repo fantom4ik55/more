@@ -22,6 +22,7 @@ const EMPTY = {
   is_active: true,
   reservable: false,
   promo_ok: false,
+  is_new: false,
   stock: '',
   sort_order: '',
 };
@@ -218,6 +219,10 @@ export default function ProductForm({ item, categories, onClose, onSaved, onExpi
             <label className="adm-check adm-check--flat">
               <input type="checkbox" checked={f.promo_ok} onChange={set('promo_ok')} />
               <span>Промокоды действуют на этот товар (без галочки скидка на него не применяется)</span>
+            </label>
+            <label className="adm-check adm-check--flat">
+              <input type="checkbox" checked={f.is_new} onChange={set('is_new')} />
+              <span>Новинка: попадёт в блок «Новинки» на главной, через 7 дней отметка снимется сама</span>
             </label>
           </div>
         </div>

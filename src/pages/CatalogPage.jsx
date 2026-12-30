@@ -47,6 +47,7 @@ export default function CatalogPage() {
   const max = sp.get('max') || '';
   const sale = sp.get('sale') === '1';
   const instock = sp.get('instock') === '1';
+  const onlyNew = sp.get('new') === '1';
   const q = sp.get('q') || '';
 
   const update = (patch) => {
@@ -87,7 +88,7 @@ export default function CatalogPage() {
     if (hi !== null) list = list.filter((i) => i.price <= hi);
     if (sale) list = list.filter((i) => discount(i) > 0);
     if (instock) list = list.filter((i) => i.stock !== 0);
-
+    if (onlyNew) list = list.filter((i) => i.raw.isNew);
     let rank = null;
     if (q.trim()) {
       rank = new Map(search(index, q, 500).items.map((it, n) => [it.key, n]));
@@ -103,10 +104,10 @@ export default function CatalogPage() {
 
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [typeList, activeGroups.join('|'), min, max, sale, instock, q, sort, index]);
+  }, [typeList, activeGroups.join('|'), min, max, sale, instock,onlyNew, q, sort, index]);
 
   const activeCount =
-    Number(type !== 'all') + activeGroups.length + Number(min !== '') + Number(max !== '') + Number(sale) + Number(instock) + Number(q.trim() !== '');
+    Number(type !== 'all') + activeGroups.length + Number(min !== '') + Number(max !== '') + Number(sale) + Number(instock) + Number(onlyNew) + Number(q.trim() !== '');
 
   // Появление страницы
   useGSAP(
@@ -208,6 +209,10 @@ export default function CatalogPage() {
             <label className="fopt">
               <input type="checkbox" checked={instock} onChange={(e) => update({ instock: e.target.checked })} />
               <span>Только в наличии</span>
+            </label>
+            <label className="fopt">
+              <input type="checkbox" checked={onlyNew} onChange={(e) => update({ new: e.target.checked })} />
+              <span>Только новинки</span>
             </label>
             {activeCount > 0 && (
               <button className="cat__reset" onClick={() => setSp({}, { replace: true })}>Сбросить фильтры</button>

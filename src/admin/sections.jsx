@@ -143,12 +143,13 @@ export const SECTIONS = {
       { key: 'gallery', label: 'Дополнительные фото', type: 'gallery' },
       { key: 'reservable', label: 'Только по брони (эксклюзив)', type: 'bool' },
       { key: 'promo_ok', label: 'Промокоды действуют на этот товар', type: 'bool' },
+      { key: 'is_new', label: 'Новинка: блок «Новинки» на главной, через 7 дней снимется сама', type: 'bool' },
       { key: 'stock', label: 'Остаток на складе, шт.', type: 'stock', half: true, hint: 'Пусто = без учёта. 0 = нет в наличии' },
       ...tail,
     ],
     rowTitle: (it) => it.name,
     rowSub: (it) =>
-      [it.material, it.size, it.reservable ? 'только по брони' : '', it.stock == null ? '' : it.stock === 0 ? 'нет в наличии' : `остаток ${it.stock}`]
+      [it.material, it.size, it.reservable ? 'только по брони' : '', it.is_new ? 'новинка' : '', it.stock == null ? '' : it.stock === 0 ? 'нет в наличии' : `остаток ${it.stock}`]
         .filter(Boolean)
         .join(' · '),
     thumb: (it) => (
@@ -194,12 +195,13 @@ export const SECTIONS = {
       { key: 'gallery', label: 'Дополнительные фото', type: 'gallery' },
       { key: 'reservable', label: 'Только по брони (эксклюзив)', type: 'bool' },
       { key: 'promo_ok', label: 'Промокоды действуют на этот товар', type: 'bool' },
+      { key: 'is_new', label: 'Новинка: блок «Новинки» на главной, через 7 дней снимется сама', type: 'bool' },
       { key: 'stock', label: 'Остаток на складе, шт.', type: 'stock', half: true, hint: 'Пусто = без учёта. 0 = нет в наличии' },
       ...tail,
     ],
     rowTitle: (it) => it.name,
     rowSub: (it) =>
-      [it.note, it.volume, it.reservable ? 'только по брони' : '', it.stock == null ? '' : it.stock === 0 ? 'нет в наличии' : `остаток ${it.stock}`]
+      [it.note, it.volume,  it.is_new ? 'новинка' : '', it.stock == null ? '' : it.stock === 0 ? 'нет в наличии' : `остаток ${it.stock}`]
         .filter(Boolean)
         .join(' · '),
     thumb: (it) => (

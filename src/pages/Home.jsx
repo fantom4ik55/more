@@ -1,4 +1,5 @@
 import HeroSlider from '../components/HeroSlider.jsx';
+import NewArrivals from '../components/NewArrivals.jsx';
 import ProductCarousel from '../components/ProductCarousel.jsx';
 import FairBanner from '../components/FairBanner.jsx';
 // import Marquee from '../components/Marquee.jsx';
@@ -9,6 +10,7 @@ export default function Home({ ready }) {
   return (
     <main>
       <HeroSlider ready={ready} />
+      <NewArrivals />
       <ProductCarousel />
       <FairBanner />
       {/* <Marquee /> */}

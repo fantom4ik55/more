@@ -144,6 +144,11 @@ export default function ProductsPage({ onExpire }) {
                   <td>
                     <strong>{p.name}</strong>
                     {p.reservable && <span className="adm-badge warn adm-tag">Только по брони</span>}
+                    {p.is_new && (
+                      <span className="adm-badge ok adm-tag">
+                        Новинка{p.new_until ? ` до ${p.new_until.slice(8, 10)}.${p.new_until.slice(5, 7)}` : ''}
+                      </span>
+                    )}
                     <div className="adm-hint">{p.latin}</div>
                   </td>
                   <td>{p.category || '—'}</td>

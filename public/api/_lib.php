@@ -136,6 +136,7 @@ function schema(): array {
         'gallery' => ['gallery'],
         'reservable' => ['bool'],
         'promo_ok' => ['bool'],
+        'is_new' => ['bool'],
         'stock' => ['int_null', ['min' => 0, 'max' => 100000]],
     ];
 
@@ -646,4 +647,15 @@ function fair_embed_url(string $u): ?string {
     }
 
     return null;
+}
+
+// Снимает отметку «Новинка» у товаров, у которых прошёл срок (7 дней)
+function new_expire(PDO $pdo): void {
+    foreach (['products', 'planters', 'fertilizers'] as $t) {
+        try {
+            $pdo->exec("UPDATE `{$t}` SET is_new = 0, new_until = NULL WHERE is_new = 1 AND new_until IS NOT NULL AND new_until <= NOW()");
+        } catch (Throwable $e) {
+            error_log('new_expire: ' . $e->getMessage());
+        }
+    }
 }
