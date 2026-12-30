@@ -2030,7 +2030,8 @@ html.has-cursor input {
   flex-direction: column;
   background: var(--surface);
   border-radius: 28px;
-  padding: 10px; 
+  padding: 10px;
+  box-shadow: var(--shadow);
   transition:
     translate 0.6s var(--ease),
     box-shadow 0.6s var(--ease);
@@ -3744,7 +3745,8 @@ html.has-cursor input {
     flex-wrap: wrap;
     gap: 12px;
   }
-  .fcard  {
+  .fcard,
+  .gcard {
     border-radius: 22px;
     padding: 8px;
     width: calc(50% - 6px);
@@ -3933,7 +3935,8 @@ html.has-cursor input {
     background-size: 100% 1px;
   }
   .gcard:hover {
-    translate: 0 -8px; 
+    translate: 0 -8px;
+    box-shadow: var(--shadow-lg);
   }
   .gcard:hover .gcard__art {
     transform: scale(1.05);
