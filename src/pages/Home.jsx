@@ -12,9 +12,10 @@ export default function Home({ ready }) {
       <HeroSlider ready={ready} />
       <NewArrivals />
       <FairBanner />
+      <PlantersSection />
       <ProductCarousel /> 
       {/* <Marquee /> */}
-      <PlantersSection />
+      
       <FertilizersSection />
     </main>
   );
