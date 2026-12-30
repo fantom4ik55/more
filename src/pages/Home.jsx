@@ -11,8 +11,8 @@ export default function Home({ ready }) {
     <main>
       <HeroSlider ready={ready} />
       <NewArrivals />
-      <ProductCarousel />
       <FairBanner />
+      <ProductCarousel /> 
       {/* <Marquee /> */}
       <PlantersSection />
       <FertilizersSection />
