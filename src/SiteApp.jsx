@@ -25,6 +25,7 @@ import { PAGE_SLUGS } from './data/pages.js';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import FairPage from './pages/FairPage.jsx';
 import CookieBanner from './components/CookieBanner.jsx';
+import TabBar from './components/TabBar.jsx';
 
 const reduce =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -91,6 +92,7 @@ export default function SiteApp() {
           <ScrollManager />
 
           <Header ready={ready} onSearch={() => setSearchOpen(true)} />
+          <TabBar ready={ready} onSearch={() => setSearchOpen(true)} />
           <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
           <ReserveModal />
           <CookieBanner ready={ready} />

@@ -4405,3 +4405,141 @@ html.has-cursor input {
     box-shadow: 0 0 0 0 rgba(34, 48, 42, 0);
   }
 }
+/* ───────── Этап 19: нижнее меню приложения ───────── */
+.tabbar {
+  display: none;
+}
+
+html.is-app .tabbar {
+  position: fixed;
+  z-index: 95;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  padding: 6px max(6px, env(safe-area-inset-right))
+    calc(6px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  animation: tab-in 0.5s var(--ease) both;
+}
+html.kbd-open .tabbar {
+  display: none !important;
+}
+
+.tabbar__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 54px;
+  padding: 4px 0;
+  border-radius: 16px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.2s,
+    transform 0.2s var(--ease);
+}
+.tabbar__item svg {
+  width: 24px;
+  height: 24px;
+}
+.tabbar__item:active {
+  transform: scale(0.93);
+}
+.tabbar__item.is-on {
+  color: var(--deep);
+}
+.tabbar__ico {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 30px;
+  border-radius: 15px;
+  transition: background 0.25s;
+}
+.tabbar__item.is-on .tabbar__ico {
+  background: var(--sage);
+}
+.tabbar__badge {
+  position: absolute;
+  top: -3px;
+  right: 5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+.tabbar__label {
+  line-height: 1.1;
+}
+
+/* Шапка в приложении: только название */
+html.is-app .header__nav,
+html.is-app .header__actions,
+html.is-app .burger,
+html.is-app .mmenu {
+  display: none !important;
+}
+html.is-app .header .header__inner {
+  display: flex;
+  justify-content: center;
+  height: 60px;
+}
+
+/* Место под меню и подъём плавающих окон */
+html.is-app body {
+  padding-bottom: calc(66px + env(safe-area-inset-bottom));
+}
+html.is-app .cookie {
+  bottom: calc(78px + env(safe-area-inset-bottom));
+}
+
+@keyframes tab-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes tab-in-d {
+  from {
+    transform: translate(-50%, 140%);
+  }
+}
+
+/* В окне приложения на компьютере меню плавает посередине */
+@media (min-width: 901px) {
+  html.is-app .tabbar {
+    left: 50%;
+    right: auto;
+    width: min(560px, calc(100vw - 32px));
+    bottom: 16px;
+    padding-bottom: 6px;
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    box-shadow: var(--shadow-lg);
+    transform: translateX(-50%);
+    animation-name: tab-in-d;
+  }
+  html.is-app body {
+    padding-bottom: 104px;
+  }
+  html.is-app .cookie {
+    bottom: 100px;
+  }
+}

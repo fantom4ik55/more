@@ -37,7 +37,8 @@ export function toCartItem(kind, p) {
 
 // Точка «летит» от кнопки к иконке корзины
 export function flyToCart(from) {
-  const target = document.querySelector('[data-cart]');
+    // Берём значок корзины, который сейчас виден: в шапке или в нижнем меню приложения
+  const target = [...document.querySelectorAll('[data-cart]')].find((el) => el.getClientRects().length > 0);
   if (!from || !target) return;
 
   const a = from.getBoundingClientRect();
