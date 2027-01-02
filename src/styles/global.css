@@ -4424,6 +4424,8 @@ html.is-app .tabbar {
   background: var(--surface);
   border-top: 1px solid var(--line);
   animation: tab-in 0.5s var(--ease) both;
+  border-radius: 20px; 
+  margin: 0 5px;
 }
 html.kbd-open .tabbar {
   display: none !important;
