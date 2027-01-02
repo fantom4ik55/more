@@ -4424,7 +4424,7 @@ html.is-app .tabbar {
   background: var(--surface);
   border-top: 1px solid var(--line);
   animation: tab-in 0.5s var(--ease) both;
-  border-radius: 20px; 
+  border-radius: 20px;
   margin: 0 5px;
 }
 html.kbd-open .tabbar {
@@ -4433,11 +4433,12 @@ html.kbd-open .tabbar {
 
 .tabbar__item {
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px; 
+  gap: 2px;
   padding: 4px 0;
   border-radius: 16px;
   color: var(--muted);
@@ -4466,11 +4467,8 @@ html.kbd-open .tabbar {
   width: 54px;
   height: 30px;
   border-radius: 15px;
-  transition: background 0.25s;
 }
-.tabbar__item.is-on .tabbar__ico {
-  background: var(--sage);
-}
+
 .tabbar__badge {
   position: absolute;
   top: -3px;
@@ -4542,5 +4540,33 @@ html.is-app .cookie {
   }
   html.is-app .cookie {
     bottom: 100px;
+  }
+}
+/* Капсула под выбранным значком: одна на всё меню, плавно переезжает */
+.tabbar__pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 0;
+  border-radius: 15px;
+  background: var(--sage);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.5s cubic-bezier(0.32, 0.72, 0, 1),
+    width 0.3s,
+    height 0.3s,
+    opacity 0.25s;
+}
+.tabbar__pill.is-show {
+  opacity: 1;
+}
+.tabbar__pill.no-anim {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabbar__pill {
+    transition: none;
   }
 }
