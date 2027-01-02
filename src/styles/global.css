@@ -4436,9 +4436,7 @@ html.kbd-open .tabbar {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2px; 
-  padding: 4px 0;
+  justify-content: center; 
   border-radius: 16px;
   color: var(--muted);
   font-size: 10.5px;
