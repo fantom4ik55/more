@@ -589,6 +589,11 @@ html.has-cursor input {
   z-index: 2;
   padding-bottom: 150px;
 }
+.hero__link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
 .hero__title {
   font-size: clamp(40px, 6vw, 96px);
   letter-spacing: -0.045em;
@@ -4390,7 +4395,13 @@ html.has-cursor input {
 }
 
 @keyframes pulse-glow {
-  0%   { box-shadow: 0 0 0 0 rgba(34, 48, 42, 0.6); }
-  70%  { box-shadow: 0 0 0 14px rgba(34, 48, 42, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(34, 48, 42, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(34, 48, 42, 0.6);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(34, 48, 42, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 48, 42, 0);
+  }
 }

@@ -7,7 +7,7 @@ import { gsap, useGSAP } from '../lib/gsap.js';
 import { useCatalog } from '../context/CatalogContext.jsx';
 import { Plant } from './Art.jsx';
 import { ArrowIcon } from './Icons.jsx';
-// import SmartLink from './SmartLink.jsx';
+import SmartLink from './SmartLink.jsx';
 import InstallButton from './InstallButton.jsx';
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -172,13 +172,15 @@ export default function HeroSlider({ ready, onClose }) {
                   <span className="line"><span className="line__inner is-em">{s.em}</span></span>
                 </h1>
                 <p className="hero__fade">{s.text}</p>
-                {/* {s.button && (
-                  <SmartLink href={s.href} className="btn btn--light hero__fade" data-magnetic>
-                    {s.button}
-                    <ArrowIcon />
-                  </SmartLink> 
-                )} */}
-                <InstallButton className="btn hero__fade pulse" onDone={onClose} data-magnetic/> 
+                <div className='hero__link'>
+                  {s.button && (
+                    <SmartLink href={s.href} className="btn btn--light hero__fade" data-magnetic>
+                      {s.button}
+                      <ArrowIcon />
+                    </SmartLink> 
+                  )}
+                  <InstallButton className="btn hero__fade pulse" onDone={onClose} data-magnetic/> 
+                </div>
               </div>
             </div>
           </SwiperSlide>
