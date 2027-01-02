@@ -7,6 +7,7 @@ import { BRAND } from '../lib/brand.js';
 // import HashLink from './HashLink.jsx';
 import Title from './Title.jsx';
 import { ArrowIcon } from './Icons.jsx';
+import InstallButton from './InstallButton.jsx';
 
 const telHref = (p) => `tel:${String(p).replace(/[^\d+]/g, '')}`;
 
@@ -80,6 +81,7 @@ export default function Footer() {
             <Link to="/warranty">Гарантия</Link>
             <Link to="/care">Уход за растениями</Link>
             <Link to="/account">Личный кабинет</Link>
+            <InstallButton className="linkbtn" />
           </div>
           <div>
             <h4>Контакты</h4>

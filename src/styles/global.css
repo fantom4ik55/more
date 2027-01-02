@@ -2030,7 +2030,7 @@ html.has-cursor input {
   flex-direction: column;
   background: var(--surface);
   border-radius: 28px;
-  padding: 10px; 
+  padding: 10px;
   transition:
     translate 0.6s var(--ease),
     box-shadow 0.6s var(--ease);
@@ -3503,7 +3503,7 @@ html.has-cursor input {
 }
 
 @media (max-width: 640px) {
-  .fcard__media{
+  .fcard__media {
     border-radius: 17px;
   }
   .container {
@@ -3750,7 +3750,7 @@ html.has-cursor input {
     padding: 8px;
     width: calc(50% - 6px);
   }
-  .new .gcard{
+  .new .gcard {
     width: inherit;
   }
   .gcard__body {
@@ -3937,7 +3937,7 @@ html.has-cursor input {
     background-size: 100% 1px;
   }
   .gcard:hover {
-    translate: 0 -8px; 
+    translate: 0 -8px;
   }
   .gcard:hover .gcard__art {
     transform: scale(1.05);
@@ -4284,7 +4284,9 @@ html.has-cursor input {
   padding-left: 4px;
   font-size: 20px;
 }
-.btn.is-disabled { opacity: .5; }
+.btn.is-disabled {
+  opacity: 0.5;
+}
 @media (max-width: 640px) {
   .fairb__link {
     height: clamp(320px, 64vh, 520px);
@@ -4309,10 +4311,77 @@ html.has-cursor input {
   }
 }
 /* ───────── Этап 16: вход по почте ───────── */
-.lmodes { margin: 0; }
-.lmail { display: grid; gap: 16px; }
-.lmail__sent { padding: 14px 16px; border-radius: 14px; background: var(--sand); font-size: 14px; }
-.lmail__sent b { word-break: break-all; }
-.lmail__links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-.lcodein { text-align: center; font-size: 28px !important; font-weight: 700; letter-spacing: .5em; text-indent: .5em; }
-.loginbox__link:disabled { opacity: .5; cursor: default; text-decoration: none; }
+.lmodes {
+  margin: 0;
+}
+.lmail {
+  display: grid;
+  gap: 16px;
+}
+.lmail__sent {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--sand);
+  font-size: 14px;
+}
+.lmail__sent b {
+  word-break: break-all;
+}
+.lmail__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.lcodein {
+  text-align: center;
+  font-size: 28px !important;
+  font-weight: 700;
+  letter-spacing: 0.5em;
+  text-indent: 0.5em;
+}
+.loginbox__link:disabled {
+  opacity: 0.5;
+  cursor: default;
+  text-decoration: none;
+}
+/* ───────── Этап 18: установка приложения ───────── */
+.pwa-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(34, 48, 42, 0.55);
+}
+.pwa-modal__box {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 30px 28px 26px;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  animation: spanel 0.4s var(--ease);
+}
+.pwa-modal__box h3 {
+  margin-bottom: 16px;
+  font-size: 24px;
+}
+.pwa-modal__box ol {
+  display: grid;
+  gap: 12px;
+  padding-left: 22px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.pwa-modal__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--sand);
+}

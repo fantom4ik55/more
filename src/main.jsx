@@ -7,6 +7,7 @@ import { CatalogProvider } from './context/CatalogContext.jsx';
 import '@fontsource-variable/manrope/wght.css';
 import '@fontsource-variable/inter/wght.css';
 import './styles/global.css';
+import './lib/pwa.js';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -19,3 +20,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     </BrowserRouter>
   </React.StrictMode>
 );
+
+// Сервис-воркер: страница «нет соединения» и быстрый повторный запуск (только на боевом сайте)
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}

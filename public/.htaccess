@@ -35,6 +35,17 @@
     Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
 </IfModule>
+# ── PWA: тип файла манифеста и свежесть сервис-воркера ──
+AddType application/manifest+json .webmanifest
+<IfModule mod_headers.c>
+  <Files "sw.js">
+    Header set Cache-Control "no-cache, max-age=0"
+    Header set Service-Worker-Allowed "/"
+  </Files>
+  <Files "manifest.webmanifest">
+    Header set Cache-Control "public, max-age=3600"
+  </Files>
+</IfModule>
 RewriteEngine On
 RewriteBase /
 RewriteCond %{HTTP_HOST} ^(www\.)?старый-домен\.ru$ [NC,OR]

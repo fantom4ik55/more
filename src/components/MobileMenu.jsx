@@ -8,6 +8,7 @@ import { useFav } from '../context/FavContext.jsx';
 import { isActiveLink } from '../lib/nav.js';
 import HashLink from './HashLink.jsx';
 import { ArrowIcon } from './Icons.jsx';
+import InstallButton from './InstallButton.jsx';
 
 const telHref = (p) => `tel:${String(p).replace(/[^\d+]/g, '')}`;
 
@@ -86,7 +87,7 @@ export default function MobileMenu({ open, onClose, links }) {
             {settings.email && <a href={`mailto:${settings.email}`} tabIndex={tab}>{settings.email}</a>}
             {settings.address && <span>{settings.address}</span>}
           </div>
-
+          <InstallButton className="btn" onDone={onClose} />  
           {bot && (
             <a
               className="btn btn--accent"
