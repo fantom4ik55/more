@@ -4385,3 +4385,12 @@ html.has-cursor input {
   place-items: center;
   background: var(--sand);
 }
+.pulse {
+  animation: pulse-glow 2s ease-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%   { box-shadow: 0 0 0 0 rgba(34, 48, 42, 0.6); }
+  70%  { box-shadow: 0 0 0 14px rgba(34, 48, 42, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 48, 42, 0); }
+}

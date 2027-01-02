@@ -7,11 +7,12 @@ import { gsap, useGSAP } from '../lib/gsap.js';
 import { useCatalog } from '../context/CatalogContext.jsx';
 import { Plant } from './Art.jsx';
 import { ArrowIcon } from './Icons.jsx';
-import SmartLink from './SmartLink.jsx';
+// import SmartLink from './SmartLink.jsx';
+import InstallButton from './InstallButton.jsx';
 
 const pad = (n) => String(n).padStart(2, '0');
 
-export default function HeroSlider({ ready }) {
+export default function HeroSlider({ ready, onClose }) {
   const { banners: heroSlides } = useCatalog();
   const root = useRef(null);
   const bar = useRef(null);
@@ -171,19 +172,20 @@ export default function HeroSlider({ ready }) {
                   <span className="line"><span className="line__inner is-em">{s.em}</span></span>
                 </h1>
                 <p className="hero__fade">{s.text}</p>
-                {s.button && (
+                {/* {s.button && (
                   <SmartLink href={s.href} className="btn btn--light hero__fade" data-magnetic>
                     {s.button}
                     <ArrowIcon />
-                  </SmartLink>
-                )}
+                  </SmartLink> 
+                )} */}
+                <InstallButton className="btn hero__fade pulse" onDone={onClose} data-magnetic/> 
               </div>
             </div>
           </SwiperSlide>
         ))}
       </Swiper>
-
-      <div className="hero__dim" />
+       
+      <div className="hero__dim"></div>
 
       <div className="hero__controls">
         <div className="container hero__controls-inner">
@@ -193,11 +195,12 @@ export default function HeroSlider({ ready }) {
             </span>
             <i className="hero__track"><b className="hero__progress" ref={bar} /></i>
             <span>{pad(heroSlides.length)}</span>
+            
           </div>
           <div className="hero__arrows">
             <button onClick={() => swiper?.slidePrev()} aria-label="Назад" data-magnetic><ArrowIcon dir="left" /></button>
             <button onClick={() => swiper?.slideNext()} aria-label="Вперёд" data-magnetic><ArrowIcon /></button>
-          </div>
+          </div> 
         </div>
       </div>
     </section>
