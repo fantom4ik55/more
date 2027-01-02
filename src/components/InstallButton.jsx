@@ -43,7 +43,7 @@ export default function InstallButton({ className = '', children = 'Устано
               <button className="pwa-modal__close" onClick={() => setHelp(false)} aria-label="Закрыть"><CloseIcon /></button>
               <h3>Установка на iPhone</h3>
               <ol>
-                <li>Откройте сайт в браузере <b>Safari</b>.</li>
+                <li>Откройте наш сайт в браузере <b>Safari</b>.</li>
                 <li>Нажмите кнопку <b>«Поделиться»</b> (квадрат со стрелкой вверх).</li>
                 <li>Выберите <b>«На экран «Домой»»</b>.</li>
                 <li>Нажмите <b>«Добавить»</b>. Значок появится на экране.</li>
